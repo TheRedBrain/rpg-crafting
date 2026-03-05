@@ -1,6 +1,7 @@
 package com.github.theredbrain.rpgcrafting.screen;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
+import com.github.theredbrain.rpgcrafting.block.AbstractCraftingTabProviderBlock;
 import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerEntityMixin;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
@@ -9,6 +10,8 @@ import com.github.theredbrain.rpgcrafting.screen.slot.RPGCraftingResultSlot;
 import com.github.theredbrain.rpgcrafting.util.RPGCraftingHelper;
 import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
 import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.recipe.v1.FabricRecipeManager;
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.EnderChestInventory;
@@ -24,11 +27,13 @@ import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 public class CraftingBenchBlockScreenHandler extends ScreenHandler {
 
@@ -36,6 +41,7 @@ public class CraftingBenchBlockScreenHandler extends ScreenHandler {
 	private static final int TAB_2 = 2;
 	private static final int TAB_3 = 3;
 	private static final int TAB_4 = 4;
+	private final BlockPos blockPos;
 	private final boolean isStorageTabProviderInReach;
 	private final boolean isTab1ProviderInReach;
 	private final boolean isTab2ProviderInReach;
@@ -71,13 +77,14 @@ public class CraftingBenchBlockScreenHandler extends ScreenHandler {
 
 	public CraftingBenchBlockScreenHandler(int syncId, PlayerInventory playerInventory, CraftingBenchBlockData data) {
 
-		this(syncId, playerInventory, playerInventory.player.getEnderChestInventory(), ((DuckPlayerEntityMixin) playerInventory.player).rpgcrafting$getStashInventory(), data.initialTab, data.tabProvidersInReach, data.storageProvidersInReach, data.tabLevels, data.isolated);
+		this(syncId, playerInventory, playerInventory.player.getEnderChestInventory(), ((DuckPlayerEntityMixin) playerInventory.player).rpgcrafting$getStashInventory(), data.blockPos, data.initialTab, data.tabProvidersInReach, data.storageProvidersInReach, data.tabLevels, data.isolated);
 	}
 
-	public CraftingBenchBlockScreenHandler(int syncId, PlayerInventory playerInventory, EnderChestInventory enderChestInventory, SimpleInventory stashInventory, int initialTab, byte tabProvidersInReach, byte storageProvidersInReach, int[] tabLevels, boolean isolated) {
+	public CraftingBenchBlockScreenHandler(int syncId, PlayerInventory playerInventory, EnderChestInventory enderChestInventory, SimpleInventory stashInventory, BlockPos blockPos, int initialTab, byte tabProvidersInReach, byte storageProvidersInReach, int[] tabLevels, boolean isolated) {
 		super(ScreenHandlerTypesRegistry.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, syncId);
 		this.playerInventory = playerInventory;
-		this.world = playerInventory.player.getWorld();
+		this.world = playerInventory.player.getEntityWorld();
+		this.blockPos = blockPos;
 		this.currentTab = initialTab;
 		this.currentRecipeType = RecipeType.STANDARD;
 		this.isStorageTabProviderInReach = (tabProvidersInReach & 1 << 0) != 0;
@@ -244,7 +251,7 @@ public class CraftingBenchBlockScreenHandler extends ScreenHandler {
 	@Override
 	public void onClosed(PlayerEntity player) {
 		super.onClosed(player);
-		if (!player.getWorld().isClient) {
+		if (!player.getEntityWorld().isClient()) {
 			this.dropInventory(player, this.getUpgradedItemInventory());
 		}
 	}
@@ -431,7 +438,7 @@ public class CraftingBenchBlockScreenHandler extends ScreenHandler {
 
 	public void updateRPGCraftingRecipesList() {
 		this.rpgCraftingRecipesList.clear();
-		List<RecipeEntry<RPGCraftingRecipe>> newRecipeEntryList = this.world.getRecipeManager().listAllOfType(RPGCraftingRecipe.Type.INSTANCE);
+		List<RecipeEntry<RPGCraftingRecipe>> newRecipeEntryList = this.world.getRecipeManager().getSynchronizedRecipes().getAllOfType(RPGCraftingRecipe.Type.INSTANCE).stream().toList();
 		this.rpgCraftingRecipesList.addAll(newRecipeEntryList);
 	}
 
@@ -452,7 +459,7 @@ public class CraftingBenchBlockScreenHandler extends ScreenHandler {
 			RPGCraftingRecipe rpgCraftingRecipe = rpgCraftingRecipeEntry.value();
 			int tab = rpgCraftingRecipe.tab;
 			int level = rpgCraftingRecipe.level;
-			RecipeType recipeType = RecipeType.byName(rpgCraftingRecipe.recipeType);
+			RecipeType recipeType = RecipeType.valueOf(rpgCraftingRecipe.recipeType);
 			if ((!this.isolated || this.currentTab == 1) && tab == TAB_1 && this.tabLevels[0] >= level) {
 				if (recipeType == RecipeType.STANDARD) {
 					this.tab1StandardCraftingRecipesIdentifierList.add(rpgCraftingRecipeEntry);
@@ -482,10 +489,12 @@ public class CraftingBenchBlockScreenHandler extends ScreenHandler {
 	}
 
 	public record CraftingBenchBlockData(
+			BlockPos blockPos,
 			int initialTab,
 			byte tabProvidersInReach,
 			byte storageProvidersInReach,
 			int[] tabLevels,
+//			List<RecipeEntry<RPGCraftingRecipe>> recipeEntryList,
 			boolean isolated
 	) {
 
@@ -493,6 +502,7 @@ public class CraftingBenchBlockScreenHandler extends ScreenHandler {
 
 		public CraftingBenchBlockData(RegistryByteBuf registryByteBuf) {
 			this(
+					registryByteBuf.readBlockPos(),
 					registryByteBuf.readInt(),
 					registryByteBuf.readByte(),
 					registryByteBuf.readByte(),
@@ -502,10 +512,12 @@ public class CraftingBenchBlockScreenHandler extends ScreenHandler {
 		}
 
 		private void write(RegistryByteBuf registryByteBuf) {
+			registryByteBuf.writeBlockPos(blockPos);
 			registryByteBuf.writeInt(this.initialTab);
 			registryByteBuf.writeByte(this.tabProvidersInReach);
 			registryByteBuf.writeByte(this.storageProvidersInReach);
 			registryByteBuf.writeIntArray(this.tabLevels);
+//			registryByteBuf.writeCollection(this.recipeEntryList, RecipeEntry<RPGCraftingRecipe>.PACKET_CODEC);
 			registryByteBuf.writeBoolean(this.isolated);
 		}
 	}
@@ -527,8 +539,8 @@ public class CraftingBenchBlockScreenHandler extends ScreenHandler {
 
 		public static final Codec<RecipeType> CODEC = Codec.STRING.xmap(RecipeType::valueOf, Enum::name);
 
-		public static RecipeType byName(String name) {
-			return Arrays.stream(RecipeType.values()).filter(recipeType -> recipeType.asString().equals(name)).findFirst().orElse(STANDARD);
+		public static Optional<RecipeType> byName(String name) {
+			return Arrays.stream(RecipeType.values()).filter(recipeType -> recipeType.asString().equals(name)).findFirst();
 		}
 
 		public Text asText() {

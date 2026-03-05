@@ -25,7 +25,7 @@ public abstract class AbstractCraftingTabProviderBlock extends Block implements 
 
 	@Override
 	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-		if (world.isClient) {
+		if (world.isClient()) {
 			return ActionResult.SUCCESS;
 		}
 		player.openHandledScreen(RPGCraftingHelper.supplyCraftingTabProviderBlockScreenHandlerFactoryFromBlockPos(state, world, pos, player, this.openedTab, RPGCrafting.SERVER_CONFIG.isolate_crafting_tabs_from_blocks.get()));
