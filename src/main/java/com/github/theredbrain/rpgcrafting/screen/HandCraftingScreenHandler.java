@@ -141,7 +141,7 @@ public class HandCraftingScreenHandler extends ScreenHandler {
 	@Override
 	public void onClosed(PlayerEntity player) {
 		super.onClosed(player);
-		if (!player.getWorld().isClient) {
+		if (!player.getEntityWorld().isClient()) {
 			this.dropInventory(player, this.getUpgradedItemInventory());
 		}
 	}
@@ -230,26 +230,26 @@ public class HandCraftingScreenHandler extends ScreenHandler {
 		}
 	}
 
-	public record CraftingBenchBlockData(
-			BlockPos blockPos,
-			int initialTab,
-			byte tabProvidersInReach,
-			byte storageProvidersInReach,
-			int[] tabLevels
-	) {
-
-		public static final PacketCodec<RegistryByteBuf, CraftingBenchBlockScreenHandler.CraftingBenchBlockData> PACKET_CODEC = PacketCodec.of(CraftingBenchBlockScreenHandler.CraftingBenchBlockData::write, CraftingBenchBlockScreenHandler.CraftingBenchBlockData::new);
-
-		public CraftingBenchBlockData(RegistryByteBuf registryByteBuf) {
-			this(registryByteBuf.readBlockPos(), registryByteBuf.readInt(), registryByteBuf.readByte(), registryByteBuf.readByte(), registryByteBuf.readIntArray());
-		}
-
-		private void write(RegistryByteBuf registryByteBuf) {
-			registryByteBuf.writeBlockPos(blockPos);
-			registryByteBuf.writeInt(initialTab);
-			registryByteBuf.writeByte(tabProvidersInReach);
-			registryByteBuf.writeByte(storageProvidersInReach);
-			registryByteBuf.writeIntArray(tabLevels);
-		}
-	}
+//	public record CraftingBenchBlockData(
+//			BlockPos blockPos,
+//			int initialTab,
+//			byte tabProvidersInReach,
+//			byte storageProvidersInReach,
+//			int[] tabLevels
+//	) {
+//
+//		public static final PacketCodec<RegistryByteBuf, CraftingBenchBlockScreenHandler.CraftingBenchBlockData> PACKET_CODEC = PacketCodec.of(CraftingBenchBlockScreenHandler.CraftingBenchBlockData::write, CraftingBenchBlockScreenHandler.CraftingBenchBlockData::new);
+//
+//		public CraftingBenchBlockData(RegistryByteBuf registryByteBuf) {
+//			this(registryByteBuf.readBlockPos(), registryByteBuf.readInt(), registryByteBuf.readByte(), registryByteBuf.readByte(), registryByteBuf.readIntArray());
+//		}
+//
+//		private void write(RegistryByteBuf registryByteBuf) {
+//			registryByteBuf.writeBlockPos(blockPos);
+//			registryByteBuf.writeInt(initialTab);
+//			registryByteBuf.writeByte(tabProvidersInReach);
+//			registryByteBuf.writeByte(storageProvidersInReach);
+//			registryByteBuf.writeIntArray(tabLevels);
+//		}
+//	}
 }

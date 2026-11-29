@@ -160,7 +160,7 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 	}
 
 	@Override
-	public RecipeSerializer<?> getSerializer() {
+	public RecipeSerializer<RPGCraftingRecipe> getSerializer() {
 		return Serializer.INSTANCE;
 	}
 
@@ -283,15 +283,15 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 		public static final PacketCodec<RegistryByteBuf, RPGItemStackIngredient> PACKET_CODEC = new PacketCodec<RegistryByteBuf, RPGItemStackIngredient>() {
 			public RPGItemStackIngredient decode(RegistryByteBuf registryByteBuf) {
 				ItemStack itemStack = ItemStack.PACKET_CODEC.decode(registryByteBuf);
-				boolean compareAllComponents = PacketCodecs.BOOL.decode(registryByteBuf);
-				boolean isConsumed = PacketCodecs.BOOL.decode(registryByteBuf);
+				boolean compareAllComponents = PacketCodecs.BOOLEAN.decode(registryByteBuf);
+				boolean isConsumed = PacketCodecs.BOOLEAN.decode(registryByteBuf);
 				return new RPGItemStackIngredient(itemStack, compareAllComponents, isConsumed);
 			}
 
 			public void encode(RegistryByteBuf registryByteBuf, RPGItemStackIngredient itemStackIngredient) {
 				ItemStack.PACKET_CODEC.encode(registryByteBuf, itemStackIngredient.itemStack);
-				PacketCodecs.BOOL.encode(registryByteBuf, itemStackIngredient.completeComponentMatch);
-				PacketCodecs.BOOL.encode(registryByteBuf, itemStackIngredient.isConsumed);
+				PacketCodecs.BOOLEAN.encode(registryByteBuf, itemStackIngredient.completeComponentMatch);
+				PacketCodecs.BOOLEAN.encode(registryByteBuf, itemStackIngredient.isConsumed);
 			}
 		};
 
@@ -320,18 +320,18 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 		public static final PacketCodec<RegistryByteBuf, RPGIngredient> PACKET_CODEC = new PacketCodec<RegistryByteBuf, RPGIngredient>() {
 			public RPGIngredient decode(RegistryByteBuf registryByteBuf) {
 				Ingredient ingredient = Ingredient.PACKET_CODEC.decode(registryByteBuf);
-				boolean isConsumed = PacketCodecs.BOOL.decode(registryByteBuf);
+				boolean isConsumed = PacketCodecs.BOOLEAN.decode(registryByteBuf);
 				return new RPGIngredient(ingredient, isConsumed);
 			}
 
 			public void encode(RegistryByteBuf registryByteBuf, RPGIngredient itemStackIngredient) {
 				Ingredient.PACKET_CODEC.encode(registryByteBuf, itemStackIngredient.ingredient);
-				PacketCodecs.BOOL.encode(registryByteBuf, itemStackIngredient.isConsumed);
+				PacketCodecs.BOOLEAN.encode(registryByteBuf, itemStackIngredient.isConsumed);
 			}
 		};
 
 		public static final Codec<RPGIngredient> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				Ingredient.DISALLOW_EMPTY_CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.ingredient),
+				Ingredient.CODEC.fieldOf("ingredient").forGetter(recipe -> recipe.ingredient),
 				Codec.BOOL.optionalFieldOf("is_consumed", true).forGetter(x -> x.isConsumed)
 		).apply(instance, RPGIngredient::new));
 

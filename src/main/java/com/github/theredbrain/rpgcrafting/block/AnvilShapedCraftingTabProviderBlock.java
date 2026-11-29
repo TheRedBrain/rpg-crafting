@@ -9,7 +9,6 @@ import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.state.StateManager;
-import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockPos;
@@ -24,7 +23,6 @@ public class AnvilShapedCraftingTabProviderBlock extends AbstractCraftingTabProv
 			return block.openedTab;
 		}), createSettingsCodec()).apply(instance, AnvilShapedCraftingTabProviderBlock::new);
 	});
-	public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
 	private static final VoxelShape BASE_SHAPE = Block.createCuboidShape(2.0, 0.0, 2.0, 14.0, 4.0, 14.0);
 	private static final VoxelShape X_STEP_SHAPE = Block.createCuboidShape(3.0, 4.0, 4.0, 13.0, 5.0, 12.0);
 	private static final VoxelShape X_STEM_SHAPE = Block.createCuboidShape(4.0, 5.0, 6.0, 12.0, 10.0, 10.0);
@@ -37,7 +35,7 @@ public class AnvilShapedCraftingTabProviderBlock extends AbstractCraftingTabProv
 
 	public AnvilShapedCraftingTabProviderBlock(int openedTab, Settings settings) {
 		super(openedTab, settings);
-		this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
+		this.setDefaultState(this.stateManager.getDefaultState().with(HorizontalFacingBlock.FACING, Direction.NORTH));
 	}
 
 	@Override
@@ -47,27 +45,27 @@ public class AnvilShapedCraftingTabProviderBlock extends AbstractCraftingTabProv
 
 	@Override
 	public BlockState getPlacementState(ItemPlacementContext ctx) {
-		return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().rotateYClockwise());
+		return this.getDefaultState().with(HorizontalFacingBlock.FACING, ctx.getHorizontalPlayerFacing().rotateYClockwise());
 	}
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-		builder.add(FACING);
+		builder.add(HorizontalFacingBlock.FACING);
 	}
 
 	@Override
 	protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-		Direction direction = state.get(FACING);
+		Direction direction = state.get(HorizontalFacingBlock.FACING);
 		return direction.getAxis() == Direction.Axis.X ? X_AXIS_SHAPE : Z_AXIS_SHAPE;
 	}
 
 	@Override
 	protected BlockState rotate(BlockState state, BlockRotation rotation) {
-		return state.with(FACING, rotation.rotate(state.get(FACING)));
+		return state.with(HorizontalFacingBlock.FACING, rotation.rotate(state.get(HorizontalFacingBlock.FACING)));
 	}
 
 	@Override
 	protected BlockState mirror(BlockState state, BlockMirror mirror) {
-		return state.rotate(mirror.getRotation(state.get(FACING)));
+		return state.rotate(mirror.getRotation(state.get(HorizontalFacingBlock.FACING)));
 	}
 }

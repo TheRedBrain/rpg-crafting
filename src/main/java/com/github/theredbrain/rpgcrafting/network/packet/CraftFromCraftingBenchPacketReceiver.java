@@ -27,11 +27,11 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 
 		ScreenHandler screenHandler = player.currentScreenHandler;
 
-		Optional<RecipeEntry<?>> rpgCraftingRecipeEntryOptional = player.getWorld().getRecipeManager().get(Identifier.of(recipeIdentifier));
+		Optional<RecipeEntry<?>> rpgCraftingRecipeEntryOptional = player.getEntityWorld().getRecipeManager().get(Identifier.of(recipeIdentifier));
 
 		if (rpgCraftingRecipeEntryOptional.isPresent() && screenHandler instanceof CraftingBenchBlockScreenHandler craftingBenchBlockScreenHandler) {
 			if (rpgCraftingRecipeEntryOptional.get().value() instanceof RPGCraftingRecipe rpgCraftingRecipe) {
-				if (rpgCraftingRecipe.matches(craftingBenchBlockScreenHandler.getCraftingInputInventory(((DuckPlayerEntityMixin) craftingBenchBlockScreenHandler.getPlayerInventory().player).rpgcrafting$useStashForCrafting()), context.player().getWorld())) {
+				if (rpgCraftingRecipe.matches(craftingBenchBlockScreenHandler.getCraftingInputInventory(((DuckPlayerEntityMixin) craftingBenchBlockScreenHandler.getPlayerInventory().player).rpgcrafting$useStashForCrafting()), context.player().getEntityWorld())) {
 
 					int playerHotbarSize = RPGCrafting.getActiveHotbarSize(player);
 

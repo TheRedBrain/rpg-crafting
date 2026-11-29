@@ -9,7 +9,6 @@ import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.state.StateManager;
-import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.math.BlockPos;
@@ -24,7 +23,6 @@ public class LecternShapedCraftingTabProviderBlock extends AbstractCraftingTabPr
 			return block.openedTab;
 		}), createSettingsCodec()).apply(instance, LecternShapedCraftingTabProviderBlock::new);
 	});
-	public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
 
 	public static final VoxelShape BOTTOM_SHAPE = Block.createCuboidShape(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
 	public static final VoxelShape MIDDLE_SHAPE = Block.createCuboidShape(4.0, 2.0, 4.0, 12.0, 14.0, 12.0);
@@ -58,7 +56,7 @@ public class LecternShapedCraftingTabProviderBlock extends AbstractCraftingTabPr
 
 	public LecternShapedCraftingTabProviderBlock(int openedTab, Settings settings) {
 		super(openedTab, settings);
-		this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
+		this.setDefaultState(this.stateManager.getDefaultState().with(HorizontalFacingBlock.FACING, Direction.NORTH));
 	}
 
 	@Override
@@ -67,7 +65,7 @@ public class LecternShapedCraftingTabProviderBlock extends AbstractCraftingTabPr
 	}
 
 	@Override
-	protected VoxelShape getCullingShape(BlockState state, BlockView world, BlockPos pos) {
+	protected VoxelShape getCullingShape(BlockState state) {
 		return BASE_SHAPE;
 	}
 
@@ -78,12 +76,12 @@ public class LecternShapedCraftingTabProviderBlock extends AbstractCraftingTabPr
 
 	@Override
 	public BlockState getPlacementState(ItemPlacementContext ctx) {
-		return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+		return this.getDefaultState().with(HorizontalFacingBlock.FACING, ctx.getHorizontalPlayerFacing().getOpposite());
 	}
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-		builder.add(FACING);
+		builder.add(HorizontalFacingBlock.FACING);
 	}
 
 	@Override
@@ -93,7 +91,7 @@ public class LecternShapedCraftingTabProviderBlock extends AbstractCraftingTabPr
 
 	@Override
 	protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-		switch ((Direction) state.get(FACING)) {
+		switch ((Direction) state.get(HorizontalFacingBlock.FACING)) {
 			case NORTH:
 				return NORTH_SHAPE;
 			case SOUTH:
@@ -109,11 +107,11 @@ public class LecternShapedCraftingTabProviderBlock extends AbstractCraftingTabPr
 
 	@Override
 	protected BlockState rotate(BlockState state, BlockRotation rotation) {
-		return state.with(FACING, rotation.rotate(state.get(FACING)));
+		return state.with(HorizontalFacingBlock.FACING, rotation.rotate(state.get(HorizontalFacingBlock.FACING)));
 	}
 
 	@Override
 	protected BlockState mirror(BlockState state, BlockMirror mirror) {
-		return state.rotate(mirror.getRotation(state.get(FACING)));
+		return state.rotate(mirror.getRotation(state.get(HorizontalFacingBlock.FACING)));
 	}
 }
