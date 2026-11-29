@@ -3,39 +3,39 @@ package com.github.theredbrain.rpgcrafting.block;
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.util.RPGCraftingHelper;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.ai.pathing.NavigationType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.BlockHitResult;
 
 public abstract class AbstractCraftingTabProviderBlock extends Block implements TabProvider {
 	protected final int openedTab;
 
-	public AbstractCraftingTabProviderBlock(int openedTab, Settings settings) {
+	public AbstractCraftingTabProviderBlock(int openedTab, Properties settings) {
 		super(settings);
 		this.openedTab = openedTab;
 	}
 
 	@Override
-	protected abstract MapCodec<? extends AbstractCraftingTabProviderBlock> getCodec();
+	protected abstract MapCodec<? extends AbstractCraftingTabProviderBlock> codec();
 
 	@Override
-	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-		if (world.isClient()) {
-			return ActionResult.SUCCESS;
+	protected InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+		if (world.isClientSide()) {
+			return InteractionResult.SUCCESS;
 		}
-		player.openHandledScreen(RPGCraftingHelper.supplyCraftingTabProviderBlockScreenHandlerFactoryFromBlockPos(state, world, pos, player, this.openedTab, RPGCrafting.SERVER_CONFIG.isolate_crafting_tabs_from_blocks.get()));
+		player.openMenu(RPGCraftingHelper.supplyCraftingTabProviderBlockScreenHandlerFactoryFromBlockPos(state, world, pos, player, this.openedTab, RPGCrafting.SERVER_CONFIG.isolate_crafting_tabs_from_blocks.get()));
 //		player.sendMessage(Text.translatable("gui.crafting_bench.no_crafting_root_block_nearby"), true);
-		return ActionResult.CONSUME;
+		return InteractionResult.CONSUME;
 //        player.incrementStat(Stats.INTERACT_WITH_CRAFTING_TABLE); // TODO stats
 	}
 
 	@Override
-	protected boolean canPathfindThrough(BlockState state, NavigationType type) {
+	protected boolean isPathfindable(BlockState state, PathComputationType type) {
 		return false;
 	}
 

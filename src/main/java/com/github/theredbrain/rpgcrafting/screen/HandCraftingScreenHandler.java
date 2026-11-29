@@ -8,46 +8,40 @@ import com.github.theredbrain.rpgcrafting.registry.ScreenHandlerTypesRegistry;
 import com.github.theredbrain.rpgcrafting.screen.slot.RPGCraftingResultSlot;
 import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
 import com.mojang.serialization.Codec;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.screen.Property;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.text.Text;
-import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.DataSlot;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.Level;
 
-public class HandCraftingScreenHandler extends ScreenHandler {
+public class HandCraftingScreenHandler extends AbstractContainerMenu {
 
-	private final Property selectedRecipe = Property.create();
-	private final Property shouldScreenCalculateCraftingStatus = Property.create();
-	private final World world;
-	private List<RecipeEntry<RPGCraftingRecipe>> rpgCraftingRecipesList = new ArrayList<>(List.of());
-	private List<RecipeEntry<RPGCraftingRecipe>> handCraftingRecipesIdentifierList = new ArrayList<>(List.of());
-	private final PlayerInventory playerInventory;
-	private final SimpleInventory upgradedItemInventory;
-	private final SimpleInventory craftingResultInventory;
-	private final SimpleInventory craftingResultIngredientsInventory;
+	private final DataSlot selectedRecipe = DataSlot.standalone();
+	private final DataSlot shouldScreenCalculateCraftingStatus = DataSlot.standalone();
+	private final Level world;
+	private List<RecipeHolder<RPGCraftingRecipe>> rpgCraftingRecipesList = new ArrayList<>(List.of());
+	private List<RecipeHolder<RPGCraftingRecipe>> handCraftingRecipesIdentifierList = new ArrayList<>(List.of());
+	private final Inventory playerInventory;
+	private final SimpleContainer upgradedItemInventory;
+	private final SimpleContainer craftingResultInventory;
+	private final SimpleContainer craftingResultIngredientsInventory;
 
-	public HandCraftingScreenHandler(int syncId, PlayerInventory playerInventory) {
+	public HandCraftingScreenHandler(int syncId, Inventory playerInventory) {
 		super(ScreenHandlerTypesRegistry.HAND_CRAFTING_SCREEN_HANDLER, syncId);
 		this.playerInventory = playerInventory;
-		this.world = playerInventory.player.getEntityWorld();
-		this.upgradedItemInventory = new SimpleInventory(1);
-		this.craftingResultInventory = new SimpleInventory(1);
-		this.craftingResultIngredientsInventory = new SimpleInventory(8);
+		this.world = playerInventory.player.level();
+		this.upgradedItemInventory = new SimpleContainer(1);
+		this.craftingResultInventory = new SimpleContainer(1);
+		this.craftingResultIngredientsInventory = new SimpleContainer(8);
 
 		this.updateRPGCraftingRecipesList();
 
@@ -67,7 +61,7 @@ public class HandCraftingScreenHandler extends ScreenHandler {
 		this.addSlot(new RPGCraftingResultSlot(this.craftingResultInventory, 0, 135, 22));
 
 		// crafting ingredient slots 37 - 44
-		for (i = 0; i < this.craftingResultIngredientsInventory.size(); ++i) {
+		for (i = 0; i < this.craftingResultIngredientsInventory.getContainerSize(); ++i) {
 			this.addSlot(new RPGCraftingResultSlot(this.craftingResultIngredientsInventory, i, 135 + (i * 18), 92));
 		}
 
@@ -84,36 +78,36 @@ public class HandCraftingScreenHandler extends ScreenHandler {
 			((SlotCustomization) this.slots.get(i)).slotcustomizationapi$setDisabledOverride(i >= 9 + activeInventorySize);
 		}
 
-		this.addProperty(this.selectedRecipe);
+		this.addDataSlot(this.selectedRecipe);
 		this.selectedRecipe.set(-1);
-		this.addProperty(this.shouldScreenCalculateCraftingStatus);
+		this.addDataSlot(this.shouldScreenCalculateCraftingStatus);
 		this.shouldScreenCalculateCraftingStatus.set(0);
 		this.populateRecipeLists();
 	}
 
 	@Override
-	public ItemStack quickMove(PlayerEntity player, int slot) {
+	public ItemStack quickMoveStack(Player player, int slot) {
 		ItemStack itemStack = ItemStack.EMPTY;
 		Slot slot2 = this.slots.get(slot);
-		if (slot2 != null && slot2.hasStack()) {
-			ItemStack itemStack2 = slot2.getStack();
+		if (slot2 != null && slot2.hasItem()) {
+			ItemStack itemStack2 = slot2.getItem();
 			itemStack = itemStack2.copy();
 			if (slot < 9) {
-				if (!this.insertItem(itemStack2, 9, 36, false)) {
+				if (!this.moveItemStackTo(itemStack2, 9, 36, false)) {
 					return ItemStack.EMPTY;
 				}
 			} else if (slot < 36) {
-				if (!this.insertItem(itemStack2, 0, 9, false)) {
+				if (!this.moveItemStackTo(itemStack2, 0, 9, false)) {
 					return ItemStack.EMPTY;
 				}
-			} else if (!this.insertItem(itemStack2, 0, 36, false)) {
+			} else if (!this.moveItemStackTo(itemStack2, 0, 36, false)) {
 				return ItemStack.EMPTY;
 			}
 
 			if (itemStack2.isEmpty()) {
-				slot2.setStack(ItemStack.EMPTY);
+				slot2.setByPlayer(ItemStack.EMPTY);
 			} else {
-				slot2.markDirty();
+				slot2.setChanged();
 			}
 		}
 
@@ -121,28 +115,28 @@ public class HandCraftingScreenHandler extends ScreenHandler {
 	}
 
 	@Override
-	public void onContentChanged(Inventory inventory) {
-		if (inventory == this.upgradedItemInventory && !this.upgradedItemInventory.getStack(0).isEmpty()) {
+	public void slotsChanged(Container inventory) {
+		if (inventory == this.upgradedItemInventory && !this.upgradedItemInventory.getItem(0).isEmpty()) {
 			this.shouldScreenCalculateCraftingStatus.set(1);
 		}
 	}
 
 	@Override
-	public boolean canUse(PlayerEntity player) {
+	public boolean stillValid(Player player) {
 		return true;
 	}
 
 	@Override
-	public boolean onButtonClick(PlayerEntity player, int id) {
+	public boolean clickMenuButton(Player player, int id) {
 		this.selectedRecipe.set(id);
 		return true;
 	}
 
 	@Override
-	public void onClosed(PlayerEntity player) {
-		super.onClosed(player);
-		if (!player.getEntityWorld().isClient()) {
-			this.dropInventory(player, this.getUpgradedItemInventory());
+	public void removed(Player player) {
+		super.removed(player);
+		if (!player.level().isClientSide()) {
+			this.clearContainer(player, this.getUpgradedItemInventory());
 		}
 	}
 
@@ -154,23 +148,23 @@ public class HandCraftingScreenHandler extends ScreenHandler {
 		this.selectedRecipe.set(newSelectedRecipe);
 	}
 
-	public PlayerInventory getPlayerInventory() {
+	public Inventory getPlayerInventory() {
 		return this.playerInventory;
 	}
 
-	public SimpleInventory getUpgradedItemInventory() {
+	public SimpleContainer getUpgradedItemInventory() {
 		return this.upgradedItemInventory;
 	}
 
-	public SimpleInventory getCraftingResultInventory() {
+	public SimpleContainer getCraftingResultInventory() {
 		return this.craftingResultInventory;
 	}
 
-	public SimpleInventory getCraftingResultIngredientsInventory() {
+	public SimpleContainer getCraftingResultIngredientsInventory() {
 		return this.craftingResultIngredientsInventory;
 	}
 
-	public List<RecipeEntry<RPGCraftingRecipe>> getCurrentCraftingRecipesList() {
+	public List<RecipeHolder<RPGCraftingRecipe>> getCurrentCraftingRecipesList() {
 		return this.handCraftingRecipesIdentifierList;
 	}
 
@@ -188,30 +182,30 @@ public class HandCraftingScreenHandler extends ScreenHandler {
 
 		int playerInventorySize = RPGCrafting.getActiveInventorySize(playerInventory.player);
 
-		SimpleInventory craftingInputInventory = new SimpleInventory(
+		SimpleContainer craftingInputInventory = new SimpleContainer(
 				1
 						+ playerHotbarSize
 						+ playerInventorySize
 		);
 
-		craftingInputInventory.setStack(0, this.getUpgradedItemInventory().getStack(0).copy());
+		craftingInputInventory.setItem(0, this.getUpgradedItemInventory().getItem(0).copy());
 		int k = 1;
 		int j;
 		for (j = 0; j < playerHotbarSize; j++) {
-			craftingInputInventory.setStack(k + j, this.getPlayerInventory().getStack(j).copy());
+			craftingInputInventory.setItem(k + j, this.getPlayerInventory().getItem(j).copy());
 		}
 		k = k + playerHotbarSize;
 
 		for (j = 0; j < playerInventorySize; j++) {
-			craftingInputInventory.setStack(k + j, this.getPlayerInventory().getStack(9 + j).copy());
+			craftingInputInventory.setItem(k + j, this.getPlayerInventory().getItem(9 + j).copy());
 		}
 
-		return new MultipleStackRecipeInput(craftingInputInventory.getHeldStacks(), craftingInputInventory.size());
+		return new MultipleStackRecipeInput(craftingInputInventory.getItems(), craftingInputInventory.getContainerSize());
 	}
 
 	public void updateRPGCraftingRecipesList() {
 		this.rpgCraftingRecipesList.clear();
-		List<RecipeEntry<RPGCraftingRecipe>> newRecipeEntryList = this.world.getRecipeManager().getSynchronizedRecipes().getAllOfType(RPGCraftingRecipe.Type.INSTANCE).stream().toList();
+		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = this.world.recipeAccess().getSynchronizedRecipes().getAllOfType(RPGCraftingRecipe.Type.INSTANCE).stream().toList();
 //		for (RecipeEntry<RPGCraftingRecipe> entry : newRecipeEntryList) {
 //			this.playerInventory. entry
 //		}
@@ -223,7 +217,7 @@ public class HandCraftingScreenHandler extends ScreenHandler {
 		this.handCraftingRecipesIdentifierList.clear();
 		int handCraftingLevel = ((DuckPlayerEntityMixin) this.playerInventory.player).rpgcrafting$getHandCraftingLevel();
 
-		for (RecipeEntry<RPGCraftingRecipe> rpgCraftingRecipeEntry : this.rpgCraftingRecipesList) {
+		for (RecipeHolder<RPGCraftingRecipe> rpgCraftingRecipeEntry : this.rpgCraftingRecipesList) {
 			if (rpgCraftingRecipeEntry.value().tab == 0 && handCraftingLevel >= rpgCraftingRecipeEntry.value().level) {
 				this.handCraftingRecipesIdentifierList.add(rpgCraftingRecipeEntry);
 			}

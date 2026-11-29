@@ -1,10 +1,10 @@
 package com.github.theredbrain.rpgcrafting.block;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.world.World;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 public interface TabProvider {
-	default boolean isActive(World world, BlockState blockState) {
+	default boolean isActive(Level world, BlockState blockState) {
 		return true;
 	}
 }

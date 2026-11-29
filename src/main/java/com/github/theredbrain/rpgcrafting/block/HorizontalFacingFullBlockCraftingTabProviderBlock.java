@@ -3,49 +3,49 @@ package com.github.theredbrain.rpgcrafting.block;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.state.StateManager;
-import net.minecraft.util.BlockMirror;
-import net.minecraft.util.BlockRotation;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 
 public class HorizontalFacingFullBlockCraftingTabProviderBlock extends AbstractCraftingTabProviderBlock {
 	public static final MapCodec<HorizontalFacingFullBlockCraftingTabProviderBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
 		return instance.group(Codec.INT.fieldOf("openedTab").forGetter((block) -> {
 			return block.openedTab;
-		}), createSettingsCodec()).apply(instance, HorizontalFacingFullBlockCraftingTabProviderBlock::new);
+		}), propertiesCodec()).apply(instance, HorizontalFacingFullBlockCraftingTabProviderBlock::new);
 	});
 
-	public HorizontalFacingFullBlockCraftingTabProviderBlock(int openedTab, Settings settings) {
+	public HorizontalFacingFullBlockCraftingTabProviderBlock(int openedTab, Properties settings) {
 		super(openedTab, settings);
-		this.setDefaultState(this.stateManager.getDefaultState().with(HorizontalFacingBlock.FACING, Direction.NORTH));
+		this.registerDefaultState(this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
 	}
 
 	@Override
-	protected MapCodec<HorizontalFacingFullBlockCraftingTabProviderBlock> getCodec() {
+	protected MapCodec<HorizontalFacingFullBlockCraftingTabProviderBlock> codec() {
 		return CODEC;
 	}
 
 	@Override
-	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-		builder.add(HorizontalFacingBlock.FACING);
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		builder.add(HorizontalDirectionalBlock.FACING);
 	}
 
 	@Override
-	public BlockState getPlacementState(ItemPlacementContext ctx) {
-		return this.getDefaultState().with(HorizontalFacingBlock.FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+		return this.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, ctx.getHorizontalDirection().getOpposite());
 	}
 
 	@Override
-	protected BlockState rotate(BlockState state, BlockRotation rotation) {
-		return state.with(HorizontalFacingBlock.FACING, rotation.rotate(state.get(HorizontalFacingBlock.FACING)));
+	protected BlockState rotate(BlockState state, Rotation rotation) {
+		return state.setValue(HorizontalDirectionalBlock.FACING, rotation.rotate(state.getValue(HorizontalDirectionalBlock.FACING)));
 	}
 
 	@Override
-	protected BlockState mirror(BlockState state, BlockMirror mirror) {
-		return state.rotate(mirror.getRotation(state.get(HorizontalFacingBlock.FACING)));
+	protected BlockState mirror(BlockState state, Mirror mirror) {
+		return state.rotate(mirror.getRotation(state.getValue(HorizontalDirectionalBlock.FACING)));
 	}
 }

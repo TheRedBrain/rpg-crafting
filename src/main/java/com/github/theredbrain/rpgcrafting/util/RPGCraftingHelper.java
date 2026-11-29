@@ -9,18 +9,17 @@ import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.registry.Tags;
 import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockScreenHandler;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.NamedScreenHandlerFactory;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -29,14 +28,14 @@ import java.util.Set;
 public class RPGCraftingHelper {
 	public static final int CRAFTING_TAB_AMOUNT = 4;
 
-	public static boolean isTabProviderBlockActive(World world, BlockState blockState) {
+	public static boolean isTabProviderBlockActive(Level world, BlockState blockState) {
 		if (blockState.getBlock() instanceof TabProvider tabProvider) {
 			return tabProvider.isActive(world, blockState);
 		}
 		return true;
 	}
 
-	public static NamedScreenHandlerFactory supplyRPGCraftingScreenHandlerFactoryFromItem(World world, PlayerEntity player, int initialTab) {
+	public static MenuProvider supplyRPGCraftingScreenHandlerFactoryFromItem(Level world, Player player, int initialTab) {
 
 		int[] tabLevels = new int[CRAFTING_TAB_AMOUNT];
 		byte tabProvidersInReach = 0;
@@ -56,7 +55,7 @@ public class RPGCraftingHelper {
 		return new CraftingBenchBlockScreenHandlerFactory(initialTab, tabProvidersInReach, storageProvidersInReach, tabLevels, true);
 	}
 
-	public static NamedScreenHandlerFactory supplyCraftingTabProviderBlockScreenHandlerFactoryFromBlockPos(BlockState state, World world, BlockPos pos, PlayerEntity player, int initialTab, boolean isolated) {
+	public static MenuProvider supplyCraftingTabProviderBlockScreenHandlerFactoryFromBlockPos(BlockState state, Level world, BlockPos pos, Player player, int initialTab, boolean isolated) {
 		int posX = pos.getX();
 		int posY = pos.getY();
 		int posZ = pos.getZ();
@@ -112,48 +111,48 @@ public class RPGCraftingHelper {
 
 						if (!isolated || initialTab == -1) {
 
-							if (blockState.isIn(Tags.PROVIDES_STORAGE_AREA_0) && blockStateIsActiveTabProvider) {
+							if (blockState.is(Tags.PROVIDES_STORAGE_AREA_0) && blockStateIsActiveTabProvider) {
 								isStorageArea0ProviderInReach = true;
 							}
-							if (blockState.isIn(Tags.PROVIDES_STORAGE_AREA_1) && blockStateIsActiveTabProvider) {
+							if (blockState.is(Tags.PROVIDES_STORAGE_AREA_1) && blockStateIsActiveTabProvider) {
 								isStorageArea1ProviderInReach = true;
 							}
-							if (blockState.isIn(Tags.PROVIDES_STORAGE_AREA_2) && blockStateIsActiveTabProvider) {
+							if (blockState.is(Tags.PROVIDES_STORAGE_AREA_2) && blockStateIsActiveTabProvider) {
 								isStorageArea2ProviderInReach = true;
 							}
-							if (blockState.isIn(Tags.PROVIDES_STORAGE_AREA_3) && blockStateIsActiveTabProvider) {
+							if (blockState.is(Tags.PROVIDES_STORAGE_AREA_3) && blockStateIsActiveTabProvider) {
 								isStorageArea3ProviderInReach = true;
 							}
-							if (blockState.isIn(Tags.PROVIDES_STORAGE_AREA_4) && blockStateIsActiveTabProvider) {
+							if (blockState.is(Tags.PROVIDES_STORAGE_AREA_4) && blockStateIsActiveTabProvider) {
 								isStorageArea4ProviderInReach = true;
 							}
 						}
 
 						if (!isolated || initialTab == 1) {
 
-							if (blockState.isIn(Tags.PROVIDES_CRAFTING_TAB_1_LEVEL) && blockStateIsActiveTabProvider) {
-								craftingTab1LevelProviders.add(blockState.getBlock().getTranslationKey());
+							if (blockState.is(Tags.PROVIDES_CRAFTING_TAB_1_LEVEL) && blockStateIsActiveTabProvider) {
+								craftingTab1LevelProviders.add(blockState.getBlock().getDescriptionId());
 							}
 						}
 
 						if (!isolated || initialTab == 2) {
 
-							if (blockState.isIn(Tags.PROVIDES_CRAFTING_TAB_2_LEVEL) && blockStateIsActiveTabProvider) {
-								craftingTab2LevelProviders.add(blockState.getBlock().getTranslationKey());
+							if (blockState.is(Tags.PROVIDES_CRAFTING_TAB_2_LEVEL) && blockStateIsActiveTabProvider) {
+								craftingTab2LevelProviders.add(blockState.getBlock().getDescriptionId());
 							}
 						}
 
 						if (!isolated || initialTab == 3) {
 
-							if (blockState.isIn(Tags.PROVIDES_CRAFTING_TAB_3_LEVEL) && blockStateIsActiveTabProvider) {
-								craftingTab3LevelProviders.add(blockState.getBlock().getTranslationKey());
+							if (blockState.is(Tags.PROVIDES_CRAFTING_TAB_3_LEVEL) && blockStateIsActiveTabProvider) {
+								craftingTab3LevelProviders.add(blockState.getBlock().getDescriptionId());
 							}
 						}
 
 						if (!isolated || initialTab == 4) {
 
-							if (blockState.isIn(Tags.PROVIDES_CRAFTING_TAB_4_LEVEL) && blockStateIsActiveTabProvider) {
-								craftingTab4LevelProviders.add(blockState.getBlock().getTranslationKey());
+							if (blockState.is(Tags.PROVIDES_CRAFTING_TAB_4_LEVEL) && blockStateIsActiveTabProvider) {
+								craftingTab4LevelProviders.add(blockState.getBlock().getDescriptionId());
 							}
 						}
 					}
@@ -162,47 +161,47 @@ public class RPGCraftingHelper {
 
 			if (!isolated || initialTab == 1) {
 
-				if (state.isIn(Tags.PROVIDES_CRAFTING_TAB_1_LEVEL) && stateIsActiveTabProvider) {
-					craftingTab1LevelProviders.add(state.getBlock().getTranslationKey());
+				if (state.is(Tags.PROVIDES_CRAFTING_TAB_1_LEVEL) && stateIsActiveTabProvider) {
+					craftingTab1LevelProviders.add(state.getBlock().getDescriptionId());
 				}
 			}
 
 			if (!isolated || initialTab == 2) {
 
-				if (state.isIn(Tags.PROVIDES_CRAFTING_TAB_2_LEVEL) && stateIsActiveTabProvider) {
-					craftingTab2LevelProviders.add(state.getBlock().getTranslationKey());
+				if (state.is(Tags.PROVIDES_CRAFTING_TAB_2_LEVEL) && stateIsActiveTabProvider) {
+					craftingTab2LevelProviders.add(state.getBlock().getDescriptionId());
 				}
 			}
 
 			if (!isolated || initialTab == 3) {
 
-				if (state.isIn(Tags.PROVIDES_CRAFTING_TAB_3_LEVEL) && stateIsActiveTabProvider) {
-					craftingTab3LevelProviders.add(state.getBlock().getTranslationKey());
+				if (state.is(Tags.PROVIDES_CRAFTING_TAB_3_LEVEL) && stateIsActiveTabProvider) {
+					craftingTab3LevelProviders.add(state.getBlock().getDescriptionId());
 				}
 			}
 
 			if (!isolated || initialTab == 4) {
 
-				if (state.isIn(Tags.PROVIDES_CRAFTING_TAB_4_LEVEL) && stateIsActiveTabProvider) {
-					craftingTab4LevelProviders.add(state.getBlock().getTranslationKey());
+				if (state.is(Tags.PROVIDES_CRAFTING_TAB_4_LEVEL) && stateIsActiveTabProvider) {
+					craftingTab4LevelProviders.add(state.getBlock().getDescriptionId());
 				}
 			}
 
 			if (!isolated || initialTab == -1) {
 
-				if (state.isIn(Tags.PROVIDES_STORAGE_AREA_0) && stateIsActiveTabProvider) {
+				if (state.is(Tags.PROVIDES_STORAGE_AREA_0) && stateIsActiveTabProvider) {
 					isStorageArea0ProviderInReach = true;
 				}
-				if (state.isIn(Tags.PROVIDES_STORAGE_AREA_1) && stateIsActiveTabProvider) {
+				if (state.is(Tags.PROVIDES_STORAGE_AREA_1) && stateIsActiveTabProvider) {
 					isStorageArea1ProviderInReach = true;
 				}
-				if (state.isIn(Tags.PROVIDES_STORAGE_AREA_2) && stateIsActiveTabProvider) {
+				if (state.is(Tags.PROVIDES_STORAGE_AREA_2) && stateIsActiveTabProvider) {
 					isStorageArea2ProviderInReach = true;
 				}
-				if (state.isIn(Tags.PROVIDES_STORAGE_AREA_3) && stateIsActiveTabProvider) {
+				if (state.is(Tags.PROVIDES_STORAGE_AREA_3) && stateIsActiveTabProvider) {
 					isStorageArea3ProviderInReach = true;
 				}
-				if (state.isIn(Tags.PROVIDES_STORAGE_AREA_4) && stateIsActiveTabProvider) {
+				if (state.is(Tags.PROVIDES_STORAGE_AREA_4) && stateIsActiveTabProvider) {
 					isStorageArea4ProviderInReach = true;
 				}
 
@@ -282,23 +281,23 @@ public class RPGCraftingHelper {
 		}
 
 		@Override
-		public CraftingBenchBlockScreenHandler.CraftingBenchBlockData getScreenOpeningData(ServerPlayerEntity player) {
+		public CraftingBenchBlockScreenHandler.CraftingBenchBlockData getScreenOpeningData(ServerPlayer player) {
 			return new CraftingBenchBlockScreenHandler.CraftingBenchBlockData(this.initialTab, this.tabProvidersInReach, this.storageProvidersInReach, this.tabLevels, this.isolated);
 		}
 
 		@Override
-		public Text getDisplayName() {
-			return Text.translatable("gui.crafting_bench.default_title");
+		public Component getDisplayName() {
+			return Component.translatable("gui.crafting_bench.default_title");
 		}
 
 		@Nullable
 		@Override
-		public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+		public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
 			return new CraftingBenchBlockScreenHandler(syncId, playerInventory, player.getEnderChestInventory(), ((DuckPlayerEntityMixin) player).rpgcrafting$getStashInventory(), this.initialTab, this.tabProvidersInReach, this.storageProvidersInReach, this.tabLevels, this.isolated);
 		}
 	}
 
-	public static void triggerAdvancementCriterion(ServerPlayerEntity serverPlayerEntity, byte tabProvidersInReach, int[] tabLevels) {
+	public static void triggerAdvancementCriterion(ServerPlayer serverPlayerEntity, byte tabProvidersInReach, int[] tabLevels) {
 		if ((tabProvidersInReach & 1 << 1) != 0 && tabLevels.length >= 1) {
 			RPGCrafting.INTERACTED_WITH_RPG_CRAFTING_STATION.trigger(serverPlayerEntity, 1, tabLevels[0]);
 		}
@@ -313,29 +312,29 @@ public class RPGCraftingHelper {
 		}
 	}
 
-	public static int removeItemStackIngredientFromInventory(PlayerInventory playerInventory, Inventory inventory, int loopEndIndex, int loopIndexOffset, RPGCraftingRecipe.RPGItemStackIngredient itemStackIngredient, int itemStackIngredientCount) {
+	public static int removeItemStackIngredientFromInventory(Inventory playerInventory, Container inventory, int loopEndIndex, int loopIndexOffset, RPGCraftingRecipe.RPGItemStackIngredient itemStackIngredient, int itemStackIngredientCount) {
 
 		for (int j = 0; j < loopEndIndex; j++) {
-			if (RPGCraftingRecipe.checkItemStackIngredient(itemStackIngredient, inventory.getStack(loopIndexOffset + j))) {
+			if (RPGCraftingRecipe.checkItemStackIngredient(itemStackIngredient, inventory.getItem(loopIndexOffset + j))) {
 				int oldItemStackIngredientCount = itemStackIngredientCount;
-				ItemStack itemStack = inventory.getStack(loopIndexOffset + j).copy();
+				ItemStack itemStack = inventory.getItem(loopIndexOffset + j).copy();
 				int stackCount = itemStack.getCount();
 				if (stackCount > itemStackIngredientCount) {
 					itemStack.setCount(stackCount - itemStackIngredientCount);
 					itemStackIngredientCount = 0;
-					inventory.setStack(loopIndexOffset + j, itemStack);
+					inventory.setItem(loopIndexOffset + j, itemStack);
 				} else {
 					itemStackIngredientCount -= stackCount;
-					inventory.setStack(loopIndexOffset + j, ItemStack.EMPTY);
+					inventory.setItem(loopIndexOffset + j, ItemStack.EMPTY);
 				}
 				int itemStackIngredientCountDelta = oldItemStackIngredientCount - itemStackIngredientCount;
 
 //				if (recipeRemainderItem != null) {
 //					ItemStack remainderStack = recipeRemainderItem.getDefaultStack();
-				ItemStack remainderStack = itemStack.getItem().getRecipeRemainder();
+				ItemStack remainderStack = itemStack.getItem().getCraftingRemainder();
 				if (!remainderStack.isEmpty()) {
 					remainderStack.setCount(itemStackIngredientCountDelta);
-					playerInventory.offerOrDrop(remainderStack);
+					playerInventory.placeItemBackInInventory(remainderStack);
 				}
 				if (itemStackIngredientCount <= 0) {
 					break;
@@ -345,22 +344,22 @@ public class RPGCraftingHelper {
 		return itemStackIngredientCount;
 	}
 
-	public static boolean removeRPGIngredientFromInventory(PlayerInventory playerInventory, Inventory inventory, int loopEndIndex, int loopIndexOffset, RPGCraftingRecipe.RPGIngredient rpgIngredient) {
+	public static boolean removeRPGIngredientFromInventory(Inventory playerInventory, Container inventory, int loopEndIndex, int loopIndexOffset, RPGCraftingRecipe.RPGIngredient rpgIngredient) {
 
 		for (int j = 0; j < loopEndIndex; j++) {
-			if (rpgIngredient.ingredient().test(inventory.getStack(loopIndexOffset + j))) {
-				ItemStack itemStack = inventory.getStack(loopIndexOffset + j).copy();
+			if (rpgIngredient.ingredient().test(inventory.getItem(loopIndexOffset + j))) {
+				ItemStack itemStack = inventory.getItem(loopIndexOffset + j).copy();
 //				Item recipeRemainderItem = itemStack.getItem().getRecipeRemainder();
 				int stackCount = itemStack.getCount();
 				if (stackCount >= 1) {
 					itemStack.setCount(stackCount - 1);
-					inventory.setStack(loopIndexOffset + j, itemStack);
+					inventory.setItem(loopIndexOffset + j, itemStack);
 				} else {
-					inventory.setStack(loopIndexOffset + j, ItemStack.EMPTY);
+					inventory.setItem(loopIndexOffset + j, ItemStack.EMPTY);
 				}
-				ItemStack remainderStack = itemStack.getItem().getRecipeRemainder();
+				ItemStack remainderStack = itemStack.getItem().getCraftingRemainder();
 				if (!remainderStack.isEmpty()) {
-					playerInventory.offerOrDrop(remainderStack);
+					playerInventory.placeItemBackInInventory(remainderStack);
 				}
 				return true;
 			}

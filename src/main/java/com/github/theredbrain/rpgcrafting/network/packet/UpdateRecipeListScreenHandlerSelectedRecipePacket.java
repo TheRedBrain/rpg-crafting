@@ -1,24 +1,24 @@
 package com.github.theredbrain.rpgcrafting.network.packet;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public record UpdateRecipeListScreenHandlerSelectedRecipePacket(int newSelectedRecipe) implements CustomPayload {
-	public static final Id<UpdateRecipeListScreenHandlerSelectedRecipePacket> PACKET_ID = new Id<>(RPGCrafting.identifier("update_recipe_list_screen_handler_selected_recipe"));
-	public static final PacketCodec<RegistryByteBuf, UpdateRecipeListScreenHandlerSelectedRecipePacket> PACKET_CODEC = PacketCodec.of(UpdateRecipeListScreenHandlerSelectedRecipePacket::write, UpdateRecipeListScreenHandlerSelectedRecipePacket::new);
+public record UpdateRecipeListScreenHandlerSelectedRecipePacket(int newSelectedRecipe) implements CustomPacketPayload {
+	public static final Type<UpdateRecipeListScreenHandlerSelectedRecipePacket> PACKET_ID = new Type<>(RPGCrafting.identifier("update_recipe_list_screen_handler_selected_recipe"));
+	public static final StreamCodec<RegistryFriendlyByteBuf, UpdateRecipeListScreenHandlerSelectedRecipePacket> PACKET_CODEC = StreamCodec.ofMember(UpdateRecipeListScreenHandlerSelectedRecipePacket::write, UpdateRecipeListScreenHandlerSelectedRecipePacket::new);
 
-	public UpdateRecipeListScreenHandlerSelectedRecipePacket(RegistryByteBuf registryByteBuf) {
+	public UpdateRecipeListScreenHandlerSelectedRecipePacket(RegistryFriendlyByteBuf registryByteBuf) {
 		this(registryByteBuf.readInt());
 	}
 
-	private void write(RegistryByteBuf registryByteBuf) {
+	private void write(RegistryFriendlyByteBuf registryByteBuf) {
 		registryByteBuf.writeInt(newSelectedRecipe);
 	}
 
 	@Override
-	public Id<? extends CustomPayload> getId() {
+	public Type<? extends CustomPacketPayload> type() {
 		return PACKET_ID;
 	}
 }

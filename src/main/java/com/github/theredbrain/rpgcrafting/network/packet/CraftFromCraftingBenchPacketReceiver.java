@@ -6,13 +6,12 @@ import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockScreenHandler;
 import com.github.theredbrain.rpgcrafting.util.RPGCraftingHelper;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.Optional;
 
 public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworking.PlayPayloadHandler<CraftFromCraftingBenchPacket> {
@@ -23,15 +22,15 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 
 		boolean useStorageInventory = payload.useStorageInventory();
 
-		ServerPlayerEntity player = context.player();
+		ServerPlayer player = context.player();
 
-		ScreenHandler screenHandler = player.currentScreenHandler;
+		AbstractContainerMenu screenHandler = player.containerMenu;
 
-		Optional<RecipeEntry<?>> rpgCraftingRecipeEntryOptional = player.getEntityWorld().getRecipeManager().get(Identifier.of(recipeIdentifier));
+		Optional<RecipeHolder<?>> rpgCraftingRecipeEntryOptional = player.level().recipeAccess().byKey(Identifier.parse(recipeIdentifier));
 
 		if (rpgCraftingRecipeEntryOptional.isPresent() && screenHandler instanceof CraftingBenchBlockScreenHandler craftingBenchBlockScreenHandler) {
 			if (rpgCraftingRecipeEntryOptional.get().value() instanceof RPGCraftingRecipe rpgCraftingRecipe) {
-				if (rpgCraftingRecipe.matches(craftingBenchBlockScreenHandler.getCraftingInputInventory(((DuckPlayerEntityMixin) craftingBenchBlockScreenHandler.getPlayerInventory().player).rpgcrafting$useStashForCrafting()), context.player().getEntityWorld())) {
+				if (rpgCraftingRecipe.matches(craftingBenchBlockScreenHandler.getCraftingInputInventory(((DuckPlayerEntityMixin) craftingBenchBlockScreenHandler.getPlayerInventory().player).rpgcrafting$useStashForCrafting()), context.player().level())) {
 
 					int playerHotbarSize = RPGCrafting.getActiveHotbarSize(player);
 
@@ -52,10 +51,10 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 					ItemStack craftingResult = rpgCraftingRecipe.result.copy();
 
 					Optional<RPGCraftingRecipe.RPGItemStackIngredient> optionalRPGItemStackIngredient = rpgCraftingRecipe.upgradedItemStackIngredient;
-					if (optionalRPGItemStackIngredient.isPresent() && RPGCraftingRecipe.checkItemStackIngredient(optionalRPGItemStackIngredient.get(), craftingBenchBlockScreenHandler.getUpgradedItemInventory().getStack(0))) {
+					if (optionalRPGItemStackIngredient.isPresent() && RPGCraftingRecipe.checkItemStackIngredient(optionalRPGItemStackIngredient.get(), craftingBenchBlockScreenHandler.getUpgradedItemInventory().getItem(0))) {
 						if (RPGCraftingRecipe.UpgradeType.byName(rpgCraftingRecipe.upgradeType) == RPGCraftingRecipe.UpgradeType.COPY_COMPONENTS) {
-							ItemStack itemStack = optionalRPGItemStackIngredient.get().itemStack().copyComponentsToNewStack(craftingResult.getItem(), craftingResult.getCount());
-							itemStack.applyUnvalidatedChanges(rpgCraftingRecipe.result.getComponentChanges());
+							ItemStack itemStack = optionalRPGItemStackIngredient.get().itemStack().transmuteCopy(craftingResult.getItem(), craftingResult.getCount());
+							itemStack.applyComponents(rpgCraftingRecipe.result.getComponentsPatch());
 							craftingResult = itemStack;
 						}
 					}
@@ -248,10 +247,10 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 						}
 					}
 					if (bl) {
-						player.getInventory().offerOrDrop(craftingResult);
+						player.getInventory().placeItemBackInInventory(craftingResult);
 					}
 				} else {
-					player.sendMessage(Text.translatable("hud.message.not_all_crafting_ingredients_were_found"));
+					player.sendSystemMessage(Component.translatable("hud.message.not_all_crafting_ingredients_were_found"));
 				}
 				craftingBenchBlockScreenHandler.populateRecipeLists();
 				craftingBenchBlockScreenHandler.setShouldScreenCalculateCraftingStatus(1);

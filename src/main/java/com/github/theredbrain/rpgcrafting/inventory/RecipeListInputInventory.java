@@ -1,23 +1,23 @@
 package com.github.theredbrain.rpgcrafting.inventory;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventories;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.util.collection.DefaultedList;
+import net.minecraft.core.NonNullList;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
 
-public class RecipeListInputInventory implements Inventory {
-	private final ScreenHandler handler;
-	private final DefaultedList<ItemStack> stacks;
+public class RecipeListInputInventory implements Container {
+	private final AbstractContainerMenu handler;
+	private final NonNullList<ItemStack> stacks;
 
-	public RecipeListInputInventory(int size, ScreenHandler handler) {
+	public RecipeListInputInventory(int size, AbstractContainerMenu handler) {
 		this.handler = handler;
-		this.stacks = DefaultedList.ofSize(size, ItemStack.EMPTY);
+		this.stacks = NonNullList.withSize(size, ItemStack.EMPTY);
 	}
 
 	@Override
-	public int size() {
+	public int getContainerSize() {
 		return this.stacks.size();
 	}
 
@@ -33,42 +33,42 @@ public class RecipeListInputInventory implements Inventory {
 	}
 
 	@Override
-	public ItemStack getStack(int slot) {
-		return slot >= this.size() ? ItemStack.EMPTY : this.stacks.get(slot);
+	public ItemStack getItem(int slot) {
+		return slot >= this.getContainerSize() ? ItemStack.EMPTY : this.stacks.get(slot);
 	}
 
 	@Override
-	public ItemStack removeStack(int slot) {
-		return Inventories.removeStack(this.stacks, slot);
+	public ItemStack removeItemNoUpdate(int slot) {
+		return ContainerHelper.takeItem(this.stacks, slot);
 	}
 
 	@Override
-	public ItemStack removeStack(int slot, int amount) {
-		ItemStack itemStack = Inventories.splitStack(this.stacks, slot, amount);
+	public ItemStack removeItem(int slot, int amount) {
+		ItemStack itemStack = ContainerHelper.removeItem(this.stacks, slot, amount);
 		if (!itemStack.isEmpty()) {
-			this.handler.onContentChanged(this);
+			this.handler.slotsChanged(this);
 		}
 
 		return itemStack;
 	}
 
 	@Override
-	public void setStack(int slot, ItemStack stack) {
+	public void setItem(int slot, ItemStack stack) {
 		this.stacks.set(slot, stack);
-		this.handler.onContentChanged(this);
+		this.handler.slotsChanged(this);
 	}
 
 	@Override
-	public void markDirty() {
+	public void setChanged() {
 	}
 
 	@Override
-	public boolean canPlayerUse(PlayerEntity player) {
+	public boolean stillValid(Player player) {
 		return true;
 	}
 
 	@Override
-	public void clear() {
+	public void clearContent() {
 		this.stacks.clear();
 	}
 }

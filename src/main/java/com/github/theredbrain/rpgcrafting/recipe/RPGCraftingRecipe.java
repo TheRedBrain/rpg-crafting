@@ -5,26 +5,25 @@ import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.Recipe;
-import net.minecraft.recipe.RecipeSerializer;
-import net.minecraft.recipe.RecipeType;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.StringIdentifiable;
-import net.minecraft.world.World;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
 
 @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
@@ -53,19 +52,19 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 	}
 
 	@Override
-	public boolean matches(MultipleStackRecipeInput input, World world) {
+	public boolean matches(MultipleStackRecipeInput input, Level world) {
 		boolean bl = true;
 		ItemStack itemStack;
 		int inputSize = input.getSize();
-		Inventory playerInventoryCopy = new SimpleInventory(inputSize);
+		Container playerInventoryCopy = new SimpleContainer(inputSize);
 		int j;
 
 		for (j = 0; j < inputSize; j++) {
-			playerInventoryCopy.setStack(j, input.getStackInSlot(j).copy());
+			playerInventoryCopy.setItem(j, input.getItem(j).copy());
 		}
 
 		Optional<RPGItemStackIngredient> optionalRPGItemStackIngredient = this.upgradedItemStackIngredient;
-		if (optionalRPGItemStackIngredient.isPresent() && !checkItemStackIngredient(optionalRPGItemStackIngredient.get(), playerInventoryCopy.getStack(0))) {
+		if (optionalRPGItemStackIngredient.isPresent() && !checkItemStackIngredient(optionalRPGItemStackIngredient.get(), playerInventoryCopy.getItem(0))) {
 			return false;
 		}
 
@@ -73,16 +72,16 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 			int ingredientCount = itemStackIngredient.itemStack.getCount();
 			for (j = 1; j < inputSize; j++) {
 				bl = false;
-				if (checkItemStackIngredient(itemStackIngredient, playerInventoryCopy.getStack(j))) {
-					itemStack = playerInventoryCopy.getStack(j).copy();
+				if (checkItemStackIngredient(itemStackIngredient, playerInventoryCopy.getItem(j))) {
+					itemStack = playerInventoryCopy.getItem(j).copy();
 					int stackCount = itemStack.getCount();
 					if (stackCount > ingredientCount) {
 						itemStack.setCount(stackCount - ingredientCount);
 						ingredientCount = 0;
-						playerInventoryCopy.setStack(j, itemStack);
+						playerInventoryCopy.setItem(j, itemStack);
 					} else {
 						ingredientCount -= stackCount;
-						playerInventoryCopy.setStack(j, ItemStack.EMPTY);
+						playerInventoryCopy.setItem(j, ItemStack.EMPTY);
 					}
 					if (ingredientCount <= 0) {
 						bl = true;
@@ -97,16 +96,16 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 		for (RPGIngredient rpgIngredient : this.rpgIngredients) {
 			for (j = 1; j < inputSize; j++) {
 				bl = false;
-				if (rpgIngredient.ingredient().test(playerInventoryCopy.getStack(j))) {
-					itemStack = playerInventoryCopy.getStack(j).copy();
+				if (rpgIngredient.ingredient().test(playerInventoryCopy.getItem(j))) {
+					itemStack = playerInventoryCopy.getItem(j).copy();
 					int stackCount = itemStack.getCount();
 					if (stackCount > 1) {
 						itemStack.setCount(stackCount - 1);
-						playerInventoryCopy.setStack(j, itemStack);
+						playerInventoryCopy.setItem(j, itemStack);
 						bl = true;
 						break;
 					} else {
-						playerInventoryCopy.setStack(j, ItemStack.EMPTY);
+						playerInventoryCopy.setItem(j, ItemStack.EMPTY);
 						bl = true;
 						break;
 					}
@@ -121,22 +120,22 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 
 	public boolean hasIngredient(MultipleStackRecipeInput input) {
 		int inputSize = input.getSize();
-		Inventory inputCopy = new SimpleInventory(inputSize);
+		Container inputCopy = new SimpleContainer(inputSize);
 		int j;
 		for (j = 0; j < inputSize; j++) {
-			inputCopy.setStack(j, input.getStackInSlot(j).copy());
+			inputCopy.setItem(j, input.getItem(j).copy());
 		}
 
 		for (RPGItemStackIngredient itemStackIngredient : this.rpgItemStackIngredients) {
 			for (j = 0; j < inputSize; j++) {
-				if (checkItemStackIngredient(itemStackIngredient, inputCopy.getStack(j))) {
+				if (checkItemStackIngredient(itemStackIngredient, inputCopy.getItem(j))) {
 					return true;
 				}
 			}
 		}
 		for (RPGIngredient rpgIngredient : this.rpgIngredients) {
 			for (j = 0; j < inputSize; j++) {
-				if (rpgIngredient.ingredient().test(inputCopy.getStack(j))) {
+				if (rpgIngredient.ingredient().test(inputCopy.getItem(j))) {
 					return true;
 				}
 			}
@@ -145,7 +144,7 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 	}
 
 	@Override
-	public ItemStack craft(MultipleStackRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
+	public ItemStack craft(MultipleStackRecipeInput input, HolderLookup.Provider lookup) {
 		return this.result.copy();
 	}
 
@@ -155,7 +154,7 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 	}
 
 	@Override
-	public ItemStack getResult(RegistryWrapper.WrapperLookup registriesLookup) {
+	public ItemStack getResult(HolderLookup.Provider registriesLookup) {
 		return this.result;
 	}
 
@@ -193,7 +192,7 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 						Codec.STRING.optionalFieldOf("upgrade_type", "none").forGetter(recipe -> recipe.recipeType),
 						RPGItemStackIngredient.CODEC.listOf().fieldOf("rpg_item_stack_ingredients").forGetter(recipe -> recipe.rpgItemStackIngredients),
 						RPGIngredient.CODEC.listOf().fieldOf("rpg_ingredients").forGetter(recipe -> recipe.rpgIngredients),
-						ItemStack.VALIDATED_CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
+						ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
 						Codec.INT.optionalFieldOf("level", 0).forGetter(recipe -> recipe.level),
 						Codec.INT.optionalFieldOf("tab", 0).forGetter(recipe -> recipe.tab),
 						Codec.STRING.optionalFieldOf("recipe_type", "").forGetter(recipe -> recipe.recipeType),
@@ -201,8 +200,8 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 						Codec.BOOL.optionalFieldOf("requires_unlock_advancement", false).forGetter(recipe -> recipe.requiresUnlockAdvancement)
 				).apply(instance, RPGCraftingRecipe::new)
 		);
-		public static final PacketCodec<RegistryByteBuf, RPGCraftingRecipe> PACKET_CODEC = PacketCodec.ofStatic(
-				RPGCraftingRecipe.Serializer::write, RPGCraftingRecipe.Serializer::read
+		public static final StreamCodec<RegistryFriendlyByteBuf, RPGCraftingRecipe> PACKET_CODEC = StreamCodec.of(
+				Serializer::write, Serializer::read
 		);
 
 		@Override
@@ -211,13 +210,13 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 		}
 
 		@Override
-		public PacketCodec<RegistryByteBuf, RPGCraftingRecipe> packetCodec() {
+		public StreamCodec<RegistryFriendlyByteBuf, RPGCraftingRecipe> streamCodec() {
 			return PACKET_CODEC;
 		}
 
-		private static RPGCraftingRecipe read(RegistryByteBuf buf) {
-			Optional<RPGItemStackIngredient> upgradedItemStackIngredient = RPGItemStackIngredient.PACKET_CODEC.collect(PacketCodecs::optional).decode(buf);
-			String upgradeType = buf.readString();
+		private static RPGCraftingRecipe read(RegistryFriendlyByteBuf buf) {
+			Optional<RPGItemStackIngredient> upgradedItemStackIngredient = RPGItemStackIngredient.PACKET_CODEC.apply(ByteBufCodecs::optional).decode(buf);
+			String upgradeType = buf.readUtf();
 			int itemStackIngredientsSize = buf.readInt();
 			List<RPGItemStackIngredient> itemStackIngredients = new ArrayList<>();
 			for (int i = 0; i < itemStackIngredientsSize; i++) {
@@ -228,18 +227,18 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 			for (int i = 0; i < rpgIngredientsSize; i++) {
 				rpgIngredients.add(RPGIngredient.PACKET_CODEC.decode(buf));
 			}
-			ItemStack result = ItemStack.PACKET_CODEC.decode(buf);
+			ItemStack result = ItemStack.STREAM_CODEC.decode(buf);
 			int level = buf.readInt();
 			int tab = buf.readInt();
-			String recipeType = buf.readString();
+			String recipeType = buf.readUtf();
 			boolean showNotification = buf.readBoolean();
 			boolean requiresUnlockAdvancement = buf.readBoolean();
 			return new RPGCraftingRecipe(upgradedItemStackIngredient, upgradeType, itemStackIngredients, rpgIngredients, result, level, tab, recipeType, showNotification, requiresUnlockAdvancement);
 		}
 
-		private static void write(RegistryByteBuf buf, RPGCraftingRecipe recipe) {
-			RPGItemStackIngredient.PACKET_CODEC.collect(PacketCodecs::optional).encode(buf, recipe.upgradedItemStackIngredient);
-			buf.writeString(recipe.upgradeType);
+		private static void write(RegistryFriendlyByteBuf buf, RPGCraftingRecipe recipe) {
+			RPGItemStackIngredient.PACKET_CODEC.apply(ByteBufCodecs::optional).encode(buf, recipe.upgradedItemStackIngredient);
+			buf.writeUtf(recipe.upgradeType);
 			buf.writeInt(recipe.rpgItemStackIngredients.size());
 			for (RPGItemStackIngredient ingredient : recipe.rpgItemStackIngredients) {
 				RPGItemStackIngredient.PACKET_CODEC.encode(buf, ingredient);
@@ -248,10 +247,10 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 			for (RPGIngredient rpgIngredient : recipe.rpgIngredients) {
 				RPGIngredient.PACKET_CODEC.encode(buf, rpgIngredient);
 			}
-			ItemStack.PACKET_CODEC.encode(buf, recipe.result);
+			ItemStack.STREAM_CODEC.encode(buf, recipe.result);
 			buf.writeInt(recipe.level);
 			buf.writeInt(recipe.tab);
-			buf.writeString(recipe.recipeType);
+			buf.writeUtf(recipe.recipeType);
 			buf.writeBoolean(recipe.showNotification);
 			buf.writeBoolean(recipe.requiresUnlockAdvancement);
 		}
@@ -259,12 +258,12 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 
 	public static boolean checkItemStackIngredient(RPGItemStackIngredient rpgItemStackIngredient, ItemStack itemStack) {
 		if (rpgItemStackIngredient.completeComponentMatch) {
-			return ItemStack.areItemsAndComponentsEqual(rpgItemStackIngredient.itemStack, itemStack);
+			return ItemStack.isSameItemSameComponents(rpgItemStackIngredient.itemStack, itemStack);
 		} else {
-			if (!rpgItemStackIngredient.itemStack.isOf(itemStack.getItem())) {
+			if (!rpgItemStackIngredient.itemStack.is(itemStack.getItem())) {
 				return false;
 			} else {
-				return (rpgItemStackIngredient.itemStack.isEmpty() && itemStack.isEmpty()) || itemStack.getComponentChanges().entrySet().containsAll(rpgItemStackIngredient.itemStack.getComponentChanges().entrySet());
+				return (rpgItemStackIngredient.itemStack.isEmpty() && itemStack.isEmpty()) || itemStack.getComponentsPatch().entrySet().containsAll(rpgItemStackIngredient.itemStack.getComponentsPatch().entrySet());
 			}
 		}
 	}
@@ -280,23 +279,23 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 			boolean isConsumed
 	) {
 
-		public static final PacketCodec<RegistryByteBuf, RPGItemStackIngredient> PACKET_CODEC = new PacketCodec<RegistryByteBuf, RPGItemStackIngredient>() {
-			public RPGItemStackIngredient decode(RegistryByteBuf registryByteBuf) {
-				ItemStack itemStack = ItemStack.PACKET_CODEC.decode(registryByteBuf);
-				boolean compareAllComponents = PacketCodecs.BOOLEAN.decode(registryByteBuf);
-				boolean isConsumed = PacketCodecs.BOOLEAN.decode(registryByteBuf);
+		public static final StreamCodec<RegistryFriendlyByteBuf, RPGItemStackIngredient> PACKET_CODEC = new StreamCodec<RegistryFriendlyByteBuf, RPGItemStackIngredient>() {
+			public RPGItemStackIngredient decode(RegistryFriendlyByteBuf registryByteBuf) {
+				ItemStack itemStack = ItemStack.STREAM_CODEC.decode(registryByteBuf);
+				boolean compareAllComponents = ByteBufCodecs.BOOL.decode(registryByteBuf);
+				boolean isConsumed = ByteBufCodecs.BOOL.decode(registryByteBuf);
 				return new RPGItemStackIngredient(itemStack, compareAllComponents, isConsumed);
 			}
 
-			public void encode(RegistryByteBuf registryByteBuf, RPGItemStackIngredient itemStackIngredient) {
-				ItemStack.PACKET_CODEC.encode(registryByteBuf, itemStackIngredient.itemStack);
-				PacketCodecs.BOOLEAN.encode(registryByteBuf, itemStackIngredient.completeComponentMatch);
-				PacketCodecs.BOOLEAN.encode(registryByteBuf, itemStackIngredient.isConsumed);
+			public void encode(RegistryFriendlyByteBuf registryByteBuf, RPGItemStackIngredient itemStackIngredient) {
+				ItemStack.STREAM_CODEC.encode(registryByteBuf, itemStackIngredient.itemStack);
+				ByteBufCodecs.BOOL.encode(registryByteBuf, itemStackIngredient.completeComponentMatch);
+				ByteBufCodecs.BOOL.encode(registryByteBuf, itemStackIngredient.isConsumed);
 			}
 		};
 
 		public static final Codec<RPGItemStackIngredient> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				ItemStack.VALIDATED_CODEC.fieldOf("item_stack").forGetter(x -> x.itemStack),
+				ItemStack.STRICT_CODEC.fieldOf("item_stack").forGetter(x -> x.itemStack),
 				Codec.BOOL.optionalFieldOf("complete_component_match", true).forGetter(x -> x.completeComponentMatch),
 				Codec.BOOL.optionalFieldOf("is_consumed", true).forGetter(x -> x.isConsumed)
 		).apply(instance, RPGItemStackIngredient::new));
@@ -317,16 +316,16 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 			boolean isConsumed
 	) {
 
-		public static final PacketCodec<RegistryByteBuf, RPGIngredient> PACKET_CODEC = new PacketCodec<RegistryByteBuf, RPGIngredient>() {
-			public RPGIngredient decode(RegistryByteBuf registryByteBuf) {
-				Ingredient ingredient = Ingredient.PACKET_CODEC.decode(registryByteBuf);
-				boolean isConsumed = PacketCodecs.BOOLEAN.decode(registryByteBuf);
+		public static final StreamCodec<RegistryFriendlyByteBuf, RPGIngredient> PACKET_CODEC = new StreamCodec<RegistryFriendlyByteBuf, RPGIngredient>() {
+			public RPGIngredient decode(RegistryFriendlyByteBuf registryByteBuf) {
+				Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode(registryByteBuf);
+				boolean isConsumed = ByteBufCodecs.BOOL.decode(registryByteBuf);
 				return new RPGIngredient(ingredient, isConsumed);
 			}
 
-			public void encode(RegistryByteBuf registryByteBuf, RPGIngredient itemStackIngredient) {
-				Ingredient.PACKET_CODEC.encode(registryByteBuf, itemStackIngredient.ingredient);
-				PacketCodecs.BOOLEAN.encode(registryByteBuf, itemStackIngredient.isConsumed);
+			public void encode(RegistryFriendlyByteBuf registryByteBuf, RPGIngredient itemStackIngredient) {
+				Ingredient.CONTENTS_STREAM_CODEC.encode(registryByteBuf, itemStackIngredient.ingredient);
+				ByteBufCodecs.BOOL.encode(registryByteBuf, itemStackIngredient.isConsumed);
 			}
 		};
 
@@ -344,7 +343,7 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 		}
 	}
 
-	public static enum UpgradeType implements StringIdentifiable {
+	public static enum UpgradeType implements StringRepresentable {
 		NONE("none"),
 		COPY_COMPONENTS("copy_components");
 
@@ -355,18 +354,18 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 		}
 
 		@Override
-		public String asString() {
+		public String getSerializedName() {
 			return this.name;
 		}
 
 		public static final Codec<UpgradeType> CODEC = Codec.STRING.xmap(UpgradeType::valueOf, Enum::name);
 
 		public static UpgradeType byName(String name) {
-			return Arrays.stream(UpgradeType.values()).filter(upgradeType -> upgradeType.asString().equals(name)).findFirst().orElse(NONE);
+			return Arrays.stream(UpgradeType.values()).filter(upgradeType -> upgradeType.getSerializedName().equals(name)).findFirst().orElse(NONE);
 		}
 
-		public Text asText() {
-			return Text.translatable("gui.rpg_crafting_recipe.upgradeType." + this.name);
+		public Component asText() {
+			return Component.translatable("gui.rpg_crafting_recipe.upgradeType." + this.name);
 		}
 	}
 }

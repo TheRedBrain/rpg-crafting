@@ -10,51 +10,49 @@ import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.gui.tooltip.Tooltip;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.RecipeEntry;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
-
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.ArrayList;
 import java.util.List;
 
 @Environment(EnvType.CLIENT)
-public class RecipeListScreen extends HandledScreen<RecipeListScreenHandler> {
+public class RecipeListScreen extends AbstractContainerScreen<RecipeListScreenHandler> {
 	private static final int RECIPE_FIELD_HEIGHT = 4;
 	private static final int RECIPE_FIELD_WIDTH = 3;
-	private static final Identifier RECIPE_SELECTED_TEXTURE = Identifier.ofVanilla("container/stonecutter/recipe_selected");
-	private static final Identifier RECIPE_HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("container/stonecutter/recipe_highlighted");
-	private static final Identifier RECIPE_TEXTURE = Identifier.ofVanilla("container/stonecutter/recipe");
-	public static final Identifier SLOT_TEXTURE = Identifier.ofVanilla("textures/gui/sprites/container/slot.png");
+	private static final Identifier RECIPE_SELECTED_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe_selected");
+	private static final Identifier RECIPE_HIGHLIGHTED_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe_highlighted");
+	private static final Identifier RECIPE_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe");
+	public static final Identifier SLOT_TEXTURE = Identifier.withDefaultNamespace("textures/gui/sprites/container/slot.png");
 	private static final Identifier SCROLLER_VERTICAL_6_7_TEXTURE = RPGCrafting.identifier("scroll_bar/scroller_vertical_6_7");
 	private static final Identifier SCROLLER_VERTICAL_6_7_DISABLED_TEXTURE = RPGCrafting.identifier("scroll_bar/scroller_vertical_6_7_disabled");
 	public static final Identifier CRAFTING_LIST_BACKGROUND_TEXTURE = RPGCrafting.identifier("textures/gui/container/crafting_bench/crafting_list_background.png");
 	private final int hotbarSize;
 	private final int inventorySize;
 
-	private List<RecipeEntry<RPGCraftingRecipe>> recipeList = new ArrayList<>();
+	private List<RecipeHolder<RPGCraftingRecipe>> recipeList = new ArrayList<>();
 
-	private ButtonWidget craftButton;
+	private Button craftButton;
 
-	private MutableText craftingResultDescription = Text.empty();
+	private MutableComponent craftingResultDescription = Component.empty();
 
 	private float scrollAmount = 0.0f;
 	private boolean mouseClicked = false;
 	private int scrollPosition = 0;
 
-	public RecipeListScreen(RecipeListScreenHandler handler, PlayerInventory inventory, Text title) {
+	public RecipeListScreen(RecipeListScreenHandler handler, Inventory inventory, Component title) {
 		super(handler, inventory, title);
 		this.hotbarSize = RPGCrafting.getActiveHotbarSize(inventory.player);
 		this.inventorySize = RPGCrafting.getActiveInventorySize(inventory.player);
@@ -62,15 +60,15 @@ public class RecipeListScreen extends HandledScreen<RecipeListScreenHandler> {
 
 	@Override
 	protected void init() {
-		this.backgroundWidth = 284;
-		this.backgroundHeight = 233;
+		this.imageWidth = 284;
+		this.imageHeight = 233;
 
-		this.playerInventoryTitleX = 62;
-		this.playerInventoryTitleY = 139;
+		this.inventoryLabelX = 62;
+		this.inventoryLabelY = 139;
 		super.init();
 
-		this.craftButton = this.addDrawableChild(ButtonWidget.builder(Text.empty(), button -> {
-		}).dimensions(this.x + 130, this.y + 116, 147, 20).build());
+		this.craftButton = this.addRenderableWidget(Button.builder(Component.empty(), button -> {
+		}).bounds(this.leftPos + 130, this.topPos + 116, 147, 20).build());
 		this.craftButton.active = false;
 
 		ClientPlayNetworking.send(new UpdateRecipeListScreenHandlerPropertyPacket(
@@ -79,10 +77,10 @@ public class RecipeListScreen extends HandledScreen<RecipeListScreenHandler> {
 	}
 
 	@Override
-	protected void handledScreenTick() {
-		super.handledScreenTick();
-		if (this.handler.shouldScreenCalculateRecipeList() != 0) {
-			int oldSelectedRecipe = this.handler.getSelectedRecipe();
+	protected void containerTick() {
+		super.containerTick();
+		if (this.menu.shouldScreenCalculateRecipeList() != 0) {
+			int oldSelectedRecipe = this.menu.getSelectedRecipe();
 			int oldRecipeListHash = this.recipeList.hashCode();
 			ClientPlayNetworking.send(new UpdateRecipeListScreenHandlerPropertyPacket(
 					0
@@ -102,11 +100,11 @@ public class RecipeListScreen extends HandledScreen<RecipeListScreenHandler> {
 	}
 
 	private void updateRecipeList() {
-		if (this.client != null && this.client.player != null) {
+		if (this.minecraft != null && this.minecraft.player != null) {
 			this.recipeList.clear();
-			List<RecipeEntry<RPGCraftingRecipe>> newList = this.handler.getCurrentCraftingRecipesList();
-			for (RecipeEntry<RPGCraftingRecipe> recipeEntry : newList) {
-				if (recipeEntry.value().hasIngredient(this.handler.getRecipeListInputInventory()) && (this.client.player.getRecipeBook().shouldDisplay(recipeEntry) || !recipeEntry.value().requiresUnlockAdvancement || RPGCrafting.SERVER_CONFIG.show_locked_recipes_in_recipe_list.get())) {
+			List<RecipeHolder<RPGCraftingRecipe>> newList = this.menu.getCurrentCraftingRecipesList();
+			for (RecipeHolder<RPGCraftingRecipe> recipeEntry : newList) {
+				if (recipeEntry.value().hasIngredient(this.menu.getRecipeListInputInventory()) && (this.minecraft.player.getRecipeBook().shouldDisplay(recipeEntry) || !recipeEntry.value().requiresUnlockAdvancement || RPGCrafting.SERVER_CONFIG.show_locked_recipes_in_recipe_list.get())) {
 					this.recipeList.add(recipeEntry);
 				}
 			}
@@ -114,47 +112,47 @@ public class RecipeListScreen extends HandledScreen<RecipeListScreenHandler> {
 	}
 
 	private void calculateCraftingStatus() {
-		List<RecipeEntry<RPGCraftingRecipe>> activeRecipeList = this.recipeList;
-		int selectedRecipe = this.handler.getSelectedRecipe();
+		List<RecipeHolder<RPGCraftingRecipe>> activeRecipeList = this.recipeList;
+		int selectedRecipe = this.menu.getSelectedRecipe();
 
-		this.handler.getCraftingResultInventory().clear();
-		this.handler.getCraftingResultIngredientsInventory().clear();
+		this.menu.getCraftingResultInventory().clear();
+		this.menu.getCraftingResultIngredientsInventory().clear();
 
 		if (selectedRecipe >= 0 && selectedRecipe < activeRecipeList.size()) {
 
-			((SlotCustomization) this.handler.slots.get(37)).slotcustomizationapi$setDisabledOverride(false);
+			((SlotCustomization) this.menu.slots.get(37)).slotcustomizationapi$setDisabledOverride(false);
 
-			RecipeEntry<RPGCraftingRecipe> craftingRecipeEntry = activeRecipeList.get(selectedRecipe);
+			RecipeHolder<RPGCraftingRecipe> craftingRecipeEntry = activeRecipeList.get(selectedRecipe);
 
-			this.handler.getCraftingResultInventory().addStack(craftingRecipeEntry.value().result.copy());
+			this.menu.getCraftingResultInventory().addStack(craftingRecipeEntry.value().result.copy());
 
 			List<RPGCraftingRecipe.RPGItemStackIngredient> itemStackIngredients = craftingRecipeEntry.value().rpgItemStackIngredients;
 			for (RPGCraftingRecipe.RPGItemStackIngredient itemStackIngredient : itemStackIngredients) {
-				this.handler.getCraftingResultIngredientsInventory().addStack(itemStackIngredient.itemStack().copy());
+				this.menu.getCraftingResultIngredientsInventory().addStack(itemStackIngredient.itemStack().copy());
 			}
 
 			List<RPGCraftingRecipe.RPGIngredient> rpgIngredients = craftingRecipeEntry.value().rpgIngredients;
 			for (RPGCraftingRecipe.RPGIngredient rpgIngredient : rpgIngredients) {
 				ItemStack[] ingredientItemStacks = rpgIngredient.ingredient().getMatchingStacks();
 				// TODO cycle through all itemStacks
-				this.handler.getCraftingResultIngredientsInventory().addStack(ingredientItemStacks[0].copy());
+				this.menu.getCraftingResultIngredientsInventory().addStack(ingredientItemStacks[0].copy());
 			}
 			int ingredientAmount = 0;
-			for (ItemStack itemStack : this.handler.getCraftingResultIngredientsInventory().heldStacks) {
+			for (ItemStack itemStack : this.menu.getCraftingResultIngredientsInventory().heldStacks) {
 				if (!itemStack.isEmpty()) {
 					ingredientAmount++;
 				}
 			}
 			for (int i = 0; i < 8; i++) {
-				((SlotCustomization) this.handler.slots.get(38 + i)).slotcustomizationapi$setDisabledOverride(i >= ingredientAmount);
+				((SlotCustomization) this.menu.slots.get(38 + i)).slotcustomizationapi$setDisabledOverride(i >= ingredientAmount);
 			}
 
 			// recipe description
 			Identifier id = craftingRecipeEntry.id();
 			String craftingResultDescriptionString = "recipe." + id.getNamespace() + "." + id.getPath() + ".description";
-			MutableText newCraftingResultDescription = Text.translatable(craftingResultDescriptionString);
+			MutableComponent newCraftingResultDescription = Component.translatable(craftingResultDescriptionString);
 			if (newCraftingResultDescription.getString().equals(craftingResultDescriptionString)) {
-				newCraftingResultDescription = Text.empty();
+				newCraftingResultDescription = Component.empty();
 			}
 			this.craftingResultDescription = newCraftingResultDescription;
 
@@ -167,41 +165,41 @@ public class RecipeListScreen extends HandledScreen<RecipeListScreenHandler> {
 											tab == 4 ? "block.rpgcrafting.crafting_tab_4_provider_block" :
 													"";
 
-			this.craftButton.setMessage(Text.translatable("gui.rpg_crafting.recipe_result.requirements_button", Text.translatable(craftingResultTabString), craftingRecipeEntry.value().level));
-			this.craftButton.setTooltip(Tooltip.of(Text.translatable("gui.rpg_crafting.recipe_result.requirements_button.tooltip")));
+			this.craftButton.setMessage(Component.translatable("gui.rpg_crafting.recipe_result.requirements_button", Component.translatable(craftingResultTabString), craftingRecipeEntry.value().level));
+			this.craftButton.setTooltip(Tooltip.create(Component.translatable("gui.rpg_crafting.recipe_result.requirements_button.tooltip")));
 
 		} else {
-			this.craftButton.setMessage(Text.empty());
-			this.craftButton.setTooltip(Tooltip.of(Text.empty()));
+			this.craftButton.setMessage(Component.empty());
+			this.craftButton.setTooltip(Tooltip.create(Component.empty()));
 			for (int i = 0; i < 9; i++) {
-				((SlotCustomization) this.handler.slots.get(37 + i)).slotcustomizationapi$setDisabledOverride(true);
+				((SlotCustomization) this.menu.slots.get(37 + i)).slotcustomizationapi$setDisabledOverride(true);
 			}
 		}
 	}
 
 	@Override
-	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+	public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
 		super.render(context, mouseX, mouseY, delta);
-		this.drawMouseoverTooltip(context, mouseX, mouseY);
+		this.renderTooltip(context, mouseX, mouseY);
 	}
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		this.mouseClicked = false;
-		int i = this.x + 62;
-		int j = this.y + 63;
+		int i = this.leftPos + 62;
+		int j = this.topPos + 63;
 		int k = this.scrollPosition + (RECIPE_FIELD_HEIGHT * RECIPE_FIELD_WIDTH);
 
 		for (int l = this.scrollPosition; l < k; ++l) {
 			int m = l - this.scrollPosition;
 			double d = mouseX - (double) (i + m % RECIPE_FIELD_WIDTH * 18);
 			double e = mouseY - (double) (j + m / RECIPE_FIELD_WIDTH * 18);
-			if (d >= 0.0 && e >= 0.0 && d < 18.0 && e < 18.0 && this.client != null && this.client.interactionManager != null && this.handler.onButtonClick(this.client.player, l)) {
-				MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
+			if (d >= 0.0 && e >= 0.0 && d < 18.0 && e < 18.0 && this.minecraft != null && this.minecraft.gameMode != null && this.menu.onButtonClick(this.minecraft.player, l)) {
+				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.master(SoundEvents.UI_STONECUTTER_SELECT_RECIPE, 1.0F));
 				if (this.isInBounds(l - this.scrollPosition)) {
-					this.client.interactionManager.clickButton(this.handler.syncId, l);
+					this.minecraft.gameMode.handleInventoryButtonClick(this.menu.syncId, l);
 				} else {
-					this.client.interactionManager.clickButton(this.handler.syncId, -1);
+					this.minecraft.gameMode.handleInventoryButtonClick(this.menu.syncId, -1);
 				}
 
 				ClientPlayNetworking.send(new UpdateRecipeListScreenHandlerPropertyPacket(
@@ -211,8 +209,8 @@ public class RecipeListScreen extends HandledScreen<RecipeListScreenHandler> {
 			}
 		}
 
-		i = this.x + 119;
-		j = this.y + 27;
+		i = this.leftPos + 119;
+		j = this.topPos + 27;
 		if (mouseX >= (double) i && mouseX < (double) (i + 6) && mouseY >= (double) j && mouseY < (double) (j + 108)) {
 			this.mouseClicked = true;
 		}
@@ -223,10 +221,10 @@ public class RecipeListScreen extends HandledScreen<RecipeListScreenHandler> {
 	@Override
 	public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
 		if (this.mouseClicked && this.shouldScroll()) {
-			int i = this.y + 62;
+			int i = this.topPos + 62;
 			int j = i + 54;
 			this.scrollAmount = ((float) mouseY - (float) i - 7.5F) / ((float) (j - i) - 15.0F);
-			this.scrollAmount = MathHelper.clamp(this.scrollAmount, 0.0F, 1.0F);
+			this.scrollAmount = Mth.clamp(this.scrollAmount, 0.0F, 1.0F);
 			this.scrollPosition = (int) ((double) (this.scrollAmount * (float) this.getMaxScroll()) + 0.5) * 3;
 			return true;
 		} else {
@@ -239,7 +237,7 @@ public class RecipeListScreen extends HandledScreen<RecipeListScreenHandler> {
 		if (this.shouldScroll()) {
 			int i = this.getMaxScroll();
 			float f = (float) verticalAmount / (float) i;
-			this.scrollAmount = MathHelper.clamp(this.scrollAmount - f, 0.0F, 1.0F);
+			this.scrollAmount = Mth.clamp(this.scrollAmount - f, 0.0F, 1.0F);
 			this.scrollPosition = (int) ((double) (this.scrollAmount * (float) i) + 0.5) * RECIPE_FIELD_WIDTH;
 		}
 
@@ -247,78 +245,78 @@ public class RecipeListScreen extends HandledScreen<RecipeListScreenHandler> {
 	}
 
 	@Override
-	public void drawBackground(DrawContext context, float delta, int mouseX, int mouseY) {
-		int x = this.x;
-		int y = this.y;
+	public void renderBg(GuiGraphics context, float delta, int mouseX, int mouseY) {
+		int x = this.leftPos;
+		int y = this.topPos;
 		int k;
 		int m;
 		boolean showInactiveSlots = RPGCraftingClient.showInactiveInventorySlots();
 
-		context.drawTexture(CRAFTING_LIST_BACKGROUND_TEXTURE, x, y, 0, 0, this.backgroundWidth, this.backgroundHeight, this.backgroundWidth, this.backgroundHeight);
+		context.blit(CRAFTING_LIST_BACKGROUND_TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 
 		for (k = 0; k < (showInactiveSlots ? 27 : Math.min(this.inventorySize, 27)); ++k) {
 			m = (k / 9);
-			context.drawTexture(SLOT_TEXTURE, x + 61 + (k - (m * 9)) * 18, y + 150 + (m * 18), 0, 0, 18, 18, 18, 18);
+			context.blit(SLOT_TEXTURE, x + 61 + (k - (m * 9)) * 18, y + 150 + (m * 18), 0, 0, 18, 18, 18, 18);
 		}
 		for (k = 0; k < (showInactiveSlots ? 9 : Math.min(this.hotbarSize, 9)); ++k) {
-			context.drawTexture(SLOT_TEXTURE, x + 61 + k * 18, y + 208, 0, 0, 18, 18, 18, 18);
+			context.blit(SLOT_TEXTURE, x + 61 + k * 18, y + 208, 0, 0, 18, 18, 18, 18);
 		}
 
 		int index = 0;
-		List<RecipeEntry<RPGCraftingRecipe>> recipeList = this.recipeList;
+		List<RecipeHolder<RPGCraftingRecipe>> recipeList = this.recipeList;
 		int recipeCounter = recipeList.size();
 		for (int i = this.scrollPosition; i < Math.min(this.scrollPosition + (RECIPE_FIELD_HEIGHT * RECIPE_FIELD_WIDTH), recipeCounter); i++) {
 			if (i > recipeList.size()) {
 				break;
 			}
 			RPGCraftingRecipe craftingRecipe = recipeList.get(i).value();
-			if (craftingRecipe != null && this.client != null && this.client.world != null) {
+			if (craftingRecipe != null && this.minecraft != null && this.minecraft.level != null) {
 
-				x = this.x + 62 + (index % RECIPE_FIELD_WIDTH * 18);
-				y = this.y + 63 + (index / RECIPE_FIELD_WIDTH) * 18;
+				x = this.leftPos + 62 + (index % RECIPE_FIELD_WIDTH * 18);
+				y = this.topPos + 63 + (index / RECIPE_FIELD_WIDTH) * 18;
 
-				ItemStack resultItemStack = craftingRecipe.getResult(this.client.world.getRegistryManager());
+				ItemStack resultItemStack = craftingRecipe.getResult(this.minecraft.level.registryAccess());
 				Identifier identifier;
-				if (i == this.handler.getSelectedRecipe()) {
+				if (i == this.menu.getSelectedRecipe()) {
 					identifier = RECIPE_SELECTED_TEXTURE;
 				} else if (mouseX >= x && mouseY >= y && mouseX < x + 18 && mouseY < y + 18) {
 					identifier = RECIPE_HIGHLIGHTED_TEXTURE;
 				} else {
 					identifier = RECIPE_TEXTURE;
 				}
-				context.drawGuiTexture(identifier, x, y, 18, 18);
-				context.drawItemWithoutEntity(resultItemStack, x + 1, y + 1);
-				context.drawItemInSlot(this.textRenderer, resultItemStack, x + 1, y + 1);
+				context.blitSprite(identifier, x, y, 18, 18);
+				context.renderFakeItem(resultItemStack, x + 1, y + 1);
+				context.drawItemInSlot(this.font, resultItemStack, x + 1, y + 1);
 
 				index++;
 			}
 		}
-		x = this.x;
-		y = this.y;
+		x = this.leftPos;
+		y = this.topPos;
 		k = (int) (65.0F * this.scrollAmount);
 		Identifier identifier = this.shouldScroll() ? SCROLLER_VERTICAL_6_7_TEXTURE : SCROLLER_VERTICAL_6_7_DISABLED_TEXTURE;
-		context.drawGuiTexture(identifier, x + 119, y + 63 + k, 6, 7);
+		context.blitSprite(identifier, x + 119, y + 63 + k, 6, 7);
 
-		int selectedRecipe = this.handler.getSelectedRecipe();
+		int selectedRecipe = this.menu.getSelectedRecipe();
 		if (selectedRecipe != -1 && selectedRecipe < recipeList.size()) {
 
-			ItemStack resultItemStack = this.handler.getCraftingResultInventory().getStack(0);
-			Text resultName;
+			ItemStack resultItemStack = this.menu.getCraftingResultInventory().getStack(0);
+			Component resultName;
 			int count = resultItemStack.getCount();
 			if (count > 1 && RPGCraftingClient.CLIENT_CONFIG.show_item_count_in_recipe_description.get()) {
-				resultName = Text.translatable("gui.rpg_crafting.recipe_result.results_title", resultItemStack.getName(), resultItemStack.getCount());
+				resultName = Component.translatable("gui.rpg_crafting.recipe_result.results_title", resultItemStack.getHoverName(), resultItemStack.getCount());
 			} else {
-				resultName = resultItemStack.getName();
+				resultName = resultItemStack.getHoverName();
 			}
-			Integer color = resultItemStack.getRarity().getFormatting().getColorValue();
-			context.drawText(this.textRenderer, resultName, x + 155, y + 26, color != null ? color : 16777215, false);
+			Integer color = resultItemStack.getRarity().color().getColor();
+			context.drawString(this.font, resultName, x + 155, y + 26, color != null ? color : 16777215, false);
 
-			if (this.craftingResultDescription != Text.EMPTY) {
-				context.drawTextWrapped(this.textRenderer, this.craftingResultDescription, x + 139, y + 42, 132, 16777215);
+			if (this.craftingResultDescription != Component.EMPTY) {
+				context.drawTextWrapped(this.font, this.craftingResultDescription, x + 139, y + 42, 132, 16777215);
 			}
 
-			if (!this.handler.getCraftingResultIngredientsInventory().isEmpty()) {
-				context.drawText(this.textRenderer, Text.translatable("gui.rpg_crafting.recipe_result.ingredients_title").formatted(Formatting.UNDERLINE), x + 135, y + 80, 16777215, false);
+			if (!this.menu.getCraftingResultIngredientsInventory().isEmpty()) {
+				context.drawString(this.font, Component.translatable("gui.rpg_crafting.recipe_result.ingredients_title").withStyle(ChatFormatting.UNDERLINE), x + 135, y + 80, 16777215, false);
 			}
 
 		}

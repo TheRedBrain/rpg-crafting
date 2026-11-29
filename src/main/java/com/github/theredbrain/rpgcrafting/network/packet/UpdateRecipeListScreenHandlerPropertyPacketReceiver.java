@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 public class UpdateRecipeListScreenHandlerPropertyPacketReceiver implements ServerPlayNetworking.PlayPayloadHandler<UpdateRecipeListScreenHandlerPropertyPacket> {
 	@Override
 	public void receive(UpdateRecipeListScreenHandlerPropertyPacket payload, ServerPlayNetworking.Context context) {
-		if (context.player().currentScreenHandler instanceof RecipeListScreenHandler recipeListScreenHandler) {
+		if (context.player().containerMenu instanceof RecipeListScreenHandler recipeListScreenHandler) {
 			recipeListScreenHandler.setShouldScreenCalculateRecipeList(payload.shouldScreenCalculateRecipeList());
 		}
 	}

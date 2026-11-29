@@ -16,11 +16,10 @@ import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
 import me.fzzyhmstrs.fzzy_config.api.RegisterType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.component.ComponentType;
-import net.minecraft.entity.attribute.EntityAttribute;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,21 +28,21 @@ public class RPGCrafting implements ModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 	public static ServerConfig SERVER_CONFIG;
 
-	public static RegistryEntry<EntityAttribute> HAND_CRAFTING_LEVEL;
-	public static RegistryEntry<EntityAttribute> CRAFTING_TAB_1_LEVEL;
-	public static RegistryEntry<EntityAttribute> CRAFTING_TAB_2_LEVEL;
-	public static RegistryEntry<EntityAttribute> CRAFTING_TAB_3_LEVEL;
-	public static RegistryEntry<EntityAttribute> CRAFTING_TAB_4_LEVEL;
+	public static Holder<Attribute> HAND_CRAFTING_LEVEL;
+	public static Holder<Attribute> CRAFTING_TAB_1_LEVEL;
+	public static Holder<Attribute> CRAFTING_TAB_2_LEVEL;
+	public static Holder<Attribute> CRAFTING_TAB_3_LEVEL;
+	public static Holder<Attribute> CRAFTING_TAB_4_LEVEL;
 
 	public static InteractWithRPGCraftingStationCriterion INTERACTED_WITH_RPG_CRAFTING_STATION;
 
 	public static final boolean isInventorySizeAttributesLoaded = FabricLoader.getInstance().isModLoaded("inventorysizeattributes");
 
-	public static int getActiveInventorySize(PlayerEntity player) {
+	public static int getActiveInventorySize(Player player) {
 		return isInventorySizeAttributesLoaded ? InventorySizeAttributesCompat.getActiveInventorySize(player) : 27;
 	}
 
-	public static int getActiveHotbarSize(PlayerEntity player) {
+	public static int getActiveHotbarSize(Player player) {
 		return isInventorySizeAttributesLoaded ? InventorySizeAttributesCompat.getActiveHotbarSize(player) : 9;
 	}
 
@@ -73,7 +72,7 @@ public class RPGCrafting implements ModInitializer {
 	}
 
 	public static Identifier identifier(String path) {
-		return Identifier.of(MOD_ID, path);
+		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 
 	public static void info(String message) {

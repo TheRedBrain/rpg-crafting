@@ -2,20 +2,20 @@ package com.github.theredbrain.rpgcrafting.datagen;
 
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockScreenHandler;
-import net.minecraft.advancement.Advancement;
-import net.minecraft.advancement.AdvancementCriterion;
-import net.minecraft.advancement.AdvancementEntry;
-import net.minecraft.advancement.AdvancementRequirements;
-import net.minecraft.advancement.AdvancementRewards;
-import net.minecraft.advancement.criterion.RecipeUnlockedCriterion;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementRequirements;
+import net.minecraft.advancements.AdvancementRewards;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.data.server.recipe.CraftingRecipeJsonBuilder;
 import net.minecraft.data.server.recipe.RecipeExporter;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemConvertible;
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -39,7 +39,7 @@ public class RPGCraftingRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
 	private boolean hasTabAndLevelCriterion;
 	private String recipeNamespace;
 	private String recipePath;
-	private final Map<String, AdvancementCriterion<?>> criteria = new LinkedHashMap<>();
+	private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
 	private final RPGCraftingRecipe.RecipeFactory recipeFactory;
 
 	public RPGCraftingRecipeJsonBuilder(
@@ -135,13 +135,13 @@ public class RPGCraftingRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
 		return this;
 	}
 
-	public RPGCraftingRecipeJsonBuilder rpgIngredient(ItemConvertible itemProvider) {
-		this.rpgIngredients.add(new RPGCraftingRecipe.RPGIngredient(Ingredient.ofItems(itemProvider), true));
+	public RPGCraftingRecipeJsonBuilder rpgIngredient(ItemLike itemProvider) {
+		this.rpgIngredients.add(new RPGCraftingRecipe.RPGIngredient(Ingredient.of(itemProvider), true));
 		return this;
 	}
 
-	public RPGCraftingRecipeJsonBuilder rpgIngredient(ItemConvertible itemProvider, boolean isConsumed) {
-		this.rpgIngredients.add(new RPGCraftingRecipe.RPGIngredient(Ingredient.ofItems(itemProvider), isConsumed));
+	public RPGCraftingRecipeJsonBuilder rpgIngredient(ItemLike itemProvider, boolean isConsumed) {
+		this.rpgIngredients.add(new RPGCraftingRecipe.RPGIngredient(Ingredient.of(itemProvider), isConsumed));
 		return this;
 	}
 
@@ -195,7 +195,7 @@ public class RPGCraftingRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
 	}
 
 	@Override
-	public RPGCraftingRecipeJsonBuilder criterion(String string, AdvancementCriterion<?> advancementCriterion) {
+	public RPGCraftingRecipeJsonBuilder criterion(String string, Criterion<?> advancementCriterion) {
 		this.criteria.put(string, advancementCriterion);
 		this.requiresUnlockAdvancement = true;
 		return this;
@@ -223,18 +223,18 @@ public class RPGCraftingRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
 		if (recipePath.isEmpty() && recipeNamespace.isEmpty()) {
 			this.offerTo(exporter, getTabLevelRecipeTypePrefixedIdentifier(CraftingRecipeJsonBuilder.getItemId(this.getOutputItem())));
 		} else if (recipePath.isEmpty()) {
-			this.offerTo(exporter, getTabLevelRecipeTypePrefixedIdentifier(Identifier.of(recipeNamespace, CraftingRecipeJsonBuilder.getItemId(this.getOutputItem()).getPath())));
+			this.offerTo(exporter, getTabLevelRecipeTypePrefixedIdentifier(Identifier.fromNamespaceAndPath(recipeNamespace, CraftingRecipeJsonBuilder.getItemId(this.getOutputItem()).getPath())));
 		} else if (recipeNamespace.isEmpty()) {
 			this.offerTo(exporter, recipePath);
 		} else {
-			this.offerTo(exporter, getTabLevelRecipeTypePrefixedIdentifier(Identifier.of(recipeNamespace, recipePath)));
+			this.offerTo(exporter, getTabLevelRecipeTypePrefixedIdentifier(Identifier.fromNamespaceAndPath(recipeNamespace, recipePath)));
 		}
 	}
 
 	@Override
 	public void offerTo(RecipeExporter exporter, String recipePath) {
 		Identifier identifier = getTabLevelRecipeTypePrefixedIdentifier(CraftingRecipeJsonBuilder.getItemId(this.getOutputItem()));
-		Identifier identifier2 = getTabLevelRecipeTypePrefixedIdentifier(Identifier.of(recipePath));
+		Identifier identifier2 = getTabLevelRecipeTypePrefixedIdentifier(Identifier.parse(recipePath));
 		if (identifier2.equals(identifier)) {
 			throw new IllegalStateException("Recipe " + recipePath + " should remove its 'save' argument as it is equal to default one");
 		} else {
@@ -245,10 +245,10 @@ public class RPGCraftingRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
 	@Override
 	public void offerTo(RecipeExporter exporter, Identifier recipeId) {
 		this.validate(recipeId);
-		AdvancementEntry advancementEntry = null;
+		AdvancementHolder advancementEntry = null;
 		if (this.requiresUnlockAdvancement && !this.criteria.isEmpty()) {
 			Advancement.Builder builder = exporter.getAdvancementBuilder()
-					.criterion("has_the_recipe", RecipeUnlockedCriterion.create(recipeId))
+					.criterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(recipeId))
 					.rewards(AdvancementRewards.Builder.recipe(recipeId));
 //			if (this.hasTabAndLevelCriterion) { // TODO work on this later
 //
@@ -269,8 +269,8 @@ public class RPGCraftingRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
 //				RPGCrafting.info("advancementRequirements: " + advancementRequirements);
 //				builder.requirements(advancementRequirements);
 //			} else {
-			builder.criteriaMerger(AdvancementRequirements.CriterionMerger.OR);
-			this.criteria.forEach(builder::criterion);
+			builder.requirements(AdvancementRequirements.Strategy.OR);
+			this.criteria.forEach(builder::addCriterion);
 //			}
 
 			advancementEntry = builder.build(recipeId);
@@ -281,7 +281,7 @@ public class RPGCraftingRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
 	}
 
 	private Identifier getTabLevelRecipeTypePrefixedIdentifier(Identifier identifier) {
-		return identifier.withPrefixedPath("recipes/rpg_crafting/tab_" + this.tab + "/level_" + this.level + "/" + CraftingBenchBlockScreenHandler.RecipeType.byName(this.recipeType).asString() + "/");
+		return identifier.withPrefix("recipes/rpg_crafting/tab_" + this.tab + "/level_" + this.level + "/" + CraftingBenchBlockScreenHandler.RecipeType.byName(this.recipeType).asString() + "/");
 	}
 
 	private void validate(Identifier recipeId) {

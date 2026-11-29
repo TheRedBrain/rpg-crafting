@@ -2,11 +2,10 @@ package com.github.theredbrain.rpgcrafting.datagen;
 
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.data.server.recipe.RecipeExporter;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemConvertible;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.TagKey;
-
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 import java.util.List;
 
 public class RPGCraftingRecipeDataGenerationHelper {
@@ -41,7 +40,7 @@ public class RPGCraftingRecipeDataGenerationHelper {
 
 	}
 
-	public record ItemRecipeInput(ItemConvertible item, int count) {
+	public record ItemRecipeInput(ItemLike item, int count) {
 
 	}
 

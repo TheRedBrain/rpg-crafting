@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 public class UpdateCraftingBenchScreenHandlerPropertyPacketReceiver implements ServerPlayNetworking.PlayPayloadHandler<UpdateCraftingBenchScreenHandlerPropertyPacket> {
 	@Override
 	public void receive(UpdateCraftingBenchScreenHandlerPropertyPacket payload, ServerPlayNetworking.Context context) {
-		if (context.player().currentScreenHandler instanceof CraftingBenchBlockScreenHandler craftingBenchBlockScreenHandler) {
+		if (context.player().containerMenu instanceof CraftingBenchBlockScreenHandler craftingBenchBlockScreenHandler) {
 			craftingBenchBlockScreenHandler.setShouldScreenCalculateCraftingStatus(payload.shouldScreenCalculateCraftingStatus());
 		}
 	}
