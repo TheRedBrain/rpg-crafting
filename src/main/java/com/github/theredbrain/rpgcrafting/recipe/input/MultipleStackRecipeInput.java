@@ -15,7 +15,7 @@ public record MultipleStackRecipeInput(List<ItemStack> ingredients, int size) im
 	}
 
 	@Override
-	public int getSize() {
+	public int size() {
 		return this.size;
 	}
 }

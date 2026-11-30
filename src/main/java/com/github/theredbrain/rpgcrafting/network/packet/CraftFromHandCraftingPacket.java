@@ -1,20 +1,23 @@
 package com.github.theredbrain.rpgcrafting.network.packet;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.crafting.Recipe;
 
-public record CraftFromHandCraftingPacket(String recipeIdentifier) implements CustomPacketPayload {
+public record CraftFromHandCraftingPacket(ResourceKey<Recipe<?>> recipeIdentifier) implements CustomPacketPayload {
 	public static final CustomPacketPayload.Type<CraftFromHandCraftingPacket> PACKET_ID = new CustomPacketPayload.Type<>(RPGCrafting.identifier("craft_from_hand_crafting"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, CraftFromHandCraftingPacket> PACKET_CODEC = StreamCodec.ofMember(CraftFromHandCraftingPacket::write, CraftFromHandCraftingPacket::new);
 
 	public CraftFromHandCraftingPacket(RegistryFriendlyByteBuf registryByteBuf) {
-		this(registryByteBuf.readUtf());
+		this(ResourceKey.streamCodec(Registries.RECIPE).decode(registryByteBuf));
 	}
 
 	private void write(RegistryFriendlyByteBuf registryByteBuf) {
-		registryByteBuf.writeUtf(recipeIdentifier);
+		ResourceKey.streamCodec(Registries.RECIPE).encode(registryByteBuf, this.recipeIdentifier);
 	}
 
 	@Override

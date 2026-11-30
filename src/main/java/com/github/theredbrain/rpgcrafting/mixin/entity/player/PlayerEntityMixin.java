@@ -4,20 +4,15 @@ import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.config.ServerConfig;
 import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerEntityMixin;
 import com.github.theredbrain.rpgcrafting.entity.player.PlayerHelper;
-import com.github.theredbrain.rpgcrafting.inventory.StashInventory;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
+import com.github.theredbrain.rpgcrafting.world.inventory.StashContainer;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -26,23 +21,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Player.class)
 public abstract class PlayerEntityMixin extends LivingEntity implements DuckPlayerEntityMixin {
 
-	@Shadow
-	public abstract ItemStack getItemBySlot(EquipmentSlot slot);
-
 	@Unique
-	private static final EntityDataAccessor<Boolean> USE_STASH_FOR_CRAFTING = SynchedEntityData.defineId(Player.class, EntityDataSerializers.BOOLEAN);
-
-	@Unique
-	protected StashInventory stashInventory = new StashInventory(34, ((Player) (Object) this));
+	protected StashContainer stashContainer = new StashContainer(34, ((Player) (Object) this));
 
 	protected PlayerEntityMixin(EntityType<? extends LivingEntity> entityType, Level world) {
 		super(entityType, world);
-	}
-
-	@Inject(method = "defineSynchedData", at = @At("RETURN"))
-	protected void rpgcrafting$initDataTracker(SynchedEntityData.Builder builder, CallbackInfo ci) {
-		builder.define(USE_STASH_FOR_CRAFTING, true);
-
 	}
 
 	@Inject(method = "dropEquipment", at = @At("TAIL"))
@@ -50,32 +33,26 @@ public abstract class PlayerEntityMixin extends LivingEntity implements DuckPlay
 		ServerConfig serverConfig = RPGCrafting.SERVER_CONFIG;
 		if (!serverConfig.keep_stash_inventory_on_death.get()) {
 			if (serverConfig.clear_stash_inventory_on_death.get()) {
-				this.stashInventory.clearContent();
+				this.stashContainer.clearContent();
 			} else {
-				this.stashInventory.dropAll();
+				this.stashContainer.dropAll();
 			}
 		}
 
 	}
 
-	@Inject(method = "readCustomDataFromNbt", at = @At("TAIL"))
-	public void rpgcrafting$readCustomDataFromNbt(CompoundTag nbt, CallbackInfo ci) {
+	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+	public void backpackattribute$readAdditionalSaveData(ValueInput input, CallbackInfo ci) {
 
-		if (nbt.contains("stash_items", Tag.TAG_LIST)) {
-			this.stashInventory.readNbtList(nbt.getList("stash_items", Tag.TAG_COMPOUND), this.registryAccess());
-		}
+		this.stashContainer.readData(input.listOrEmpty("stash_items", ItemStackWithSlot.CODEC));
 
-		if (nbt.contains("use_stash_for_crafting", Tag.TAG_BYTE)) {
-			this.rpgcrafting$setUseStashForCrafting(nbt.getBoolean("use_stash_for_crafting"));
-		}
 	}
 
-	@Inject(method = "writeCustomDataToNbt", at = @At("TAIL"))
-	public void rpgcrafting$writeCustomDataToNbt(CompoundTag nbt, CallbackInfo ci) {
+	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+	public void backpackattribute$addAdditionalSaveData(ValueOutput output, CallbackInfo ci) {
 
-		nbt.put("stash_items", this.stashInventory.toNbtList(this.registryAccess()));
+		this.stashContainer.writeData(output.list("stash_items", ItemStackWithSlot.CODEC));
 
-		nbt.putBoolean("use_stash_for_crafting", this.rpgcrafting$useStashForCrafting());
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"))
@@ -86,23 +63,13 @@ public abstract class PlayerEntityMixin extends LivingEntity implements DuckPlay
 	}
 
 	@Override
-	public boolean rpgcrafting$useStashForCrafting() {
-		return this.entityData.get(USE_STASH_FOR_CRAFTING);
+	public StashContainer rpgcrafting$getStashInventory() {
+		return this.stashContainer;
 	}
 
 	@Override
-	public void rpgcrafting$setUseStashForCrafting(boolean useStashForCrafting) {
-		this.entityData.set(USE_STASH_FOR_CRAFTING, useStashForCrafting);
-	}
-
-	@Override
-	public StashInventory rpgcrafting$getStashInventory() {
-		return this.stashInventory;
-	}
-
-	@Override
-	public void rpgcrafting$setStashInventory(StashInventory stashInventory) {
-		this.stashInventory = stashInventory;
+	public void rpgcrafting$setStashInventory(StashContainer stashContainer) {
+		this.stashContainer = stashContainer;
 	}
 
 	@Override

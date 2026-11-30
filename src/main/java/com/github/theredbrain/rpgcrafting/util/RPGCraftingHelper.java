@@ -8,7 +8,7 @@ import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerEntityMixin;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.registry.Tags;
 import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockScreenHandler;
-import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -52,7 +53,7 @@ public class RPGCraftingHelper {
 		tabProvidersInReach = (byte) (initialTab == 3 ? tabProvidersInReach | 1 << 3 : tabProvidersInReach & ~(1 << 3));
 		tabProvidersInReach = (byte) (initialTab == 4 ? tabProvidersInReach | 1 << 4 : tabProvidersInReach & ~(1 << 4));
 
-		return new CraftingBenchBlockScreenHandlerFactory(initialTab, tabProvidersInReach, storageProvidersInReach, tabLevels, true);
+		return createCraftingBenchBlockMenuProvider(initialTab, tabProvidersInReach, storageProvidersInReach, tabLevels, true);
 	}
 
 	public static MenuProvider supplyCraftingTabProviderBlockScreenHandlerFactoryFromBlockPos(BlockState state, Level world, BlockPos pos, Player player, int initialTab, boolean isolated) {
@@ -261,41 +262,70 @@ public class RPGCraftingHelper {
 		storageProvidersInReach = (byte) (isStorageArea3ProviderInReach ? storageProvidersInReach | 1 << 3 : storageProvidersInReach & ~(1 << 3));
 		storageProvidersInReach = (byte) (isStorageArea4ProviderInReach ? storageProvidersInReach | 1 << 4 : storageProvidersInReach & ~(1 << 4));
 
-		return new CraftingBenchBlockScreenHandlerFactory(initialTab, tabProvidersInReach, storageProvidersInReach, tabLevels, isolated);
+		return createCraftingBenchBlockMenuProvider(initialTab, tabProvidersInReach, storageProvidersInReach, tabLevels, isolated);
 	}
 
-	public static class CraftingBenchBlockScreenHandlerFactory implements ExtendedScreenHandlerFactory<CraftingBenchBlockScreenHandler.CraftingBenchBlockData> {
+	static MenuProvider createCraftingBenchBlockMenuProvider(
+			int initialTab,
+			byte tabProvidersInReach,
+			byte storageProvidersInReach,
+			int[] tabLevels,
+			boolean isolated
+	) {
 
-		private final int initialTab;
-		private final byte tabProvidersInReach;
-		private final byte storageProvidersInReach;
-		private final int[] tabLevels;
-		private final boolean isolated;
+		return new ExtendedMenuProvider<>() {
+			@Override
+			public CraftingBenchBlockScreenHandler.CraftingBenchBlockData getScreenOpeningData(ServerPlayer player) {
+				return new CraftingBenchBlockScreenHandler.CraftingBenchBlockData(
+						initialTab, tabProvidersInReach, storageProvidersInReach, tabLevels, isolated
+				);
+			}
 
-		public CraftingBenchBlockScreenHandlerFactory(int initialTab, byte tabProvidersInReach, byte storageProvidersInReach, int[] tabLevels, boolean isolated) {
-			this.initialTab = initialTab;
-			this.tabProvidersInReach = tabProvidersInReach;
-			this.storageProvidersInReach = storageProvidersInReach;
-			this.tabLevels = tabLevels;
-			this.isolated = isolated;
-		}
+			@Override
+			public Component getDisplayName() {
+				return Component.translatable("gui.crafting_bench.default_title");
+			}
 
-		@Override
-		public CraftingBenchBlockScreenHandler.CraftingBenchBlockData getScreenOpeningData(ServerPlayer player) {
-			return new CraftingBenchBlockScreenHandler.CraftingBenchBlockData(this.initialTab, this.tabProvidersInReach, this.storageProvidersInReach, this.tabLevels, this.isolated);
-		}
-
-		@Override
-		public Component getDisplayName() {
-			return Component.translatable("gui.crafting_bench.default_title");
-		}
-
-		@Nullable
-		@Override
-		public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
-			return new CraftingBenchBlockScreenHandler(syncId, playerInventory, player.getEnderChestInventory(), ((DuckPlayerEntityMixin) player).rpgcrafting$getStashInventory(), this.initialTab, this.tabProvidersInReach, this.storageProvidersInReach, this.tabLevels, this.isolated);
-		}
+			@Nullable
+			@Override
+			public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
+				return new CraftingBenchBlockScreenHandler(syncId, playerInventory, player.getEnderChestInventory(), ((DuckPlayerEntityMixin) player).rpgcrafting$getStashInventory(), initialTab, tabProvidersInReach, storageProvidersInReach, tabLevels, isolated);
+			}
+		};
 	}
+
+//	public static class CraftingBenchBlockScreenHandlerFactory implements ExtendedScreenHandlerFactory<CraftingBenchBlockScreenHandler.CraftingBenchBlockData> {
+//
+//		private final int initialTab;
+//		private final byte tabProvidersInReach;
+//		private final byte storageProvidersInReach;
+//		private final int[] tabLevels;
+//		private final boolean isolated;
+//
+//		public CraftingBenchBlockScreenHandlerFactory(int initialTab, byte tabProvidersInReach, byte storageProvidersInReach, int[] tabLevels, boolean isolated) {
+//			this.initialTab = initialTab;
+//			this.tabProvidersInReach = tabProvidersInReach;
+//			this.storageProvidersInReach = storageProvidersInReach;
+//			this.tabLevels = tabLevels;
+//			this.isolated = isolated;
+//		}
+//
+//		@Override
+//		public CraftingBenchBlockScreenHandler.CraftingBenchBlockData getScreenOpeningData(ServerPlayer player) {
+//			return new CraftingBenchBlockScreenHandler.CraftingBenchBlockData(this.initialTab, this.tabProvidersInReach, this.storageProvidersInReach, this.tabLevels, this.isolated);
+//		}
+//
+//		@Override
+//		public Component getDisplayName() {
+//			return Component.translatable("gui.crafting_bench.default_title");
+//		}
+//
+//		@Nullable
+//		@Override
+//		public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
+//			return new CraftingBenchBlockScreenHandler(syncId, playerInventory, player.getEnderChestInventory(), ((DuckPlayerEntityMixin) player).rpgcrafting$getStashInventory(), this.initialTab, this.tabProvidersInReach, this.storageProvidersInReach, this.tabLevels, this.isolated);
+//		}
+//	}
 
 	public static void triggerAdvancementCriterion(ServerPlayer serverPlayerEntity, byte tabProvidersInReach, int[] tabLevels) {
 		if ((tabProvidersInReach & 1 << 1) != 0 && tabLevels.length >= 1) {
@@ -329,12 +359,9 @@ public class RPGCraftingHelper {
 				}
 				int itemStackIngredientCountDelta = oldItemStackIngredientCount - itemStackIngredientCount;
 
-//				if (recipeRemainderItem != null) {
-//					ItemStack remainderStack = recipeRemainderItem.getDefaultStack();
-				ItemStack remainderStack = itemStack.getItem().getCraftingRemainder();
-				if (!remainderStack.isEmpty()) {
-					remainderStack.setCount(itemStackIngredientCountDelta);
-					playerInventory.placeItemBackInInventory(remainderStack);
+				ItemStackTemplate remainderStack = itemStack.getItem().getCraftingRemainder();
+				if (remainderStack != null && remainderStack.create().isEmpty()) {
+					playerInventory.placeItemBackInInventory(remainderStack.withCount(itemStackIngredientCountDelta).create());
 				}
 				if (itemStackIngredientCount <= 0) {
 					break;
@@ -349,7 +376,6 @@ public class RPGCraftingHelper {
 		for (int j = 0; j < loopEndIndex; j++) {
 			if (rpgIngredient.ingredient().test(inventory.getItem(loopIndexOffset + j))) {
 				ItemStack itemStack = inventory.getItem(loopIndexOffset + j).copy();
-//				Item recipeRemainderItem = itemStack.getItem().getRecipeRemainder();
 				int stackCount = itemStack.getCount();
 				if (stackCount >= 1) {
 					itemStack.setCount(stackCount - 1);
@@ -357,9 +383,9 @@ public class RPGCraftingHelper {
 				} else {
 					inventory.setItem(loopIndexOffset + j, ItemStack.EMPTY);
 				}
-				ItemStack remainderStack = itemStack.getItem().getCraftingRemainder();
-				if (!remainderStack.isEmpty()) {
-					playerInventory.placeItemBackInInventory(remainderStack);
+				ItemStackTemplate remainderStack = itemStack.getItem().getCraftingRemainder();
+				if (remainderStack != null && remainderStack.create().isEmpty()) {
+					playerInventory.placeItemBackInInventory(remainderStack.create());
 				}
 				return true;
 			}

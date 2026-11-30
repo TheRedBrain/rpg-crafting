@@ -4,14 +4,14 @@ import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.inventory.RecipeListInputInventory;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
-import com.github.theredbrain.rpgcrafting.registry.ScreenHandlerTypesRegistry;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
 import com.github.theredbrain.rpgcrafting.screen.slot.RPGCraftingResultSlot;
 import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
-import com.mojang.serialization.Codec;
+
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -39,7 +39,7 @@ public class RecipeListScreenHandler extends AbstractContainerMenu {
 	private final SimpleContainer craftingResultIngredientsInventory;
 
 	public RecipeListScreenHandler(int syncId, Inventory playerInventory) {
-		super(ScreenHandlerTypesRegistry.CRAFTING_LIST_SCREEN_HANDLER, syncId);
+		super(RPGCraftingMenuTypes.CRAFTING_LIST_SCREEN_HANDLER, syncId);
 		this.playerInventory = playerInventory;
 		this.world = playerInventory.player.level();
 		this.input = new RecipeListInputInventory(1, this);
@@ -192,7 +192,7 @@ public class RecipeListScreenHandler extends AbstractContainerMenu {
 
 	public void updateRPGCraftingRecipesList() {
 		this.rpgCraftingRecipesList.clear();
-		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = this.world.recipeAccess().getSynchronizedRecipes().getAllOfType(RPGCraftingRecipe.Type.INSTANCE).stream().toList();
+		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = this.world.recipeAccess().getSynchronizedRecipes().getAllOfType(RPGCraftingRecipeTypes.UPGRADING_RECIPE_TYPE).stream().toList();
 		this.rpgCraftingRecipesList.addAll(newRecipeEntryList);
 	}
 
@@ -209,26 +209,26 @@ public class RecipeListScreenHandler extends AbstractContainerMenu {
 		}
 	}
 
-	public record CraftingBenchBlockData(
-			BlockPos blockPos,
-			int initialTab,
-			byte tabProvidersInReach,
-			byte storageProvidersInReach,
-			int[] tabLevels
-	) {
-
-		public static final StreamCodec<RegistryFriendlyByteBuf, CraftingBenchBlockScreenHandler.CraftingBenchBlockData> PACKET_CODEC = StreamCodec.ofMember(CraftingBenchBlockScreenHandler.CraftingBenchBlockData::write, CraftingBenchBlockScreenHandler.CraftingBenchBlockData::new);
-
-		public CraftingBenchBlockData(RegistryFriendlyByteBuf registryByteBuf) {
-			this(registryByteBuf.readBlockPos(), registryByteBuf.readInt(), registryByteBuf.readByte(), registryByteBuf.readByte(), registryByteBuf.readVarIntArray());
-		}
-
-		private void write(RegistryFriendlyByteBuf registryByteBuf) {
-			registryByteBuf.writeBlockPos(blockPos);
-			registryByteBuf.writeInt(initialTab);
-			registryByteBuf.writeByte(tabProvidersInReach);
-			registryByteBuf.writeByte(storageProvidersInReach);
-			registryByteBuf.writeVarIntArray(tabLevels);
-		}
-	}
+//	public record CraftingBenchBlockData(
+//			BlockPos blockPos,
+//			int initialTab,
+//			byte tabProvidersInReach,
+//			byte storageProvidersInReach,
+//			int[] tabLevels
+//	) {
+//
+//		public static final StreamCodec<RegistryFriendlyByteBuf, CraftingBenchBlockScreenHandler.CraftingBenchBlockData> PACKET_CODEC = StreamCodec.ofMember(CraftingBenchBlockScreenHandler.CraftingBenchBlockData::write, CraftingBenchBlockScreenHandler.CraftingBenchBlockData::new);
+//
+//		public CraftingBenchBlockData(RegistryFriendlyByteBuf registryByteBuf) {
+//			this(registryByteBuf.readBlockPos(), registryByteBuf.readInt(), registryByteBuf.readByte(), registryByteBuf.readByte(), registryByteBuf.readVarIntArray());
+//		}
+//
+//		private void write(RegistryFriendlyByteBuf registryByteBuf) {
+//			registryByteBuf.writeBlockPos(blockPos);
+//			registryByteBuf.writeInt(initialTab);
+//			registryByteBuf.writeByte(tabProvidersInReach);
+//			registryByteBuf.writeByte(storageProvidersInReach);
+//			registryByteBuf.writeVarIntArray(tabLevels);
+//		}
+//	}
 }

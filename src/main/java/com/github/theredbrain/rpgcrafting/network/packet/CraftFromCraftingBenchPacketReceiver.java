@@ -1,6 +1,7 @@
 package com.github.theredbrain.rpgcrafting.network.packet;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
+import com.github.theredbrain.rpgcrafting.entity.DataAttachmentHelper;
 import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerEntityMixin;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockScreenHandler;
@@ -8,9 +9,11 @@ import com.github.theredbrain.rpgcrafting.util.RPGCraftingHelper;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.Optional;
 
@@ -18,7 +21,7 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 	@Override
 	public void receive(CraftFromCraftingBenchPacket payload, ServerPlayNetworking.Context context) {
 
-		String recipeIdentifier = payload.recipeIdentifier();
+		ResourceKey<Recipe<?>> recipeResourceKey = payload.recipeIdentifier();
 
 		boolean useStorageInventory = payload.useStorageInventory();
 
@@ -26,11 +29,11 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 
 		AbstractContainerMenu screenHandler = player.containerMenu;
 
-		Optional<RecipeHolder<?>> rpgCraftingRecipeEntryOptional = player.level().recipeAccess().byKey(Identifier.parse(recipeIdentifier));
+		Optional<RecipeHolder<?>> rpgCraftingRecipeEntryOptional = player.level().recipeAccess().byKey(recipeResourceKey);
 
 		if (rpgCraftingRecipeEntryOptional.isPresent() && screenHandler instanceof CraftingBenchBlockScreenHandler craftingBenchBlockScreenHandler) {
 			if (rpgCraftingRecipeEntryOptional.get().value() instanceof RPGCraftingRecipe rpgCraftingRecipe) {
-				if (rpgCraftingRecipe.matches(craftingBenchBlockScreenHandler.getCraftingInputInventory(((DuckPlayerEntityMixin) craftingBenchBlockScreenHandler.getPlayerInventory().player).rpgcrafting$useStashForCrafting()), context.player().level())) {
+				if (rpgCraftingRecipe.matches(craftingBenchBlockScreenHandler.getCraftingInputInventory(DataAttachmentHelper.getUseStashForCraftingDataAttachment(craftingBenchBlockScreenHandler.getPlayerInventory().player)), context.player().level())) {
 
 					int playerHotbarSize = RPGCrafting.getActiveHotbarSize(player);
 
@@ -48,13 +51,13 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 
 					boolean bl = true;
 
-					ItemStack craftingResult = rpgCraftingRecipe.result.copy();
+					ItemStack craftingResult = rpgCraftingRecipe.result.create().copy();
 
 					Optional<RPGCraftingRecipe.RPGItemStackIngredient> optionalRPGItemStackIngredient = rpgCraftingRecipe.upgradedItemStackIngredient;
 					if (optionalRPGItemStackIngredient.isPresent() && RPGCraftingRecipe.checkItemStackIngredient(optionalRPGItemStackIngredient.get(), craftingBenchBlockScreenHandler.getUpgradedItemInventory().getItem(0))) {
 						if (RPGCraftingRecipe.UpgradeType.byName(rpgCraftingRecipe.upgradeType) == RPGCraftingRecipe.UpgradeType.COPY_COMPONENTS) {
-							ItemStack itemStack = optionalRPGItemStackIngredient.get().itemStack().transmuteCopy(craftingResult.getItem(), craftingResult.getCount());
-							itemStack.applyComponents(rpgCraftingRecipe.result.getComponentsPatch());
+							ItemStack itemStack = optionalRPGItemStackIngredient.get().itemStack().create().transmuteCopy(craftingResult.getItem(), craftingResult.getCount());
+							itemStack.applyComponents(rpgCraftingRecipe.result.create().getComponentsPatch());
 							craftingResult = itemStack;
 						}
 					}
@@ -65,7 +68,7 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 							continue;
 						}
 
-						int itemStackIngredientCount = itemStackIngredient.itemStack().getCount();
+						int itemStackIngredientCount = itemStackIngredient.itemStack().create().getCount();
 
 						// TODO play test which inventory normally contains the most crafting ingredients and should be checked first
 

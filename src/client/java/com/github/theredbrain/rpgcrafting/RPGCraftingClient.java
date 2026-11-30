@@ -1,14 +1,14 @@
 package com.github.theredbrain.rpgcrafting;
 
-import com.github.theredbrain.rpgcrafting.compatibility.InventorySizeAttributesClientCompat;
+import com.github.theredbrain.rpgcrafting.client.compat.InventorySizeAttributesClientCompat;
 import com.github.theredbrain.rpgcrafting.config.ClientConfig;
-import com.github.theredbrain.rpgcrafting.gui.screen.ingame.CraftingBenchBlockScreen;
-import com.github.theredbrain.rpgcrafting.gui.screen.ingame.HandCraftingScreen;
-import com.github.theredbrain.rpgcrafting.gui.screen.ingame.RecipeListScreen;
+import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.CraftingBenchBlockScreen;
+import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.HandCraftingScreen;
+import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.RecipeListScreen;
 import com.github.theredbrain.rpgcrafting.network.packet.OpenCraftingListScreenPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.OpenHandCraftingScreenPacket;
 import com.github.theredbrain.rpgcrafting.registry.KeyBindingsRegistry;
-import com.github.theredbrain.rpgcrafting.registry.ScreenHandlerTypesRegistry;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
 import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
 import me.fzzyhmstrs.fzzy_config.api.RegisterType;
 import net.fabricmc.api.ClientModInitializer;
@@ -23,9 +23,9 @@ public class RPGCraftingClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		CLIENT_CONFIG = ConfigApiJava.registerAndLoadConfig(ClientConfig::new, RegisterType.CLIENT);
 		KeyBindingsRegistry.registerKeyBindings();
-		MenuScreens.register(ScreenHandlerTypesRegistry.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, CraftingBenchBlockScreen::new);
-		MenuScreens.register(ScreenHandlerTypesRegistry.CRAFTING_LIST_SCREEN_HANDLER, RecipeListScreen::new);
-		MenuScreens.register(ScreenHandlerTypesRegistry.HAND_CRAFTING_SCREEN_HANDLER, HandCraftingScreen::new);
+		MenuScreens.register(RPGCraftingMenuTypes.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, CraftingBenchBlockScreen::new);
+		MenuScreens.register(RPGCraftingMenuTypes.CRAFTING_LIST_SCREEN_HANDLER, RecipeListScreen::new);
+		MenuScreens.register(RPGCraftingMenuTypes.HAND_CRAFTING_SCREEN_HANDLER, HandCraftingScreen::new);
 	}
 
 	public static boolean showInactiveInventorySlots() {

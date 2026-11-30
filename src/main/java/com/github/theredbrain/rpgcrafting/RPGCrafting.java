@@ -2,16 +2,15 @@ package com.github.theredbrain.rpgcrafting;
 
 import com.github.theredbrain.rpgcrafting.advancement.criterion.InteractWithRPGCraftingStationCriterion;
 import com.github.theredbrain.rpgcrafting.compatibility.InventorySizeAttributesCompat;
-import com.github.theredbrain.rpgcrafting.component.type.OpensRPGCraftingScreenComponent;
 import com.github.theredbrain.rpgcrafting.config.ServerConfig;
-import com.github.theredbrain.rpgcrafting.registry.AdvancementCriteriaRegistry;
-import com.github.theredbrain.rpgcrafting.registry.BlockRegistry;
-import com.github.theredbrain.rpgcrafting.registry.DataComponentRegistry;
-import com.github.theredbrain.rpgcrafting.registry.ItemGroupRegistry;
-import com.github.theredbrain.rpgcrafting.registry.RecipeRegistry;
-import com.github.theredbrain.rpgcrafting.registry.ScreenHandlerTypesRegistry;
-import com.github.theredbrain.rpgcrafting.registry.ServerEventRegistry;
-import com.github.theredbrain.rpgcrafting.registry.ServerPacketRegistry;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingAdvancementCriteria;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingBlocks;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataComponents;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingItemGroups;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingServerEvents;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingServerPackets;
 import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
 import me.fzzyhmstrs.fzzy_config.api.RegisterType;
 import net.fabricmc.api.ModInitializer;
@@ -61,14 +60,14 @@ public class RPGCrafting implements ModInitializer {
 		SERVER_CONFIG = ConfigApiJava.registerAndLoadConfig(ServerConfig::new, RegisterType.BOTH);
 
 		// Registry
-		AdvancementCriteriaRegistry.init();
-		BlockRegistry.init();
-		DataComponentRegistry.init();
-		ItemGroupRegistry.init();
-		RecipeRegistry.init();
-		ScreenHandlerTypesRegistry.registerAll();
-		ServerEventRegistry.initializeServerEvents();
-		ServerPacketRegistry.init();
+		RPGCraftingAdvancementCriteria.init();
+		RPGCraftingBlocks.init();
+		RPGCraftingDataComponents.init();
+		RPGCraftingItemGroups.init();
+		RPGCraftingRecipeTypes.init();
+		RPGCraftingMenuTypes.registerAll();
+		RPGCraftingServerEvents.initializeServerEvents();
+		RPGCraftingServerPackets.init();
 	}
 
 	public static Identifier identifier(String path) {

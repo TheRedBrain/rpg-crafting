@@ -1,17 +1,16 @@
 package com.github.theredbrain.rpgcrafting.screen;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
-import com.github.theredbrain.rpgcrafting.block.AbstractCraftingTabProviderBlock;
+import com.github.theredbrain.rpgcrafting.entity.DataAttachmentHelper;
 import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerEntityMixin;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
-import com.github.theredbrain.rpgcrafting.registry.ScreenHandlerTypesRegistry;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
 import com.github.theredbrain.rpgcrafting.screen.slot.RPGCraftingResultSlot;
 import com.github.theredbrain.rpgcrafting.util.RPGCraftingHelper;
 import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
 import com.mojang.serialization.Codec;
-import net.fabricmc.fabric.api.recipe.v1.FabricRecipeManager;
-import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -40,7 +39,7 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 	private static final int TAB_2 = 2;
 	private static final int TAB_3 = 3;
 	private static final int TAB_4 = 4;
-	private final BlockPos blockPos;
+//	private final BlockPos blockPos;
 	private final boolean isStorageTabProviderInReach;
 	private final boolean isTab1ProviderInReach;
 	private final boolean isTab2ProviderInReach;
@@ -76,14 +75,14 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 
 	public CraftingBenchBlockScreenHandler(int syncId, Inventory playerInventory, CraftingBenchBlockData data) {
 
-		this(syncId, playerInventory, playerInventory.player.getEnderChestInventory(), ((DuckPlayerEntityMixin) playerInventory.player).rpgcrafting$getStashInventory(), data.blockPos, data.initialTab, data.tabProvidersInReach, data.storageProvidersInReach, data.tabLevels, data.isolated);
+		this(syncId, playerInventory, playerInventory.player.getEnderChestInventory(), ((DuckPlayerEntityMixin) playerInventory.player).rpgcrafting$getStashInventory()/*, data.blockPos*/, data.initialTab, data.tabProvidersInReach, data.storageProvidersInReach, data.tabLevels, data.isolated);
 	}
 
-	public CraftingBenchBlockScreenHandler(int syncId, Inventory playerInventory, PlayerEnderChestContainer enderChestInventory, SimpleContainer stashInventory, BlockPos blockPos, int initialTab, byte tabProvidersInReach, byte storageProvidersInReach, int[] tabLevels, boolean isolated) {
-		super(ScreenHandlerTypesRegistry.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, syncId);
+	public CraftingBenchBlockScreenHandler(int syncId, Inventory playerInventory, PlayerEnderChestContainer enderChestInventory, SimpleContainer stashInventory/*, BlockPos blockPos*/, int initialTab, byte tabProvidersInReach, byte storageProvidersInReach, int[] tabLevels, boolean isolated) {
+		super(RPGCraftingMenuTypes.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, syncId);
 		this.playerInventory = playerInventory;
 		this.world = playerInventory.player.level();
-		this.blockPos = blockPos;
+//		this.blockPos = blockPos;
 		this.currentTab = initialTab;
 		this.currentRecipeType = RecipeType.STANDARD;
 		this.isStorageTabProviderInReach = (tabProvidersInReach & 1 << 0) != 0;
@@ -437,7 +436,7 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 
 	public void updateRPGCraftingRecipesList() {
 		this.rpgCraftingRecipesList.clear();
-		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = this.world.recipeAccess().getSynchronizedRecipes().getAllOfType(RPGCraftingRecipe.Type.INSTANCE).stream().toList();
+		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = this.world.recipeAccess().getSynchronizedRecipes().getAllOfType(RPGCraftingRecipeTypes.UPGRADING_RECIPE_TYPE).stream().toList();
 		this.rpgCraftingRecipesList.addAll(newRecipeEntryList);
 	}
 
@@ -451,7 +450,7 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		this.tab3SpecialCraftingRecipesIdentifierList.clear();
 		this.tab4SpecialCraftingRecipesIdentifierList.clear();
 
-		MultipleStackRecipeInput craftingInputInventory = this.getCraftingInputInventory(((DuckPlayerEntityMixin) this.getPlayerInventory().player).rpgcrafting$useStashForCrafting());
+		MultipleStackRecipeInput craftingInputInventory = this.getCraftingInputInventory(DataAttachmentHelper.getUseStashForCraftingDataAttachment(this.getPlayerInventory().player));
 
 		for (RecipeHolder<RPGCraftingRecipe> rpgCraftingRecipeEntry : this.rpgCraftingRecipesList) {
 
@@ -488,7 +487,7 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 	}
 
 	public record CraftingBenchBlockData(
-			BlockPos blockPos,
+//			BlockPos blockPos,
 			int initialTab,
 			byte tabProvidersInReach,
 			byte storageProvidersInReach,
@@ -501,7 +500,7 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 
 		public CraftingBenchBlockData(RegistryFriendlyByteBuf registryByteBuf) {
 			this(
-					registryByteBuf.readBlockPos(),
+//					registryByteBuf.readBlockPos(),
 					registryByteBuf.readInt(),
 					registryByteBuf.readByte(),
 					registryByteBuf.readByte(),
@@ -511,7 +510,7 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		}
 
 		private void write(RegistryFriendlyByteBuf registryByteBuf) {
-			registryByteBuf.writeBlockPos(blockPos);
+//			registryByteBuf.writeBlockPos(blockPos);
 			registryByteBuf.writeInt(this.initialTab);
 			registryByteBuf.writeByte(this.tabProvidersInReach);
 			registryByteBuf.writeByte(this.storageProvidersInReach);
@@ -521,13 +520,13 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		}
 	}
 
-	public static enum RecipeType implements StringRepresentable {
+	public enum RecipeType implements StringRepresentable {
 		STANDARD("standard"),
 		SPECIAL("special");
 
 		private final String name;
 
-		private RecipeType(String name) {
+		RecipeType(String name) {
 			this.name = name;
 		}
 

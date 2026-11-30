@@ -6,7 +6,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 
-public class DataComponentRegistry {
+public class RPGCraftingDataComponents {
 	public static final DataComponentType<OpensRPGCraftingScreenComponent> OPENS_RPG_CRAFTING_SCREEN_COMPONENT = Registry.register(
 			BuiltInRegistries.DATA_COMPONENT_TYPE,
 			RPGCrafting.identifier("opens_rpg_crafting_screen"),

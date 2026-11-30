@@ -1,6 +1,6 @@
 package com.github.theredbrain.rpgcrafting.entity.player;
 
-import com.github.theredbrain.rpgcrafting.inventory.StashInventory;
+import com.github.theredbrain.rpgcrafting.world.inventory.StashContainer;
 
 public interface DuckPlayerEntityMixin {
 
@@ -14,11 +14,7 @@ public interface DuckPlayerEntityMixin {
 
 	int rpgcrafting$getCraftingTab4Level();
 
-	boolean rpgcrafting$useStashForCrafting();
+	StashContainer rpgcrafting$getStashInventory();
 
-	void rpgcrafting$setUseStashForCrafting(boolean useStashForCrafting);
-
-	StashInventory rpgcrafting$getStashInventory();
-
-	void rpgcrafting$setStashInventory(StashInventory stashInventory);
+	void rpgcrafting$setStashInventory(StashContainer stashContainer);
 }

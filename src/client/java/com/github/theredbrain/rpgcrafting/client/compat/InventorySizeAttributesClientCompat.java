@@ -1,4 +1,4 @@
-package com.github.theredbrain.rpgcrafting.compatibility;
+package com.github.theredbrain.rpgcrafting.client.compat;
 
 import com.github.theredbrain.inventorysizeattributes.InventorySizeAttributesClient;
 
