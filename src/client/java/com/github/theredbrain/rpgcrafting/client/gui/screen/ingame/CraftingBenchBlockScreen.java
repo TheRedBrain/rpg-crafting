@@ -74,7 +74,7 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	private static final Identifier RECIPE_SELECTED_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe_selected");
 	private static final Identifier RECIPE_HIGHLIGHTED_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe_highlighted");
 	private static final Identifier RECIPE_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe");
-	public static final Identifier SLOT_TEXTURE = Identifier.withDefaultNamespace("textures/gui/sprites/container/slot.png");
+	public static final Identifier SLOT_TEXTURE = Identifier.withDefaultNamespace("container/slot");
 	public static final Identifier STORAGE_TAB_BACKGROUND_TEXTURE = RPGCrafting.identifier("textures/gui/container/crafting_bench/storage_tab_background.png");
 	public static final Identifier STASH_AREA_0_BACKGROUND_TEXTURE = RPGCrafting.identifier("textures/gui/container/crafting_bench/stash_area_0_background.png");
 	public static final Identifier STASH_AREA_1_BACKGROUND_TEXTURE = RPGCrafting.identifier("textures/gui/container/crafting_bench/stash_area_1_background.png");
@@ -532,16 +532,6 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 		int y = this.topPos;
 		int k;
 		int m;
-		boolean showInactiveSlots = RPGCraftingClient.showInactiveInventorySlots();
-
-		for (k = 0; k < (showInactiveSlots ? 27 : Math.min(this.inventorySize, 27)); ++k) {
-			m = (k / 9);
-			graphics.blit(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, x + 61 + (k - (m * 9)) * 18, y + 150 + (m * 18), 0, 0, 18, 18, 18, 18);
-		}
-		for (k = 0; k < (showInactiveSlots ? 9 : Math.min(this.hotbarSize, 9)); ++k) {
-			graphics.blit(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, x + 61 + k * 18, y + 208, 0, 0, 18, 18, 18, 18);
-		}
-
 		if (this.currentTab == -1) {
 			graphics.blit(RenderPipelines.GUI_TEXTURED, STORAGE_TAB_BACKGROUND_TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 			if (this.isStorageArea0ProviderInReach) {
@@ -567,6 +557,17 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 			this.extractScroller(graphics, mouseX, mouseY, a);
 			this.extractSelectedRecipe(graphics, mouseX, mouseY, a);
 		}
+
+		boolean showInactiveSlots = RPGCraftingClient.showInactiveInventorySlots();
+
+		for (k = 0; k < (showInactiveSlots ? 27 : Math.min(this.inventorySize, 27)); ++k) {
+			m = (k / 9);
+			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, x + 61 + (k - (m * 9)) * 18, y + 150 + (m * 18), 18, 18);
+		}
+		for (k = 0; k < (showInactiveSlots ? 9 : Math.min(this.hotbarSize, 9)); ++k) {
+			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, x + 61 + k * 18, y + 208, 18, 18);
+		}
+
 	}
 
 	private void extractRecipes(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
