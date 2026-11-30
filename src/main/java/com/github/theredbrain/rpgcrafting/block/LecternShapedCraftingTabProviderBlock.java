@@ -8,11 +8,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -56,7 +56,7 @@ public class LecternShapedCraftingTabProviderBlock extends AbstractCraftingTabPr
 
 	public LecternShapedCraftingTabProviderBlock(int openedTab, Properties settings) {
 		super(openedTab, settings);
-		this.registerDefaultState(this.stateDefinition.any().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH));
+		this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
 	}
 
 	@Override
@@ -76,12 +76,12 @@ public class LecternShapedCraftingTabProviderBlock extends AbstractCraftingTabPr
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-		return this.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, ctx.getHorizontalDirection().getOpposite());
+		return this.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, ctx.getHorizontalDirection().getOpposite());
 	}
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(HorizontalDirectionalBlock.FACING);
+		builder.add(BlockStateProperties.HORIZONTAL_FACING);
 	}
 
 	@Override
@@ -91,7 +91,7 @@ public class LecternShapedCraftingTabProviderBlock extends AbstractCraftingTabPr
 
 	@Override
 	protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-		switch ((Direction) state.getValue(HorizontalDirectionalBlock.FACING)) {
+		switch ((Direction) state.getValue(BlockStateProperties.HORIZONTAL_FACING)) {
 			case NORTH:
 				return NORTH_SHAPE;
 			case SOUTH:
@@ -107,11 +107,11 @@ public class LecternShapedCraftingTabProviderBlock extends AbstractCraftingTabPr
 
 	@Override
 	protected BlockState rotate(BlockState state, Rotation rotation) {
-		return state.setValue(HorizontalDirectionalBlock.FACING, rotation.rotate(state.getValue(HorizontalDirectionalBlock.FACING)));
+		return state.setValue(BlockStateProperties.HORIZONTAL_FACING, rotation.rotate(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
 	}
 
 	@Override
 	protected BlockState mirror(BlockState state, Mirror mirror) {
-		return state.rotate(mirror.getRotation(state.getValue(HorizontalDirectionalBlock.FACING)));
+		return state.rotate(mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING)));
 	}
 }
