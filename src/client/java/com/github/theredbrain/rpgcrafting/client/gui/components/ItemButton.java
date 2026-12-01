@@ -29,10 +29,12 @@ public class ItemButton extends Button {
 	@Override
 	protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
 
+		this.extractDefaultSprite(graphics);
+
 		int i = this.getX() + this.getWidth() / 2 - 8;
 		int j = this.getY() + this.getHeight() / 2 - 8;
 		if (this.itemStack.isPresent()) {
-			graphics.item(this.itemStack.get().create(), this.getX() + 17, this.getY() + 7);
+			graphics.item(this.itemStack.get().create(), i, j);
 		}
 	}
 
