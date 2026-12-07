@@ -1,8 +1,6 @@
 package com.github.theredbrain.rpgcrafting.block;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -17,12 +15,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class LecternShapedCraftingTabProviderBlock extends AbstractCraftingTabProviderBlock {
-	public static final MapCodec<LecternShapedCraftingTabProviderBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
-		return instance.group(Codec.INT.fieldOf("openedTab").forGetter((block) -> {
-			return block.openedTab;
-		}), propertiesCodec()).apply(instance, LecternShapedCraftingTabProviderBlock::new);
-	});
+public class LecternShapedCraftingTabProviderBlock extends Block {
+	public static final MapCodec<LecternShapedCraftingTabProviderBlock> CODEC = simpleCodec(LecternShapedCraftingTabProviderBlock::new);
 
 	public static final VoxelShape BOTTOM_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
 	public static final VoxelShape MIDDLE_SHAPE = Block.box(4.0, 2.0, 4.0, 12.0, 14.0, 12.0);
@@ -54,8 +48,8 @@ public class LecternShapedCraftingTabProviderBlock extends AbstractCraftingTabPr
 			BASE_SHAPE
 	);
 
-	public LecternShapedCraftingTabProviderBlock(int openedTab, Properties settings) {
-		super(openedTab, settings);
+	public LecternShapedCraftingTabProviderBlock(Properties properties) {
+		super(properties);
 		this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
 	}
 

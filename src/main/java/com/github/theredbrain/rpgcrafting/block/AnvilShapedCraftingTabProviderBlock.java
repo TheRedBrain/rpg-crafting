@@ -1,8 +1,6 @@
 package com.github.theredbrain.rpgcrafting.block;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -17,12 +15,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class AnvilShapedCraftingTabProviderBlock extends AbstractCraftingTabProviderBlock {
-	public static final MapCodec<AnvilShapedCraftingTabProviderBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
-		return instance.group(Codec.INT.fieldOf("openedTab").forGetter((block) -> {
-			return block.openedTab;
-		}), propertiesCodec()).apply(instance, AnvilShapedCraftingTabProviderBlock::new);
-	});
+public class AnvilShapedCraftingTabProviderBlock extends Block {
+	public static final MapCodec<AnvilShapedCraftingTabProviderBlock> CODEC = simpleCodec(AnvilShapedCraftingTabProviderBlock::new);
 	private static final VoxelShape BASE_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 4.0, 14.0);
 	private static final VoxelShape X_STEP_SHAPE = Block.box(3.0, 4.0, 4.0, 13.0, 5.0, 12.0);
 	private static final VoxelShape X_STEM_SHAPE = Block.box(4.0, 5.0, 6.0, 12.0, 10.0, 10.0);
@@ -33,8 +27,8 @@ public class AnvilShapedCraftingTabProviderBlock extends AbstractCraftingTabProv
 	private static final VoxelShape X_AXIS_SHAPE = Shapes.or(BASE_SHAPE, X_STEP_SHAPE, X_STEM_SHAPE, X_FACE_SHAPE);
 	private static final VoxelShape Z_AXIS_SHAPE = Shapes.or(BASE_SHAPE, Z_STEP_SHAPE, Z_STEM_SHAPE, Z_FACE_SHAPE);
 
-	public AnvilShapedCraftingTabProviderBlock(int openedTab, Properties settings) {
-		super(openedTab, settings);
+	public AnvilShapedCraftingTabProviderBlock(Properties properties) {
+		super(properties);
 		this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
 	}
 

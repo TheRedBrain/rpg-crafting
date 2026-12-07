@@ -1,8 +1,6 @@
 package com.github.theredbrain.rpgcrafting.block;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -16,17 +14,12 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class EnchantingTableShapedCraftingTabProviderBlock extends AbstractCraftingTabProviderBlock {
-	public static final MapCodec<EnchantingTableShapedCraftingTabProviderBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
-		return instance.group(Codec.INT.fieldOf("openedTab").forGetter((block) -> {
-			return block.openedTab;
-		}), propertiesCodec()).apply(instance, EnchantingTableShapedCraftingTabProviderBlock::new);
-	});
-
+public class EnchantingTableShapedCraftingTabProviderBlock extends Block {
+	public static final MapCodec<EnchantingTableShapedCraftingTabProviderBlock> CODEC = simpleCodec(EnchantingTableShapedCraftingTabProviderBlock::new);
 	private static final VoxelShape SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0);
 
-	public EnchantingTableShapedCraftingTabProviderBlock(int openedTab, Properties settings) {
-		super(openedTab, settings);
+	public EnchantingTableShapedCraftingTabProviderBlock(Properties settings) {
+		super(settings);
 		this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
 	}
 

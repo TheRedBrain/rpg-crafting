@@ -1,8 +1,6 @@
 package com.github.theredbrain.rpgcrafting.block;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
@@ -12,15 +10,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-public class HorizontalFacingFullBlockCraftingTabProviderBlock extends AbstractCraftingTabProviderBlock {
-	public static final MapCodec<HorizontalFacingFullBlockCraftingTabProviderBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
-		return instance.group(Codec.INT.fieldOf("openedTab").forGetter((block) -> {
-			return block.openedTab;
-		}), propertiesCodec()).apply(instance, HorizontalFacingFullBlockCraftingTabProviderBlock::new);
-	});
+public class HorizontalFacingFullBlockCraftingTabProviderBlock extends Block {
+	public static final MapCodec<HorizontalFacingFullBlockCraftingTabProviderBlock> CODEC = simpleCodec(HorizontalFacingFullBlockCraftingTabProviderBlock::new);
 
-	public HorizontalFacingFullBlockCraftingTabProviderBlock(int openedTab, Properties settings) {
-		super(openedTab, settings);
+	public HorizontalFacingFullBlockCraftingTabProviderBlock(Properties properties) {
+		super(properties);
 		this.registerDefaultState(this.stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
 	}
 
