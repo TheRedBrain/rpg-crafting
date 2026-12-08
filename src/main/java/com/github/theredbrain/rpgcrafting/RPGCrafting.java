@@ -9,14 +9,18 @@ import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataComponents;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingItemGroups;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRegistries;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingServerEvents;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingServerPackets;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingStashTabs;
 import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
 import me.fzzyhmstrs.fzzy_config.api.RegisterType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
@@ -27,6 +31,7 @@ public class RPGCrafting implements ModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 	public static ServerConfig SERVER_CONFIG;
 
+	public static ResourceKey<Attribute> HAND_CRAFTING_LEVEL_KEY = ResourceKey.create(Registries.ATTRIBUTE, identifier("hand_crafting_level"));
 	public static Holder<Attribute> HAND_CRAFTING_LEVEL;
 	public static Holder<Attribute> CRAFTING_TAB_1_LEVEL;
 	public static Holder<Attribute> CRAFTING_TAB_2_LEVEL;
@@ -60,6 +65,8 @@ public class RPGCrafting implements ModInitializer {
 		SERVER_CONFIG = ConfigApiJava.registerAndLoadConfig(ServerConfig::new, RegisterType.BOTH);
 
 		// Registry
+		RPGCraftingRegistries.init();
+		RPGCraftingStashTabs.init();
 		RPGCraftingAdvancementCriteria.init();
 		RPGCraftingBlocks.init();
 		RPGCraftingDataComponents.init();

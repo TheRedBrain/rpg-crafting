@@ -12,8 +12,8 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 
 public class RPGCraftingMenuTypes {
-	public static final ExtendedMenuType<CraftingBenchBlockScreenHandler, CraftingBenchBlockScreenHandler.CraftingBenchBlockData> CRAFTING_BENCH_BLOCK_SCREEN_HANDLER = new ExtendedMenuType<>(CraftingBenchBlockScreenHandler::new, CraftingBenchBlockScreenHandler.CraftingBenchBlockData.PACKET_CODEC);
-	public static final MenuType<RecipeListScreenHandler> CRAFTING_LIST_SCREEN_HANDLER = new MenuType<>(RecipeListScreenHandler::new, FeatureFlagSet.of(FeatureFlags.VANILLA));
+	public static final ExtendedMenuType<CraftingBenchBlockScreenHandler, CraftingBenchBlockScreenHandler.CraftingBenchBlockData> CRAFTING_BENCH_BLOCK_SCREEN_HANDLER = new ExtendedMenuType<>(CraftingBenchBlockScreenHandler::new, CraftingBenchBlockScreenHandler.CraftingBenchBlockData.STREAM_CODEC);
+	public static final ExtendedMenuType<RecipeListScreenHandler, RecipeListScreenHandler.RecipeListData> CRAFTING_LIST_SCREEN_HANDLER = new ExtendedMenuType<>(RecipeListScreenHandler::new, RecipeListScreenHandler.RecipeListData.STREAM_CODEC);
 	public static final MenuType<HandCraftingScreenHandler> HAND_CRAFTING_SCREEN_HANDLER = new MenuType<>(HandCraftingScreenHandler::new, FeatureFlagSet.of(FeatureFlags.VANILLA));
 
 	public static void registerAll() {

@@ -10,13 +10,13 @@ import net.minecraft.world.item.crafting.RecipeType;
 
 public class RPGCraftingRecipeTypes {
 
-	public static final RecipeSerializer<RPGCraftingRecipe> UPGRADING_RECIPE_SERIALIZER = Registry.register(
+	public static final RecipeSerializer<RPGCraftingRecipe> RPG_CRAFTING_RECIPE_SERIALIZER = Registry.register(
 			BuiltInRegistries.RECIPE_SERIALIZER,
 			RPGCrafting.identifier("rpg_crafting_recipe"),
 			new RecipeSerializer<>(RPGCraftingRecipe.MAP_CODEC, RPGCraftingRecipe.STREAM_CODEC)
 	);
 
-	public static final RecipeType<RPGCraftingRecipe> UPGRADING_RECIPE_TYPE = Registry.register(
+	public static final RecipeType<RPGCraftingRecipe> RPG_CRAFTING_RECIPE_TYPE = Registry.register(
 			BuiltInRegistries.RECIPE_TYPE,
 			RPGCrafting.identifier("rpg_crafting_recipe"),
 			new RecipeType<RPGCraftingRecipe>() {
@@ -24,6 +24,6 @@ public class RPGCraftingRecipeTypes {
 	);
 
 	public static void init() {
-		RecipeSynchronization.synchronizeRecipeSerializer(UPGRADING_RECIPE_SERIALIZER);
+		RecipeSynchronization.synchronizeRecipeSerializer(RPG_CRAFTING_RECIPE_SERIALIZER);
 	}
 }

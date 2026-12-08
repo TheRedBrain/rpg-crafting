@@ -205,7 +205,7 @@ public class HandCraftingScreenHandler extends AbstractContainerMenu {
 
 	public void updateRPGCraftingRecipesList() {
 		this.rpgCraftingRecipesList.clear();
-		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = this.world.recipeAccess().getSynchronizedRecipes().getAllOfType(RPGCraftingRecipeTypes.UPGRADING_RECIPE_TYPE).stream().toList();
+		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = this.world.recipeAccess().getSynchronizedRecipes().getAllOfType(RPGCraftingRecipeTypes.RPG_CRAFTING_RECIPE_TYPE).stream().toList();
 //		for (RecipeEntry<RPGCraftingRecipe> entry : newRecipeEntryList) {
 //			this.playerInventory. entry
 //		}
@@ -218,7 +218,7 @@ public class HandCraftingScreenHandler extends AbstractContainerMenu {
 		int handCraftingLevel = ((DuckPlayerEntityMixin) this.playerInventory.player).rpgcrafting$getHandCraftingLevel();
 
 		for (RecipeHolder<RPGCraftingRecipe> rpgCraftingRecipeEntry : this.rpgCraftingRecipesList) {
-			if (rpgCraftingRecipeEntry.value().tab == 0 && handCraftingLevel >= rpgCraftingRecipeEntry.value().level) {
+			if (rpgCraftingRecipeEntry.value().recipeCategory.isEmpty() && handCraftingLevel >= rpgCraftingRecipeEntry.value().level) {
 				this.handCraftingRecipesIdentifierList.add(rpgCraftingRecipeEntry);
 			}
 		}

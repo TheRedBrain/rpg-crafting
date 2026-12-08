@@ -8,6 +8,7 @@ import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.criterion.ContextAwarePredicate;
 import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 public class InteractWithRPGCraftingStationCriterion extends SimpleCriterionTrigger<InteractWithRPGCraftingStationCriterion.Conditions> {
@@ -17,29 +18,29 @@ public class InteractWithRPGCraftingStationCriterion extends SimpleCriterionTrig
 		return Conditions.CODEC;
 	}
 
-	public void trigger(ServerPlayer player, int tab, int level) {
+	public void trigger(ServerPlayer player, Identifier tab, int level) {
 		this.trigger(player, conditions -> conditions.matches(tab, level));
 	}
 
 	// needed for data gen
-	public static Criterion<Conditions> create(int tab, int level) {
+	public static Criterion<Conditions> create(Identifier tab, int level) {
 		return RPGCrafting.INTERACTED_WITH_RPG_CRAFTING_STATION.createCriterion(new Conditions(Optional.empty(), Optional.of(tab), Optional.of(level)));
 	}
 
-	public record Conditions(Optional<ContextAwarePredicate> player, Optional<Integer> tab,
+	public record Conditions(Optional<ContextAwarePredicate> player, Optional<Identifier> tab,
 							 Optional<Integer> level)
 			implements SimpleCriterionTrigger.SimpleInstance {
 		public static final Codec<Conditions> CODEC = RecordCodecBuilder.<Conditions>create(
 				instance -> instance.group(
 								EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Conditions::player),
-								Codec.INT.optionalFieldOf("tab").forGetter(Conditions::tab),
+								Identifier.CODEC.optionalFieldOf("tab").forGetter(Conditions::tab),
 								Codec.INT.optionalFieldOf("level").forGetter(Conditions::level)
 						)
 						.apply(instance, Conditions::new)
 		);
 
-		public boolean matches(int tab, int level) {
-			return this.tab.isPresent() && this.level.isPresent() && this.tab.get() == tab && this.level.get() <= level;
+		public boolean matches(Identifier tab, int level) {
+			return this.tab.isPresent() && this.level.isPresent() && this.tab.get().equals(tab) && this.level.get() <= level;
 		}
 	}
 }

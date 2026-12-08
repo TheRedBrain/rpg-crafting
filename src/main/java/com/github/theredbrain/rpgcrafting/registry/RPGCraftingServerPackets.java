@@ -12,8 +12,6 @@ import com.github.theredbrain.rpgcrafting.network.packet.ToggleUseStashForCrafti
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleUseStashForCraftingPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateCraftingBenchScreenHandlerPropertyPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateCraftingBenchScreenHandlerPropertyPacketReceiver;
-import com.github.theredbrain.rpgcrafting.network.packet.UpdateCraftingBenchScreenHandlerSelectedRecipePacket;
-import com.github.theredbrain.rpgcrafting.network.packet.UpdateCraftingBenchScreenHandlerSelectedRecipePacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerPropertyPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerPropertyPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerSelectedRecipePacket;
@@ -45,9 +43,6 @@ public class RPGCraftingServerPackets {
 
 		PayloadTypeRegistry.serverboundPlay().register(UpdateCraftingBenchScreenHandlerPropertyPacket.PACKET_ID, UpdateCraftingBenchScreenHandlerPropertyPacket.PACKET_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(UpdateCraftingBenchScreenHandlerPropertyPacket.PACKET_ID, new UpdateCraftingBenchScreenHandlerPropertyPacketReceiver());
-
-		PayloadTypeRegistry.serverboundPlay().register(UpdateCraftingBenchScreenHandlerSelectedRecipePacket.PACKET_ID, UpdateCraftingBenchScreenHandlerSelectedRecipePacket.PACKET_CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(UpdateCraftingBenchScreenHandlerSelectedRecipePacket.PACKET_ID, new UpdateCraftingBenchScreenHandlerSelectedRecipePacketReceiver());
 
 		PayloadTypeRegistry.serverboundPlay().register(UpdateHandCraftingScreenHandlerPropertyPacket.PACKET_ID, UpdateHandCraftingScreenHandlerPropertyPacket.PACKET_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(UpdateHandCraftingScreenHandlerPropertyPacket.PACKET_ID, new UpdateHandCraftingScreenHandlerPropertyPacketReceiver());

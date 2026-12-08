@@ -177,7 +177,7 @@ public class HandCraftingScreen extends AbstractContainerScreen<HandCraftingScre
 			}
 			this.craftingResultDescription = newCraftingResultDescription;
 
-			if (craftingRecipeEntry.value().upgradedItemStackIngredient.isPresent()) {
+			if (craftingRecipeEntry.value().upgradedItemStack.isPresent()) {
 				this.craftButton.setX(this.leftPos + 150);
 				this.craftButton.setWidth(127);
 				((SlotCustomization) this.menu.slots.get(45)).slotcustomizationapi$setDisabledOverride(false);

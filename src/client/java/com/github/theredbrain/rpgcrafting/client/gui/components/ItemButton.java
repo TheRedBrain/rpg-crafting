@@ -26,6 +26,10 @@ public class ItemButton extends Button {
 		return new Builder(itemStack, onPress);
 	}
 
+	public void setItemStack(Optional<ItemStackTemplate> itemStack) {
+		this.itemStack = itemStack;
+	}
+
 	@Override
 	protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
 

@@ -12,5 +12,7 @@ public class ClientConfig extends Config {
 
 	public ValidatedBoolean show_item_count_in_recipe_description = new ValidatedBoolean(true);
 
+	public ValidatedBoolean enable_recipe_search_bar = new ValidatedBoolean(true);
+
 }
 
