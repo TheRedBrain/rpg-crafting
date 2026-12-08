@@ -6,7 +6,7 @@
     "title": {
       "label": "gui.crafting_bench.tab_1_title"
     },
-    "tab_button_label": {
+    "tab_button_tooltip_label": {
       "label": "gui.crafting_bench.tab_1_title"
     },
     "toggle_standard_crafting_label": {

@@ -173,13 +173,13 @@ public class RPGCraftingHelper {
 
 				activeCraftingTabDataMap.put(identifier, new CraftingBenchBlockScreenHandler.ActiveCraftingTabData(
 						new ActiveRPGCraftingBenchTab(
-								rpgCraftingBenchTab.display(),
+								rpgCraftingBenchTab.display().copy(),
 								rpgCraftingBenchTab.specialCraftingEnabled(),
 								actualTabLevel,
 								rpgCraftingBenchTab.enableUpgradeItemSlot()
 						),
-						standardVisibleRPGCraftingRecipeLists.getOrDefault(identifier, new ArrayList<>()),
-						specialVisibleRPGCraftingRecipeLists.getOrDefault(identifier, new ArrayList<>())
+						new ArrayList<>(standardVisibleRPGCraftingRecipeLists.getOrDefault(identifier, new ArrayList<>())),
+						new ArrayList<>(specialVisibleRPGCraftingRecipeLists.getOrDefault(identifier, new ArrayList<>()))
 				));
 
 			}

@@ -50,7 +50,7 @@ public record RPGCraftingBenchTab(
 	public record Display(
 			ItemStackTemplate displayStack,
 			Label title,
-			Label tabButtonLabel, // TODO also add label for button tooltip / use this one?
+			Label tabButtonTooltipLabel,
 			Label toggleStandardCraftingLabel,
 			Label toggleSpecialCraftingLabel,
 			Label standardCraftingButtonLabel,
@@ -62,7 +62,7 @@ public record RPGCraftingBenchTab(
 		public static final Codec<Display> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ItemStackTemplate.CODEC.fieldOf("display_stack").forGetter(x -> x.displayStack),
 				Label.CODEC.fieldOf("title").forGetter(x -> x.title),
-				Label.CODEC.fieldOf("tab_button_label").forGetter(x -> x.tabButtonLabel),
+				Label.CODEC.fieldOf("tab_button_tooltip_label").forGetter(x -> x.tabButtonTooltipLabel),
 				Label.CODEC.fieldOf("toggle_standard_crafting_label").forGetter(x -> x.toggleStandardCraftingLabel),
 				Label.CODEC.fieldOf("toggle_special_crafting_label").forGetter(x -> x.toggleSpecialCraftingLabel),
 				Label.CODEC.fieldOf("standard_crafting_button_label").forGetter(x -> x.standardCraftingButtonLabel),
@@ -92,7 +92,7 @@ public record RPGCraftingBenchTab(
 		private void write(final FriendlyByteBuf registryByteBuf) {
 			ItemStackTemplate.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.displayStack);
 			Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.title);
-			Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.tabButtonLabel);
+			Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.tabButtonTooltipLabel);
 			Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.toggleStandardCraftingLabel);
 			Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.toggleSpecialCraftingLabel);
 			Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.standardCraftingButtonLabel);
@@ -102,13 +102,27 @@ public record RPGCraftingBenchTab(
 			Identifier.STREAM_CODEC.encode(registryByteBuf, this.isolatedBackgroundTextureIdentifier);
 		}
 
+		public Display copy() {
+			return new Display(
+					ItemStackTemplate.fromNonEmptyStack(this.displayStack.create()),
+					this.title.copy(),
+					this.tabButtonTooltipLabel.copy(),
+					this.toggleStandardCraftingLabel.copy(),
+					this.toggleSpecialCraftingLabel.copy(),
+					this.standardCraftingButtonLabel.copy(),
+					this.specialCraftingButtonLabel.copy(),
+					this.recipeListCraftButtonMessage,
+					this.backgroundTextureIdentifier,
+					this.isolatedBackgroundTextureIdentifier
+			);
+		}
+
 		public record Label(
 				String labelString,
 				List<ChatFormatting> formatting,
 				boolean hasShadow
 		) {
 
-			public static final Label DEFAULT = new Label("", List.of(), true);
 			public static final Codec<Label> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 					Codec.STRING.fieldOf("label").forGetter(x -> x.labelString),
 					ChatFormatting.CODEC.listOf().optionalFieldOf("formatting", List.of()).forGetter(x -> x.formatting),
@@ -131,12 +145,12 @@ public record RPGCraftingBenchTab(
 				ByteBufCodecs.BOOL.encode(registryByteBuf, this.hasShadow);
 			}
 
-			public static Label copy(final Optional<Label> labelSettings) {
-				return labelSettings.isPresent() ? new Label(
-						labelSettings.get().labelString,
-						new ArrayList<>(labelSettings.get().formatting()),
-						labelSettings.get().hasShadow()
-				) : Label.DEFAULT;
+			public Label copy() {
+				return new Label(
+						this.labelString,
+						new ArrayList<>(this.formatting),
+						this.hasShadow
+				);
 			}
 
 			public Component getStyledComponent() {

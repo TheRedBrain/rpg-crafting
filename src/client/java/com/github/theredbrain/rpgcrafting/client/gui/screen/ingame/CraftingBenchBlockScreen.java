@@ -296,27 +296,27 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 					this.toggleTab1Button.visible = true;
 					this.toggleTab1Button.active = this.currentTabIndex != i;
 					this.toggleTab1Button.setItemStack(Optional.of(pair.right.activeRPGCraftingBenchTab().display().displayStack()));
-					this.toggleTab1Button.setTooltip(Tooltip.create(pair.right.activeRPGCraftingBenchTab().display().tabButtonLabel().getStyledComponent()));
+					this.toggleTab1Button.setTooltip(Tooltip.create(pair.right.activeRPGCraftingBenchTab().display().tabButtonTooltipLabel().getStyledComponent()));
 				} else if (index == 1) {
 					this.toggleTab2Button.visible = true;
 					this.toggleTab2Button.active = this.currentTabIndex != i;
 					this.toggleTab2Button.setItemStack(Optional.of(pair.right.activeRPGCraftingBenchTab().display().displayStack()));
-					this.toggleTab2Button.setTooltip(Tooltip.create(pair.right.activeRPGCraftingBenchTab().display().tabButtonLabel().getStyledComponent()));
+					this.toggleTab2Button.setTooltip(Tooltip.create(pair.right.activeRPGCraftingBenchTab().display().tabButtonTooltipLabel().getStyledComponent()));
 				} else if (index == 2) {
 					this.toggleTab3Button.visible = true;
 					this.toggleTab3Button.active = this.currentTabIndex != i;
 					this.toggleTab3Button.setItemStack(Optional.of(pair.right.activeRPGCraftingBenchTab().display().displayStack()));
-					this.toggleTab3Button.setTooltip(Tooltip.create(pair.right.activeRPGCraftingBenchTab().display().tabButtonLabel().getStyledComponent()));
+					this.toggleTab3Button.setTooltip(Tooltip.create(pair.right.activeRPGCraftingBenchTab().display().tabButtonTooltipLabel().getStyledComponent()));
 				} else if (index == 3) {
 					this.toggleTab4Button.visible = true;
 					this.toggleTab4Button.active = this.currentTabIndex != i;
 					this.toggleTab4Button.setItemStack(Optional.of(pair.right.activeRPGCraftingBenchTab().display().displayStack()));
-					this.toggleTab4Button.setTooltip(Tooltip.create(pair.right.activeRPGCraftingBenchTab().display().tabButtonLabel().getStyledComponent()));
+					this.toggleTab4Button.setTooltip(Tooltip.create(pair.right.activeRPGCraftingBenchTab().display().tabButtonTooltipLabel().getStyledComponent()));
 				} else if (index == 4) {
 					this.toggleTab5Button.visible = true;
 					this.toggleTab5Button.active = this.currentTabIndex != i;
 					this.toggleTab5Button.setItemStack(Optional.of(pair.right.activeRPGCraftingBenchTab().display().displayStack()));
-					this.toggleTab5Button.setTooltip(Tooltip.create(pair.right.activeRPGCraftingBenchTab().display().tabButtonLabel().getStyledComponent()));
+					this.toggleTab5Button.setTooltip(Tooltip.create(pair.right.activeRPGCraftingBenchTab().display().tabButtonTooltipLabel().getStyledComponent()));
 				}
 			}
 		}
