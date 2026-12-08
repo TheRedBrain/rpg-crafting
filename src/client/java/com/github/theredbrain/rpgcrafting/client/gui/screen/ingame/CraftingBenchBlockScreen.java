@@ -563,7 +563,16 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 			if (this.currentTabIndex < this.visibleCraftingTabList.size()) {
 				CraftingBenchBlockScreenHandler.ActiveCraftingTabData activeCraftingTabData = this.visibleCraftingTabList.get(this.currentTabIndex).right;
 				if (activeCraftingTabData != null) {
-					return activeCraftingTabData.activeRPGCraftingBenchTab().display().title().getStyledComponent();
+					RPGCraftingBenchTab.Display.Label label = activeCraftingTabData.activeRPGCraftingBenchTab().display().title().copy();
+					ChatFormatting[] chatFormattings = new ChatFormatting[label.formatting().size()];
+					for (int i = 0; i < label.formatting().size(); i++) {
+						chatFormattings[i] = label.formatting().get(i);
+					}
+					MutableComponent component = Component.translatable("gui.crafting_bench.modified_title", Component.translatable(label.labelString()), activeCraftingTabData.activeRPGCraftingBenchTab().level()).withStyle(chatFormattings);
+					if (!label.hasShadow()) {
+						component.withoutShadow();
+					}
+					return component;
 				}
 			}
 			return this.title;

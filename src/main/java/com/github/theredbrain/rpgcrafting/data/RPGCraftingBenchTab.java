@@ -160,7 +160,7 @@ public record RPGCraftingBenchTab(
 				}
 				MutableComponent component = Component.translatable(this.labelString).withStyle(chatFormattings);
 				if (!this.hasShadow) {
-					component = component.withoutShadow();
+					component.withoutShadow();
 				}
 				return component;
 			}
