@@ -261,6 +261,9 @@ public class RPGCraftingHelper {
 			for (int j = -crafting_root_block_reach_radius; j <= crafting_root_block_reach_radius; j++) {
 				for (int k = -crafting_root_block_reach_radius; k <= crafting_root_block_reach_radius; k++) {
 					blockState = serverLevel.getBlockState(new BlockPos(posX + i, posY + j, posZ + k));
+					if (blockState.isAir()) {
+						continue;
+					}
 					if (!isTabProviderBlockActive(serverLevel, blockState)) {
 						continue;
 					}
@@ -270,10 +273,12 @@ public class RPGCraftingHelper {
 						if (isolated && !initialTab.equals(identifier)) {
 							continue;
 						}
-						if (entry.getValue().tabProviderBlocks().contains(state.typeHolder())) {
+
+						if (blockState.is(entry.getValue().tabProviderBlocks())) {
 							detectedCraftingTabs.add(identifier);
 						}
-						if (entry.getValue().levelProviderBlocks().contains(state.typeHolder())) {
+
+						if (blockState.is(entry.getValue().levelProviderBlocks())) {
 							Set<String> set = new HashSet<>(detectedCraftingTabLevelProviders.getOrDefault(entry.getKey().identifier(), new HashSet<>()));
 							set.add(blockState.getBlock().getDescriptionId());
 							detectedCraftingTabLevelProviders.put(identifier, set);
@@ -285,7 +290,7 @@ public class RPGCraftingHelper {
 						if (isolated && !initialTab.equals(RPGCraftingBenchTab.STASH_TAB_IDENTIFIER)) {
 							continue;
 						}
-						if (state.is(entry.getValue().getTabProviderBlocks())) {
+						if (blockState.is(entry.getValue().getTabProviderBlocks())) {
 							detectedStashTabs.add(identifier);
 						}
 					}
