@@ -498,7 +498,7 @@ public class RPGCraftingHelper {
 				if (optionalRPGRecipeCategory.isPresent()) {
 					RPGCraftingBenchTab rpgCraftingBenchTab = RPGCraftingBenchTab.getRPGCraftingBenchTab(serverLevel.registryAccess(), optionalRPGRecipeCategory.get().tabIdentifier());
 					if (rpgCraftingBenchTab != null) {
-						craftButtonMessage = rpgCraftingBenchTab.display().recipeListCraftButtonMessage();
+						craftButtonMessage = rpgCraftingBenchTab.display().title().labelString();
 					} else {
 						craftButtonMessage = "";
 					}

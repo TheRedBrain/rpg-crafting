@@ -55,9 +55,8 @@ public record RPGCraftingBenchTab(
 			Label toggleSpecialCraftingLabel,
 			Label standardCraftingButtonLabel,
 			Label specialCraftingButtonLabel,
-			String recipeListCraftButtonMessage,
 			Identifier backgroundTextureIdentifier,
-			Identifier isolatedBackgroundTextureIdentifier
+			Identifier recipeListBackgroundSprite
 	) {
 		public static final Codec<Display> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ItemStackTemplate.CODEC.fieldOf("display_stack").forGetter(x -> x.displayStack),
@@ -67,9 +66,8 @@ public record RPGCraftingBenchTab(
 				Label.CODEC.fieldOf("toggle_special_crafting_label").forGetter(x -> x.toggleSpecialCraftingLabel),
 				Label.CODEC.fieldOf("standard_crafting_button_label").forGetter(x -> x.standardCraftingButtonLabel),
 				Label.CODEC.fieldOf("special_crafting_button_label").forGetter(x -> x.specialCraftingButtonLabel),
-				Codec.STRING.fieldOf("recipe_list_craft_button_message").forGetter(x -> x.recipeListCraftButtonMessage),
 				Identifier.CODEC.fieldOf("background_texture_identifier").forGetter(x -> x.backgroundTextureIdentifier),
-				Identifier.CODEC.fieldOf("isolated_background_texture_identifier").forGetter(x -> x.isolatedBackgroundTextureIdentifier)
+				Identifier.CODEC.fieldOf("recipe_list_background_sprite").forGetter(x -> x.recipeListBackgroundSprite)
 		).apply(instance, Display::new));
 
 		public static final StreamCodec<RegistryFriendlyByteBuf, Display> STREAM_CODEC = StreamCodec.ofMember(Display::write, Display::new);
@@ -83,7 +81,6 @@ public record RPGCraftingBenchTab(
 					Label.STREAM_CODEC.decode(registryByteBuf),
 					Label.STREAM_CODEC.decode(registryByteBuf),
 					Label.STREAM_CODEC.decode(registryByteBuf),
-					ByteBufCodecs.STRING_UTF8.decode(registryByteBuf),
 					Identifier.STREAM_CODEC.decode(registryByteBuf),
 					Identifier.STREAM_CODEC.decode(registryByteBuf)
 			);
@@ -97,9 +94,8 @@ public record RPGCraftingBenchTab(
 			Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.toggleSpecialCraftingLabel);
 			Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.standardCraftingButtonLabel);
 			Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.specialCraftingButtonLabel);
-			ByteBufCodecs.STRING_UTF8.encode(registryByteBuf, this.recipeListCraftButtonMessage);
 			Identifier.STREAM_CODEC.encode(registryByteBuf, this.backgroundTextureIdentifier);
-			Identifier.STREAM_CODEC.encode(registryByteBuf, this.isolatedBackgroundTextureIdentifier);
+			Identifier.STREAM_CODEC.encode(registryByteBuf, this.recipeListBackgroundSprite);
 		}
 
 		public Display copy() {
@@ -111,9 +107,8 @@ public record RPGCraftingBenchTab(
 					this.toggleSpecialCraftingLabel.copy(),
 					this.standardCraftingButtonLabel.copy(),
 					this.specialCraftingButtonLabel.copy(),
-					this.recipeListCraftButtonMessage,
 					this.backgroundTextureIdentifier,
-					this.isolatedBackgroundTextureIdentifier
+					this.recipeListBackgroundSprite
 			);
 		}
 

@@ -24,9 +24,7 @@ public record VisibleRPGCraftingRecipe(
 		Optional<RPGCraftingRecipe.RPGUpgradedItemStack> upgradedItemStack,
 		List<RPGCraftingRecipe.RPGItemStackIngredient> rpgItemStackIngredients,
 		List<RPGCraftingRecipe.RPGIngredient> rpgIngredients,
-		int level,
-		String craftButtonMessage,
-		String craftingResultDescriptionString
+		int level
 ) {
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, VisibleRPGCraftingRecipe> STREAM_CODEC = StreamCodec.ofMember(VisibleRPGCraftingRecipe::write, VisibleRPGCraftingRecipe::new);
@@ -38,9 +36,7 @@ public record VisibleRPGCraftingRecipe(
 				RPGCraftingRecipe.RPGUpgradedItemStack.STREAM_CODEC.apply(ByteBufCodecs::optional).decode(registryByteBuf),
 				registryByteBuf.readList(RPGCraftingRecipe.RPGItemStackIngredient.STREAM_CODEC),
 				registryByteBuf.readList(RPGCraftingRecipe.RPGIngredient.STREAM_CODEC),
-				registryByteBuf.readInt(),
-				registryByteBuf.readUtf(),
-				registryByteBuf.readUtf()
+				registryByteBuf.readInt()
 		);
 	}
 
@@ -51,8 +47,6 @@ public record VisibleRPGCraftingRecipe(
 		registryByteBuf.writeCollection(this.rpgItemStackIngredients, RPGCraftingRecipe.RPGItemStackIngredient.STREAM_CODEC);
 		registryByteBuf.writeCollection(this.rpgIngredients, RPGCraftingRecipe.RPGIngredient.STREAM_CODEC);
 		registryByteBuf.writeInt(this.level);
-		registryByteBuf.writeUtf(this.craftButtonMessage);
-		registryByteBuf.writeUtf(this.craftingResultDescriptionString);
 	}
 
 	public boolean matches(MultipleStackRecipeInput input) {
