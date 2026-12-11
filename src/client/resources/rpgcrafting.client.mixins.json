@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.github.theredbrain.rpgcrafting.client.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "multiplayer.SessionSearchTreesMixin"
+  ]
+}

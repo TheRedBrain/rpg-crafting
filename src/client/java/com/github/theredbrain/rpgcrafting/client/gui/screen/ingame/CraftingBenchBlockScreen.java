@@ -3,6 +3,7 @@ package com.github.theredbrain.rpgcrafting.client.gui.screen.ingame;
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.RPGCraftingClient;
 import com.github.theredbrain.rpgcrafting.client.gui.components.ItemButton;
+import com.github.theredbrain.rpgcrafting.client.multiplayer.DuckSessionSearchTreesMixin;
 import com.github.theredbrain.rpgcrafting.data.RPGCraftingBenchTab;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.network.packet.CraftFromCraftingBenchPacket;
@@ -17,6 +18,8 @@ import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockScreenHandler;
 import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.objects.ObjectSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -34,6 +37,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.PreeditEvent;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
@@ -248,6 +252,7 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 		MultipleStackRecipeInput craftingInputInventory = this.menu.getCraftingInputInventory();
 
 		this.visibleCraftingTabList.clear();
+		List<VisibleRPGCraftingRecipe> visibleRPGCraftingRecipeList = new ArrayList<>();
 
 		for (MutablePair<Identifier, CraftingBenchBlockScreenHandler.ActiveCraftingTabData> mutablePair : this.activeCraftingTabList) {
 
@@ -256,26 +261,43 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 			mutablePair.right.standardVisibleRPGCraftingRecipeList().forEach((visibleRPGCraftingRecipe -> {
 				if (mutablePair.right.activeRPGCraftingBenchTab().level() >= visibleRPGCraftingRecipe.level() && visibleRPGCraftingRecipe.matches(craftingInputInventory) || (RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get() && this.showUnaffordableRecipes)) { // TODO convert server config settings to tab settings
 					newStandardRecipeList.add(visibleRPGCraftingRecipe);
+					visibleRPGCraftingRecipeList.add(visibleRPGCraftingRecipe);
 				}
 			}));
 			mutablePair.right.specialVisibleRPGCraftingRecipeList().forEach((visibleRPGCraftingRecipe -> {
 				if (mutablePair.right.activeRPGCraftingBenchTab().level() >= visibleRPGCraftingRecipe.level() && visibleRPGCraftingRecipe.matches(craftingInputInventory) || (RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get() && this.showUnaffordableRecipes)) {
 					newSpecialRecipeList.add(visibleRPGCraftingRecipe);
+					visibleRPGCraftingRecipeList.add(visibleRPGCraftingRecipe);
 				}
 			}));
 			this.visibleCraftingTabList.add(new MutablePair<>(mutablePair.left, new CraftingBenchBlockScreenHandler.ActiveCraftingTabData(mutablePair.right.activeRPGCraftingBenchTab(), this.reverseRecipeListSorting ? newStandardRecipeList.reversed() : newStandardRecipeList, this.reverseRecipeListSorting ? newSpecialRecipeList.reversed() : newSpecialRecipeList)));
 		}
 
+		if (!visibleRPGCraftingRecipeList.isEmpty()) {
+			ClientPacketListener connection = this.minecraft.getConnection();
+			if (connection != null) {
+				((DuckSessionSearchTreesMixin) connection.searchTrees()).rpgcrafting$updateVisibleRPGCraftingRecipes(visibleRPGCraftingRecipeList, this.minecraft.level);
+			}
+		}
+
 		this.updateRecipeList();
 	}
 
-	// TODO search field filtering
 	private void updateRecipeList() {
 		this.recipeList.clear();
 		if (this.currentTabIndex >= 0 && this.currentTabIndex < this.visibleCraftingTabList.size()) {
 			CraftingBenchBlockScreenHandler.ActiveCraftingTabData activeCraftingTabData = this.visibleCraftingTabList.get(this.currentTabIndex).right;
 			if (activeCraftingTabData != null) {
 				this.recipeList.addAll(this.isStandardRecipe ? activeCraftingTabData.standardVisibleRPGCraftingRecipeList() : activeCraftingTabData.specialVisibleRPGCraftingRecipeList());
+
+				String searchTarget = this.searchBox.getValue();
+				if (!searchTarget.isEmpty()) {
+					ClientPacketListener connection = this.minecraft.getConnection();
+					if (connection != null) {
+						ObjectSet<VisibleRPGCraftingRecipe> set = new ObjectLinkedOpenHashSet<>(((DuckSessionSearchTreesMixin) connection.searchTrees()).rpgcrafting$getVisibleRPGCraftingRecipeSearchTree().search(searchTarget.toLowerCase(Locale.ROOT)));
+						this.recipeList.removeIf(e -> !set.contains(e));
+					}
+				}
 			}
 		}
 		if (this.oldRecipeListHash != this.recipeList.hashCode()) {
