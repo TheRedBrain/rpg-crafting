@@ -1,8 +1,8 @@
 package com.github.theredbrain.rpgcrafting.network.packet;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
-import com.github.theredbrain.rpgcrafting.entity.DataAttachmentHelper;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockScreenHandler;
 import com.github.theredbrain.rpgcrafting.util.RPGCraftingHelper;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -13,6 +13,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+
 import java.util.Optional;
 
 public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworking.PlayPayloadHandler<CraftFromCraftingBenchPacket> {
@@ -23,7 +24,7 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 
 		ServerPlayer player = context.player();
 
-		boolean useStorageInventory = DataAttachmentHelper.getUseStashForCraftingDataAttachment(player);
+		boolean useStorageInventory = RPGCraftingDataAttachments.getUseStashForCraftingDataAttachment(player);
 
 		AbstractContainerMenu screenHandler = player.containerMenu;
 

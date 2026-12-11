@@ -5,6 +5,7 @@ import com.github.theredbrain.rpgcrafting.compatibility.InventorySizeAttributesC
 import com.github.theredbrain.rpgcrafting.config.ServerConfig;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingAdvancementCriteria;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingBlocks;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataComponents;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingItemGroups;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
@@ -69,6 +70,7 @@ public class RPGCrafting implements ModInitializer {
 		RPGCraftingStashTabs.init();
 		RPGCraftingAdvancementCriteria.init();
 		RPGCraftingBlocks.init();
+		RPGCraftingDataAttachments.bootstrap();
 		RPGCraftingDataComponents.init();
 		RPGCraftingItemGroups.init();
 		RPGCraftingRecipeTypes.init();

@@ -8,6 +8,10 @@ import com.github.theredbrain.rpgcrafting.network.packet.OpenCraftingListScreenP
 import com.github.theredbrain.rpgcrafting.network.packet.OpenCraftingListScreenPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.OpenHandCraftingScreenPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.OpenHandCraftingScreenPacketReceiver;
+import com.github.theredbrain.rpgcrafting.network.packet.ToggleReverseRecipeListSortingPacket;
+import com.github.theredbrain.rpgcrafting.network.packet.ToggleReverseRecipeListSortingPacketReceiver;
+import com.github.theredbrain.rpgcrafting.network.packet.ToggleShowUnaffordableRecipesPacket;
+import com.github.theredbrain.rpgcrafting.network.packet.ToggleShowUnaffordableRecipesPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleUseStashForCraftingPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleUseStashForCraftingPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateCraftingBenchScreenHandlerPropertyPacket;
@@ -25,6 +29,12 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 public class RPGCraftingServerPackets {
 	public static void init() {
+
+		PayloadTypeRegistry.serverboundPlay().register(ToggleReverseRecipeListSortingPacket.PACKET_ID, ToggleReverseRecipeListSortingPacket.PACKET_CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ToggleReverseRecipeListSortingPacket.PACKET_ID, new ToggleReverseRecipeListSortingPacketReceiver());
+
+		PayloadTypeRegistry.serverboundPlay().register(ToggleShowUnaffordableRecipesPacket.PACKET_ID, ToggleShowUnaffordableRecipesPacket.PACKET_CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ToggleShowUnaffordableRecipesPacket.PACKET_ID, new ToggleShowUnaffordableRecipesPacketReceiver());
 
 		PayloadTypeRegistry.serverboundPlay().register(CraftFromCraftingBenchPacket.PACKET_ID, CraftFromCraftingBenchPacket.PACKET_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(CraftFromCraftingBenchPacket.PACKET_ID, new CraftFromCraftingBenchPacketReceiver());

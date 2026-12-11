@@ -3,7 +3,6 @@ package com.github.theredbrain.rpgcrafting.screen;
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.data.ActiveRPGCraftingBenchTab;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
-import com.github.theredbrain.rpgcrafting.entity.DataAttachmentHelper;
 import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerEntityMixin;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
