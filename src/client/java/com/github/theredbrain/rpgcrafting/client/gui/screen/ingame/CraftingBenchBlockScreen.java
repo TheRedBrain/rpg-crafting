@@ -3,13 +3,17 @@ package com.github.theredbrain.rpgcrafting.client.gui.screen.ingame;
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.RPGCraftingClient;
 import com.github.theredbrain.rpgcrafting.client.gui.components.ItemButton;
+import com.github.theredbrain.rpgcrafting.data.RPGCraftingBenchTab;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
-import com.github.theredbrain.rpgcrafting.entity.DataAttachmentHelper;
 import com.github.theredbrain.rpgcrafting.network.packet.CraftFromCraftingBenchPacket;
+import com.github.theredbrain.rpgcrafting.network.packet.ToggleReverseRecipeListSortingPacket;
+import com.github.theredbrain.rpgcrafting.network.packet.ToggleShowUnaffordableRecipesPacket;
+import com.github.theredbrain.rpgcrafting.network.packet.ToggleUpgradedItemSlotPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleUseStashForCraftingPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateCraftingBenchScreenHandlerPropertyPacket;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockScreenHandler;
 import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
@@ -20,74 +24,80 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ComponentRenderUtils;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.PreeditEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.language.LanguageInfo;
+import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 import org.apache.commons.lang3.tuple.MutablePair;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 @Environment(EnvType.CLIENT)
 public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBenchBlockScreenHandler> {
-	private static final Component TOGGLE_USE_STASH_FOR_CRAFTING_ON_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.toggle_use_stash_for_crafting_button_label.on");
-	private static final Component TOGGLE_USE_STASH_FOR_CRAFTING_OFF_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.toggle_use_stash_for_crafting_button_label.off");
-	private static final Component TOGGLE_TAB_1_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.tab_1_tooltip");
-	private static final Component TOGGLE_TAB_2_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.tab_2_tooltip");
-	private static final Component TOGGLE_TAB_3_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.tab_3_tooltip");
-	private static final Component TOGGLE_TAB_4_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.tab_4_tooltip");
+	private static final Component TOGGLE_USE_STASH_FOR_CRAFTING_ON_BUTTON_LABEL_TEXT = Component.translatable("gui.rpg_crafting_bench.toggle_use_stash_for_crafting_button_label.on");
+	private static final Component TOGGLE_USE_STASH_FOR_CRAFTING_OFF_BUTTON_LABEL_TEXT = Component.translatable("gui.rpg_crafting_bench.toggle_use_stash_for_crafting_button_label.off");
 	private static final Component TOGGLE_STORAGE_TAB_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.stash_tooltip");
-	private static final Component TOGGLE_STANDARD_CRAFTING_TAB_1_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.toggle_standard_crafting_button_label.1");
-	private static final Component TOGGLE_STANDARD_CRAFTING_TAB_2_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.toggle_standard_crafting_button_label.2");
-	private static final Component TOGGLE_STANDARD_CRAFTING_TAB_3_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.toggle_standard_crafting_button_label.3");
-	private static final Component TOGGLE_STANDARD_CRAFTING_TAB_4_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.toggle_standard_crafting_button_label.4");
-	private static final Component TOGGLE_SPECIAL_CRAFTING_TAB_1_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.toggle_special_crafting_button_label.1");
-	private static final Component TOGGLE_SPECIAL_CRAFTING_TAB_2_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.toggle_special_crafting_button_label.2");
-	private static final Component TOGGLE_SPECIAL_CRAFTING_TAB_3_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.toggle_special_crafting_button_label.3");
-	private static final Component TOGGLE_SPECIAL_CRAFTING_TAB_4_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.toggle_special_crafting_button_label.4");
-	private static final Component STANDARD_CRAFT_TAB_1_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.standard_craft_button_label.1");
-	private static final Component STANDARD_CRAFT_TAB_2_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.standard_craft_button_label.2");
-	private static final Component STANDARD_CRAFT_TAB_3_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.standard_craft_button_label.3");
-	private static final Component STANDARD_CRAFT_TAB_4_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.standard_craft_button_label.4");
-	private static final Component SPECIAL_CRAFT_TAB_1_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.special_craft_button_label.1");
-	private static final Component SPECIAL_CRAFT_TAB_2_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.special_craft_button_label.2");
-	private static final Component SPECIAL_CRAFT_TAB_3_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.special_craft_button_label.3");
-	private static final Component SPECIAL_CRAFT_TAB_4_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.special_craft_button_label.4");
+	private static final Component SEARCH_HINT = Component.translatable("gui.recipebook.search_hint").withStyle(EditBox.SEARCH_HINT_STYLE);
 	private static final Identifier RECIPE_SELECTED_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe_selected");
 	private static final Identifier RECIPE_HIGHLIGHTED_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe_highlighted");
 	private static final Identifier RECIPE_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe");
 	public static final Identifier SLOT_TEXTURE = Identifier.withDefaultNamespace("container/slot");
-	public static final Identifier STORAGE_TAB_BACKGROUND_TEXTURE = RPGCrafting.identifier("textures/gui/container/crafting_bench/storage_tab_background.png");
+	public static final Identifier STORAGE_TAB_BACKGROUND_TEXTURE = RPGCrafting.identifier("textures/gui/container/crafting_bench/default_background.png");
 	public static final Identifier STASH_AREA_0_BACKGROUND_TEXTURE = RPGCrafting.identifier("textures/gui/container/crafting_bench/stash_area_0_background.png");
 	public static final Identifier STASH_AREA_1_BACKGROUND_TEXTURE = RPGCrafting.identifier("textures/gui/container/crafting_bench/stash_area_1_background.png");
 	public static final Identifier STASH_AREA_2_BACKGROUND_TEXTURE = RPGCrafting.identifier("textures/gui/container/crafting_bench/stash_area_2_background.png");
 	public static final Identifier STASH_AREA_3_BACKGROUND_TEXTURE = RPGCrafting.identifier("textures/gui/container/crafting_bench/stash_area_3_background.png");
 	public static final Identifier STASH_AREA_4_BACKGROUND_TEXTURE = RPGCrafting.identifier("textures/gui/container/crafting_bench/stash_area_4_background.png");
+	private static final Identifier SCROLLER_BACKGROUND_TEXTURE = RPGCrafting.identifier("scroll_bar/scroller_background");
 	private static final Identifier SCROLLER_VERTICAL_6_7_TEXTURE = RPGCrafting.identifier("scroll_bar/scroller_vertical_6_7");
 	private static final Identifier SCROLLER_VERTICAL_6_7_DISABLED_TEXTURE = RPGCrafting.identifier("scroll_bar/scroller_vertical_6_7_disabled");
+	private static final WidgetSprites SORT_ORDER_BUTTON_SPRITES = new WidgetSprites(
+			RPGCrafting.identifier("sorted_naturally"),
+			RPGCrafting.identifier("sorted_naturally_reversed"),
+			RPGCrafting.identifier("sorted_naturally_highlighted"),
+			RPGCrafting.identifier("sorted_naturally_reversed_highlighted")
+	);
+	private static final WidgetSprites FILTER_BUTTON_SPRITES = new WidgetSprites(
+			Identifier.withDefaultNamespace("recipe_book/filter_disabled"),
+			Identifier.withDefaultNamespace("recipe_book/filter_enabled"),
+			Identifier.withDefaultNamespace("recipe_book/filter_disabled_highlighted"),
+			Identifier.withDefaultNamespace("recipe_book/filter_enabled_highlighted")
+	);
 	private final int hotbarSize;
 	private final int inventorySize;
-	private int recipeFieldHeight = 4;
-	private int recipeFieldWidth = 3;
+	private final boolean isSearchBarEnabled;
+
 	private SlotDisplay resultDisplay = SlotDisplay.Empty.INSTANCE;
 	private final List<SlotDisplay> ingredientDisplayList = new ArrayList<>();
 
@@ -97,6 +107,12 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	private final Map<Identifier, CraftingBenchBlockScreenHandler.ActiveCraftingTabData> visibleTabsData = new HashMap<>();
 
 	private Button toggleUseStashForCraftingButton;
+	private EditBox searchBox;
+	private String lastSearch = "";
+	private boolean ignoreTextInput;
+
+	private CycleButton<Boolean> toggleReverseRecipeListSortingButton;
+	private CycleButton<Boolean> toggleShowUnaffordableRecipesButton;
 
 	private ItemButton toggleTab1Button;
 	private ItemButton toggleTab2Button;
@@ -110,7 +126,7 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	private int currentTabIndex;
 	private Component modifiedTitle;
 
-	private MutableComponent craftingResultDescription = Component.empty();
+	private Optional<MutableComponent> craftingResultDescription = Optional.empty();
 
 	private float recipeListScrollAmount = 0.0f;
 	private boolean recipeListMouseClicked = false;
@@ -122,15 +138,18 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	private int craftingTabListScrollPosition = 0;
 	private boolean useStashForCrafting;
 	private boolean isStashTabActive;
-	private boolean isSearchBarEnabled;
 	private boolean isIsolated;
 	private boolean isStandardRecipe;
 	private boolean showUnaffordableRecipes;
-	private final Player playerEntity;
+	private boolean reverseRecipeListSorting;
+	private boolean showTabListScroller;
+	private int recipeFieldHeight;
+	private int recipeFieldWidth;
+	private int recipeFieldX;
+	private int recipeFieldY;
 
 	public CraftingBenchBlockScreen(CraftingBenchBlockScreenHandler handler, Inventory inventory, Component title) {
-		super(handler, inventory, title, 284, 233);
-		this.playerEntity = inventory.player;
+		super(handler, inventory, title, 284, 242);
 		this.hotbarSize = RPGCrafting.getActiveHotbarSize(inventory.player);
 		this.inventorySize = RPGCrafting.getActiveInventorySize(inventory.player);
 		this.modifiedTitle = title.copy();
@@ -149,24 +168,16 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	@Override
 	protected void init() {
 		this.inventoryLabelX = 62;
-		this.inventoryLabelY = 139;
+		this.inventoryLabelY = 148;
 		super.init();
 
 
 		this.activeCraftingTabList = this.menu.getActiveCraftingTabList();
 		this.currentTabIndex = this.getCurrentTabFromIdentifier(this.menu.getInitialTab());
 		this.isStashTabActive = this.menu.isStashTabActive();
+		this.showTabListScroller = this.activeCraftingTabList.size() > (this.isStashTabActive ? 4 : 5);
 		this.isIsolated = this.menu.isolated();
 		this.isStandardRecipe = true;
-		this.showUnaffordableRecipes = true; // TODO toggle with button
-
-		if (this.isIsolated) {
-			this.recipeFieldHeight = 4;
-			this.recipeFieldWidth = 6;
-		} else {
-			this.recipeFieldHeight = 4;
-			this.recipeFieldWidth = 3;
-		}
 
 //		this.isStorageArea0ProviderInReach = this.menu.isStorageArea0ProviderInReach();
 //		this.isStorageArea1ProviderInReach = this.menu.isStorageArea1ProviderInReach();
@@ -174,29 +185,49 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 //		this.isStorageArea3ProviderInReach = this.menu.isStorageArea3ProviderInReach();
 //		this.isStorageArea4ProviderInReach = this.menu.isStorageArea4ProviderInReach();
 
-		this.useStashForCrafting = DataAttachmentHelper.getUseStashForCraftingDataAttachment(this.playerEntity);
+		this.useStashForCrafting = RPGCraftingDataAttachments.getUseStashForCraftingDataAttachment(this.minecraft.player);
+		this.showUnaffordableRecipes = RPGCraftingDataAttachments.getShowUnaffordableRecipesDataAttachment(this.minecraft.player);
+		this.reverseRecipeListSorting = RPGCraftingDataAttachments.getReverseRecipeListSortingDataAttachment(this.minecraft.player);
 		this.toggleUseStashForCraftingButton = this.addRenderableWidget(Button.builder(useStashForCrafting ? TOGGLE_USE_STASH_FOR_CRAFTING_ON_BUTTON_LABEL_TEXT : TOGGLE_USE_STASH_FOR_CRAFTING_OFF_BUTTON_LABEL_TEXT, button -> this.toggleUseStorageForCrafting()).bounds(this.leftPos + 61, this.topPos + 17, 104, 20).build());
 
-		this.toggleTab1Button = this.addRenderableWidget(ItemButton.builder(Optional.empty(), button -> this.toggleTab(0)).dimensions(this.leftPos + 7, this.topPos + 17, this.shouldScrollCraftingTabList() ? 41 : 50, 20).build());
-		this.toggleTab1Button.setTooltip(Tooltip.create(TOGGLE_TAB_1_BUTTON_LABEL_TEXT));
+		this.toggleTab1Button = this.addRenderableWidget(ItemButton.builder(Optional.empty(), button -> this.toggleTab(0)).dimensions(this.leftPos + 7, this.topPos + 17, this.showTabListScroller ? 41 : 50, 20).build());
 
-		this.toggleTab2Button = this.addRenderableWidget(ItemButton.builder(Optional.empty(), button -> this.toggleTab(1)).dimensions(this.leftPos + 7, this.topPos + 41, this.shouldScrollCraftingTabList() ? 41 : 50, 20).build());
-		this.toggleTab2Button.setTooltip(Tooltip.create(TOGGLE_TAB_2_BUTTON_LABEL_TEXT));
+		this.toggleTab2Button = this.addRenderableWidget(ItemButton.builder(Optional.empty(), button -> this.toggleTab(1)).dimensions(this.leftPos + 7, this.topPos + 44, this.showTabListScroller ? 41 : 50, 20).build());
 
-		this.toggleTab3Button = this.addRenderableWidget(ItemButton.builder(Optional.empty(), button -> this.toggleTab(2)).dimensions(this.leftPos + 7, this.topPos + 65, this.shouldScrollCraftingTabList() ? 41 : 50, 20).build());
-		this.toggleTab3Button.setTooltip(Tooltip.create(TOGGLE_TAB_3_BUTTON_LABEL_TEXT));
+		this.toggleTab3Button = this.addRenderableWidget(ItemButton.builder(Optional.empty(), button -> this.toggleTab(2)).dimensions(this.leftPos + 7, this.topPos + 71, this.showTabListScroller ? 41 : 50, 20).build());
 
-		this.toggleTab4Button = this.addRenderableWidget(ItemButton.builder(Optional.empty(), button -> this.toggleTab(3)).dimensions(this.leftPos + 7, this.topPos + 89, this.shouldScrollCraftingTabList() ? 41 : 50, 20).build());
-		this.toggleTab4Button.setTooltip(Tooltip.create(TOGGLE_TAB_4_BUTTON_LABEL_TEXT));
+		this.toggleTab4Button = this.addRenderableWidget(ItemButton.builder(Optional.empty(), button -> this.toggleTab(3)).dimensions(this.leftPos + 7, this.topPos + 98, this.showTabListScroller ? 41 : 50, 20).build());
 
-		this.toggleTab5Button = this.addRenderableWidget(ItemButton.builder(Optional.empty(), button -> this.toggleTab(4)).dimensions(this.leftPos + 7, this.topPos + 116, this.shouldScrollCraftingTabList() ? 41 : 50, 20).build());
+		this.toggleTab5Button = this.addRenderableWidget(ItemButton.builder(Optional.empty(), button -> this.toggleTab(4)).dimensions(this.leftPos + 7, this.topPos + 125, this.showTabListScroller ? 41 : 50, 20).build());
 
-		this.toggleStorageTabButton = this.addRenderableWidget(ItemButton.builder(Optional.of(ItemStackTemplate.fromNonEmptyStack(BuiltInRegistries.ITEM.getValue(RPGCrafting.SERVER_CONFIG.storage_tab_display_item.get()).getDefaultInstance())), button -> this.toggleTab(-1)).dimensions(this.leftPos + 7, this.topPos + 116, 50, 20).build());
+		this.toggleStorageTabButton = this.addRenderableWidget(ItemButton.builder(Optional.of(ItemStackTemplate.fromNonEmptyStack(BuiltInRegistries.ITEM.getValue(RPGCrafting.SERVER_CONFIG.storage_tab_display_item.get()).getDefaultInstance())), button -> this.toggleTab(-1)).dimensions(this.leftPos + 7, this.topPos + 125, 50, 20).build());
 		this.toggleStorageTabButton.setTooltip(Tooltip.create(TOGGLE_STORAGE_TAB_BUTTON_LABEL_TEXT));
 
 		this.toggleStandardCraftingButton = this.addRenderableWidget(Button.builder(Component.empty(), button -> this.toggleRecipeType(true)).bounds(this.isIsolated ? this.leftPos + 7 : this.leftPos + 61, this.topPos + 17, this.isIsolated ? 119 : 65, 20).build());
-		this.toggleSpecialCraftingButton = this.addRenderableWidget(Button.builder(Component.empty(), button -> this.toggleRecipeType(false)).bounds(this.isIsolated ? this.leftPos + 7 : this.leftPos + 61, this.topPos + 41, this.isIsolated ? 119 : 65, 20).build());
-		this.craftButton = this.addRenderableWidget(Button.builder(Component.empty(), button -> this.craft()).bounds(this.leftPos + 130, this.topPos + 116, 147, 20).build());
+		this.toggleSpecialCraftingButton = this.addRenderableWidget(Button.builder(Component.empty(), button -> this.toggleRecipeType(false)).bounds(this.isIsolated ? this.leftPos + 7 : this.leftPos + 61, this.topPos + 37, this.isIsolated ? 119 : 65, 20).build());
+
+		this.toggleReverseRecipeListSortingButton = this.addRenderableWidget(CycleButton.booleanBuilder(Component.translatable("gui.rpg_crafting.toggle_reverse_recipe_list_sorting_button.natural_reversed"), Component.translatable("gui.rpg_crafting.toggle_reverse_recipe_list_sorting_button.natural"), this.reverseRecipeListSorting)
+				.withTooltip(reverseRecipeListSorting -> reverseRecipeListSorting ? Tooltip.create(Component.translatable("gui.rpg_crafting.toggle_reverse_recipe_list_sorting_button.natural_reversed")) : Tooltip.create(Component.translatable("gui.rpg_crafting.toggle_reverse_recipe_list_sorting_button.natural")))
+				.withSprite((cycleButton, reverseRecipeListSorting) -> SORT_ORDER_BUTTON_SPRITES.get(reverseRecipeListSorting, cycleButton.isHoveredOrFocused()))
+				.displayState(CycleButton.DisplayState.HIDE)
+				.create(this.isIsolated ? this.leftPos + 7 : this.leftPos + 61, this.topPos + 58, 26, 16, CommonComponents.EMPTY, (button, value) -> {
+					this.toggleReverseRecipeListSorting();
+				}));
+
+		this.toggleShowUnaffordableRecipesButton = this.addRenderableWidget(CycleButton.booleanBuilder(Component.translatable("gui.rpg_crafting.toggle_show_unaffordable_recipes_button.true"), Component.translatable("gui.rpg_crafting.toggle_show_unaffordable_recipes_button.false"), this.showUnaffordableRecipes)
+				.withTooltip(showUnaffordableRecipes -> showUnaffordableRecipes ? Tooltip.create(Component.translatable("gui.rpg_crafting.toggle_show_unaffordable_recipes_button.true")) : Tooltip.create(Component.translatable("gui.rpg_crafting.toggle_show_unaffordable_recipes_button.false")))
+				.withSprite((cycleButton, showUnaffordableRecipes) -> FILTER_BUTTON_SPRITES.get(showUnaffordableRecipes, cycleButton.isHoveredOrFocused()))
+				.displayState(CycleButton.DisplayState.HIDE)
+				.create(this.leftPos + 100, this.topPos + 58, 26, 16, CommonComponents.EMPTY, (button, value) -> {
+					this.toggleShowUnaffordableRecipes();
+				}));
+
+		this.searchBox = new EditBox(this.minecraft.font, this.isIsolated ? this.leftPos + 34 : this.leftPos + 61, this.isIsolated ? this.topPos + 58 : this.topPos + 74, 65, 9 + 5, Component.translatable("gui.narration.search_recipe"));
+		this.searchBox.setMaxLength(50);
+		this.searchBox.setTextColor(-1);
+		this.searchBox.setHint(SEARCH_HINT);
+
+		this.craftButton = this.addRenderableWidget(Button.builder(Component.empty(), button -> this.craft()).bounds(this.leftPos + 130, this.topPos + 125, 147, 20).build());
 
 		this.populateRecipeLists();
 	}
@@ -223,16 +254,16 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 			List<VisibleRPGCraftingRecipe> newStandardRecipeList = new ArrayList<>();
 			List<VisibleRPGCraftingRecipe> newSpecialRecipeList = new ArrayList<>();
 			mutablePair.right.standardVisibleRPGCraftingRecipeList().forEach((visibleRPGCraftingRecipe -> {
-				if (visibleRPGCraftingRecipe.matches(craftingInputInventory) || (RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get() && this.showUnaffordableRecipes)) { // TODO convert server config settings to tab settings
+				if (mutablePair.right.activeRPGCraftingBenchTab().level() >= visibleRPGCraftingRecipe.level() && visibleRPGCraftingRecipe.matches(craftingInputInventory) || (RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get() && this.showUnaffordableRecipes)) { // TODO convert server config settings to tab settings
 					newStandardRecipeList.add(visibleRPGCraftingRecipe);
 				}
 			}));
 			mutablePair.right.specialVisibleRPGCraftingRecipeList().forEach((visibleRPGCraftingRecipe -> {
-				if (visibleRPGCraftingRecipe.matches(craftingInputInventory) || (RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get() && this.showUnaffordableRecipes)) {
+				if (mutablePair.right.activeRPGCraftingBenchTab().level() >= visibleRPGCraftingRecipe.level() && visibleRPGCraftingRecipe.matches(craftingInputInventory) || (RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get() && this.showUnaffordableRecipes)) {
 					newSpecialRecipeList.add(visibleRPGCraftingRecipe);
 				}
 			}));
-			this.visibleCraftingTabList.add(new MutablePair<>(mutablePair.left, new CraftingBenchBlockScreenHandler.ActiveCraftingTabData(mutablePair.right.activeRPGCraftingBenchTab(), newStandardRecipeList, newSpecialRecipeList)));
+			this.visibleCraftingTabList.add(new MutablePair<>(mutablePair.left, new CraftingBenchBlockScreenHandler.ActiveCraftingTabData(mutablePair.right.activeRPGCraftingBenchTab(), this.reverseRecipeListSorting ? newStandardRecipeList.reversed() : newStandardRecipeList, this.reverseRecipeListSorting ? newSpecialRecipeList.reversed() : newSpecialRecipeList)));
 		}
 
 		this.updateRecipeList();
@@ -240,13 +271,18 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 
 	// TODO search field filtering
 	private void updateRecipeList() {
-		this.oldRecipeListHash = this.recipeList.hashCode();
 		this.recipeList.clear();
 		if (this.currentTabIndex >= 0 && this.currentTabIndex < this.visibleCraftingTabList.size()) {
 			CraftingBenchBlockScreenHandler.ActiveCraftingTabData activeCraftingTabData = this.visibleCraftingTabList.get(this.currentTabIndex).right;
 			if (activeCraftingTabData != null) {
 				this.recipeList.addAll(this.isStandardRecipe ? activeCraftingTabData.standardVisibleRPGCraftingRecipeList() : activeCraftingTabData.specialVisibleRPGCraftingRecipeList());
 			}
+		}
+		if (this.oldRecipeListHash != this.recipeList.hashCode()) {
+			this.selectedRecipe = -1;
+			this.recipeListScrollPosition = 0;
+			this.recipeListScrollAmount = 0.0f;
+			this.oldRecipeListHash = this.recipeList.hashCode();
 		}
 		updateWidgets();
 	}
@@ -275,6 +311,10 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 
 		this.toggleStandardCraftingButton.visible = false;
 		this.toggleSpecialCraftingButton.visible = false;
+		this.toggleReverseRecipeListSortingButton.visible = false;
+		this.toggleShowUnaffordableRecipesButton.visible = false;
+		this.searchBox.visible = false;
+
 		this.craftButton.visible = false;
 
 		this.toggleTab1Button.visible = false;
@@ -282,10 +322,11 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 		this.toggleTab3Button.visible = false;
 		this.toggleTab4Button.visible = false;
 		this.toggleTab5Button.visible = false;
+		this.toggleStorageTabButton.visible = false;
 
 		if (!this.isIsolated) {
 
-			this.toggleStorageTabButton.visible = this.menu.isStashTabActive();
+			this.toggleStorageTabButton.visible = this.isStashTabActive;
 
 			this.toggleStorageTabButton.active = this.currentTabIndex >= 0;
 
@@ -319,6 +360,12 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 					this.toggleTab5Button.setTooltip(Tooltip.create(pair.right.activeRPGCraftingBenchTab().display().tabButtonTooltipLabel().getStyledComponent()));
 				}
 			}
+
+			this.recipeFieldX = 61;
+			this.recipeFieldWidth = 3;
+		} else {
+			this.recipeFieldX = 7;
+			this.recipeFieldWidth = 6;
 		}
 
 		if (this.currentTabIndex >= 0 && this.currentTabIndex < this.visibleCraftingTabList.size()) {
@@ -331,16 +378,57 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 				this.toggleStandardCraftingButton.active = !this.isStandardRecipe;
 				this.toggleSpecialCraftingButton.active = this.isStandardRecipe;
 
+				this.toggleStandardCraftingButton.setMessage(currentTab.right.activeRPGCraftingBenchTab().display().toggleStandardCraftingLabel().getStyledComponent());
+				this.toggleSpecialCraftingButton.setMessage(currentTab.right.activeRPGCraftingBenchTab().display().toggleSpecialCraftingLabel().getStyledComponent());
+
 				this.toggleStandardCraftingButton.setX(this.isIsolated ? this.leftPos + 7 : this.leftPos + 61);
-				this.toggleStandardCraftingButton.setWidth(this.isIsolated ? 117 : 63);
+				this.toggleStandardCraftingButton.setWidth(this.isIsolated ? 119 : 65);
 
 				this.toggleSpecialCraftingButton.setX(this.isIsolated ? this.leftPos + 7 : this.leftPos + 61);
-				this.toggleSpecialCraftingButton.setWidth(this.isIsolated ? 117 : 63);
+				this.toggleSpecialCraftingButton.setWidth(this.isIsolated ? 119 : 65);
 			}
+			if (this.isSearchBarEnabled) {
+				this.toggleReverseRecipeListSortingButton.visible = true;
+				this.toggleShowUnaffordableRecipesButton.visible = true;
+				this.searchBox.visible = true;
+			}
+
+			if (currentTab.right.activeRPGCraftingBenchTab().specialCraftingEnabled() && this.isSearchBarEnabled) {
+
+				this.toggleSpecialCraftingButton.setY(this.isIsolated ? this.topPos + 41 : this.topPos + 37);
+
+				this.toggleReverseRecipeListSortingButton.setY(this.isIsolated ? this.topPos + 67 : this.topPos + 58);
+				this.toggleShowUnaffordableRecipesButton.setY(this.isIsolated ? this.topPos + 67 : this.topPos + 58);
+				this.searchBox.setY(this.isIsolated ? this.topPos + 68 : this.topPos + 74);
+
+				this.recipeFieldY = 89;
+				this.recipeFieldHeight = 3;
+
+			} else if (currentTab.right.activeRPGCraftingBenchTab().specialCraftingEnabled()) {
+
+				this.toggleSpecialCraftingButton.setY(this.topPos + 44);
+
+				this.recipeFieldY = 71;
+				this.recipeFieldHeight = 4;
+
+			} else if (this.isSearchBarEnabled) {
+
+				this.toggleReverseRecipeListSortingButton.setY(this.topPos + 17);
+				this.toggleShowUnaffordableRecipesButton.setY(this.topPos + 17);
+				this.searchBox.setY(this.isIsolated ? this.topPos + 18 : this.topPos + 36);
+
+				this.recipeFieldY = this.isIsolated ? 35 : 53;
+				this.recipeFieldHeight = this.isIsolated ? 6 : 5;
+
+			} else {
+
+				this.recipeFieldY = 17;
+				this.recipeFieldHeight = 7;
+
+			}
+
 			this.craftButton.visible = true;
 
-			this.toggleStandardCraftingButton.setMessage(currentTab.right.activeRPGCraftingBenchTab().display().toggleStandardCraftingLabel().getStyledComponent());
-			this.toggleSpecialCraftingButton.setMessage(currentTab.right.activeRPGCraftingBenchTab().display().toggleSpecialCraftingLabel().getStyledComponent());
 			this.craftButton.setMessage(this.isStandardRecipe ? currentTab.right.activeRPGCraftingBenchTab().display().standardCraftingButtonLabel().getStyledComponent() : currentTab.right.activeRPGCraftingBenchTab().display().specialCraftingButtonLabel().getStyledComponent());
 
 		} else {
@@ -351,8 +439,6 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 		}
 
 		this.calculateCraftingStatus();
-//		this.scrollPosition = 0;
-//		this.scrollAmount = 0.0f;
 	}
 
 	private void toggleUseStorageForCrafting() {
@@ -366,14 +452,34 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 		));
 	}
 
+	private void toggleReverseRecipeListSorting() {
+		this.reverseRecipeListSorting = !this.reverseRecipeListSorting;
+		ClientPlayNetworking.send(new ToggleReverseRecipeListSortingPacket(
+				this.reverseRecipeListSorting
+		));
+
+		ClientPlayNetworking.send(new UpdateCraftingBenchScreenHandlerPropertyPacket(
+				1
+		));
+	}
+
+	private void toggleShowUnaffordableRecipes() {
+		this.showUnaffordableRecipes = !this.showUnaffordableRecipes;
+		ClientPlayNetworking.send(new ToggleShowUnaffordableRecipesPacket(
+				this.showUnaffordableRecipes
+		));
+
+		ClientPlayNetworking.send(new UpdateCraftingBenchScreenHandlerPropertyPacket(
+				1
+		));
+	}
+
 	private void toggleTab(int buttonIndex) {
-		this.currentTabIndex = buttonIndex;
+		this.currentTabIndex = getCurrentTabFromIdentifier(this.activeCraftingTabList.get(this.craftingTabListScrollPosition + buttonIndex).left);
 		this.isStandardRecipe = true;
 		this.selectedRecipe = -1;
 
-		// TODO toggle slot overrides
-
-		this.updateRecipeList();
+		ClientPlayNetworking.send(new ToggleUpgradedItemSlotPacket(this.visibleCraftingTabList.get(this.currentTabIndex).right.activeRPGCraftingBenchTab().enableUpgradeItemSlot()));
 	}
 
 	private void toggleRecipeType(boolean isStandard) {
@@ -393,34 +499,11 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	}
 
 	private void calculateCraftingStatus() {
-		if (this.oldRecipeListHash != this.recipeList.hashCode()) {
-			this.selectedRecipe = -1;
-			this.recipeListScrollPosition = 0;
-			this.recipeListScrollAmount = 0.0f;
-		}
 		boolean craftButtonActive = false;
-//		boolean hideCraftingResultItemStacks = true;
-		if (this.currentTabIndex >= 0) {
-//			Level world = this.menu.getPlayerInventory().player.level();
-//			List<RecipeHolder<RPGCraftingRecipe>> activeRecipeList = this.recipeList;
 
-//			this.menu.getCraftingResultInventory().clearContent();
-//			this.menu.getCraftingResultIngredientsInventory().clearContent();
+		if (this.currentTabIndex >= 0) {
 
 			if (this.selectedRecipe >= 0 && this.selectedRecipe < this.recipeList.size()) {
-
-//				hideCraftingResultItemStacks = false;
-
-//				((SlotCustomization) this.menu.slots.get(97)).slotcustomizationapi$setDisabledOverride(false);
-
-//				RecipeHolder<RPGCraftingRecipe> craftingRecipeEntry = activeRecipeList.get(this.selectedRecipe);
-
-//				this.menu.getCraftingResultInventory().addItem(craftingRecipeEntry.value().result.create().copy());
-//
-//				List<RPGCraftingRecipe.RPGItemStackIngredient> itemStackIngredients = craftingRecipeEntry.value().rpgItemStackIngredients;
-//				for (RPGCraftingRecipe.RPGItemStackIngredient itemStackIngredient : itemStackIngredients) {
-//					this.menu.getCraftingResultIngredientsInventory().addItem(itemStackIngredient.itemStack().create().copy());
-//				}
 
 				VisibleRPGCraftingRecipe craftingRecipeEntry = this.recipeList.get(this.selectedRecipe);
 
@@ -455,12 +538,14 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 //				}
 
 				// recipe description
-				String craftingResultDescriptionString = craftingRecipeEntry.craftingResultDescriptionString();
+				Identifier id = craftingRecipeEntry.recipeIdentifier().identifier();
+				String craftingResultDescriptionString = "recipe." + id.getNamespace() + "." + id.getPath().replace("/", ".") + ".description";
 				MutableComponent newCraftingResultDescription = Component.translatable(craftingResultDescriptionString);
 				if (newCraftingResultDescription.getString().equals(craftingResultDescriptionString)) {
-					newCraftingResultDescription = Component.empty();
+					this.craftingResultDescription = Optional.empty();
+				} else {
+					this.craftingResultDescription = Optional.of(newCraftingResultDescription);
 				}
-				this.craftingResultDescription = newCraftingResultDescription;
 
 				if (craftingRecipeEntry.upgradedItemStack().isPresent()) {
 					this.craftButton.setX(this.leftPos + 150);
@@ -484,9 +569,21 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
 		this.recipeListMouseClicked = false;
+		this.craftingTabListMouseClicked = false;
 		if (this.currentTabIndex >= 0) {
-			int i = this.leftPos + (this.isIsolated ? 8 : 62);
-			int j = this.topPos + 63;
+
+			if (this.searchBox.mouseClicked(event, doubleClick)) {
+				this.searchBox.setFocused(true);
+				return true;
+			}
+			this.searchBox.setFocused(false);
+
+			if (this.toggleShowUnaffordableRecipesButton.mouseClicked(event, doubleClick)) {
+				return true;
+			}
+
+			int i = this.leftPos + this.recipeFieldX + 1;
+			int j = this.topPos + this.recipeFieldY + 1;
 			int k = this.recipeListScrollPosition + (this.recipeFieldHeight * this.recipeFieldWidth);
 
 			for (int l = this.recipeListScrollPosition; l < k; ++l) {
@@ -507,9 +604,17 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 			}
 
 			i = this.leftPos + 119;
-			j = this.topPos + 63;
-			if (event.x() >= (double) i && event.x() < (double) (i + 6) && event.y() >= (double) j && event.y() < (double) (j + 72)) {
+			j = this.topPos + this.recipeFieldY + 1;
+			if (event.x() >= (double) i && event.x() < (double) (i + 6) && event.y() >= (double) j && event.y() < (double) (j + (this.recipeFieldHeight * 18))) {
 				this.recipeListMouseClicked = true;
+				return true;
+			}
+
+			i = this.leftPos + 49 + 1;
+			j = this.topPos + 17 + 1;
+			if (event.x() >= (double) i && event.x() < (double) (i + 6) && event.y() >= (double) j && event.y() < (double) (j + (this.isStashTabActive ? 101 : 128) - 2)) {
+				this.craftingTabListMouseClicked = true;
+				return true;
 			}
 		}
 
@@ -517,38 +622,125 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	}
 
 	@Override
-	public boolean mouseDragged(MouseButtonEvent event, double offsetX, double offsetY) {
+	public boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
 		if (this.recipeListMouseClicked && this.shouldScrollRecipeList()) {
-			int i = this.topPos + 62;
-			int j = i + 54;
-			this.recipeListScrollAmount = ((float) offsetY - (float) i - 7.5F) / ((float) (j - i) - 15.0F);
+			int i = this.topPos + this.recipeFieldY;
+			int j = i + (this.recipeFieldHeight * 18) + 2;
+			this.recipeListScrollAmount = ((float) dy - (float) i - 7.5F) / ((float) (j - i) - 15.0F);
 			this.recipeListScrollAmount = Mth.clamp(this.recipeListScrollAmount, 0.0F, 1.0F);
 			this.recipeListScrollPosition = (int) ((double) (this.recipeListScrollAmount * (float) this.getMaxRecipeListScroll())/* + 0.5*/) * this.recipeFieldWidth;
 			return true;
 		} else if (this.craftingTabListMouseClicked && this.shouldScrollCraftingTabList()) {
-			int i = this.topPos + 62;
-			int j = i + 54;
-			this.recipeListScrollAmount = ((float) offsetY - (float) i - 7.5F) / ((float) (j - i) - 15.0F);
-			this.recipeListScrollAmount = Mth.clamp(this.recipeListScrollAmount, 0.0F, 1.0F);
-			this.recipeListScrollPosition = (int) ((double) (this.recipeListScrollAmount * (float) this.getMaxRecipeListScroll())/* + 0.5*/) * this.recipeFieldWidth;
+			int i = this.visibleCraftingTabList.size() - (this.isStashTabActive ? 4 : 5);
+			float f = (float) dy / (float) i;
+			this.craftingTabListScrollAmount = Mth.clamp(this.craftingTabListScrollAmount + f, 0.0F, 1.0F);
+			this.craftingTabListScrollPosition = (int) ((double) (this.craftingTabListScrollAmount * (float) i));
+			updateWidgets();
 			return true;
 		} else {
-			return super.mouseDragged(event, offsetX, offsetY);
+			return this.searchBox.isFocused() ? this.searchBox.mouseDragged(event, dx, dy) : super.mouseDragged(event, dx, dy);
 		}
 	}
 
 	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-		// TODO check mouse position
-		if (this.shouldScrollRecipeList()) {
-			int i = this.getMaxRecipeListScroll();
-			float f = (float) verticalAmount / (float) i;
-			this.recipeListScrollAmount = Mth.clamp(this.recipeListScrollAmount - f, 0.0F, 1.0F);
-			this.recipeListScrollPosition = (int) ((double) (this.recipeListScrollAmount * (float) i)/* + 0.5*/) * this.recipeFieldWidth;
+	public boolean mouseScrolled(final double x, final double y, final double scrollX, final double scrollY) {
+		int i = this.leftPos + this.recipeFieldX;
+		int j = this.topPos + this.recipeFieldY;
+		if (this.shouldScrollRecipeList()
+				&& x >= i && x <= (double) (i + (this.recipeFieldWidth * 18) + 2 + 9)
+				&& y >= j && y <= j + (this.recipeFieldHeight * 18) + 2) {
+			int f = this.getMaxRecipeListScroll();
+			float g = (float) scrollY / (float) f;
+			this.recipeListScrollAmount = Mth.clamp(this.recipeListScrollAmount - g, 0.0F, 1.0F);
+			this.recipeListScrollPosition = (int) ((double) (this.recipeListScrollAmount * (float) f)/* + 0.5*/) * this.recipeFieldWidth;
 		}
 
-		return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+		i = this.leftPos + 7;
+		j = this.topPos + 17;
+		if (this.shouldScrollCraftingTabList()
+				&& x >= i && x <= i + 50
+				&& y >= j && y <= j + (this.isStashTabActive ? 101 : 128)) {
+			int f = this.visibleCraftingTabList.size() - (this.isStashTabActive ? 4 : 5);
+			float g = (float) scrollY / (float) f;
+			this.craftingTabListScrollAmount = Mth.clamp(this.craftingTabListScrollAmount - g, 0.0f, 1.0f);
+			this.craftingTabListScrollPosition = (int) ((double) (this.craftingTabListScrollAmount * (float) f));
+			updateWidgets();
+		}
+		return super.mouseScrolled(x, y, scrollX, scrollY);
 	}
+
+	// region search box
+	@Override
+	public boolean keyPressed(final KeyEvent event) {
+		this.ignoreTextInput = false;
+		if (this.searchBox.keyPressed(event)) {
+			this.checkSearchStringUpdate();
+			return true;
+		} else if (this.searchBox.isFocused() && this.searchBox.isVisible() && event.isConfirmation()) {
+			this.searchBox.setFocused(false);
+			return true;
+		} else if (this.searchBox.isFocused() && this.searchBox.isVisible() && !event.isEscape()) {
+			return true;
+		} else if (this.minecraft.options.keyChat.matches(event) && !this.searchBox.isFocused()) {
+			this.ignoreTextInput = true;
+			this.searchBox.setFocused(true);
+			return true;
+		} else {
+			return super.keyPressed(event);
+		}
+	}
+
+	@Override
+	public boolean keyReleased(final KeyEvent event) {
+		this.ignoreTextInput = false;
+		return super.keyReleased(event);
+	}
+
+	@Override
+	public boolean charTyped(final CharacterEvent event) {
+		if (this.ignoreTextInput) {
+			return false;
+		} else if (this.searchBox.charTyped(event)) {
+			this.checkSearchStringUpdate();
+			return true;
+		} else {
+			return super.charTyped(event);
+		}
+	}
+
+	@Override
+	public boolean preeditUpdated(final @Nullable PreeditEvent event) {
+		if (this.ignoreTextInput) {
+			return false;
+		} else {
+			return this.searchBox.preeditUpdated(event) || super.preeditUpdated(event);
+		}
+	}
+
+	private void checkSearchStringUpdate() {
+		String searchText = this.searchBox.getValue().toLowerCase(Locale.ROOT);
+		this.pirateSpeechForThePeople(searchText);
+		if (!searchText.equals(this.lastSearch)) {
+			this.updateRecipeList();
+			this.lastSearch = searchText;
+		}
+	}
+
+	private void pirateSpeechForThePeople(final String searchTarget) {
+		if ("excitedze".equals(searchTarget)) {
+			LanguageManager languageManager = this.minecraft.getLanguageManager();
+			LanguageInfo language = languageManager.getLanguage("en_pt");
+			if (language == null || languageManager.getSelected().equals("en_pt")) {
+				return;
+			}
+
+			languageManager.setSelected("en_pt");
+			this.minecraft.options.languageCode = "en_pt";
+			this.minecraft.reloadResourcePacks();
+			this.minecraft.options.save();
+		}
+	}
+	// endregion search box
 
 	@Override
 	protected void extractLabels(final GuiGraphicsExtractor graphics, final int xm, final int ym) {
@@ -607,18 +799,23 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 
 			if (this.currentTabIndex < this.visibleCraftingTabList.size()) {
 				CraftingBenchBlockScreenHandler.ActiveCraftingTabData activeCraftingTabData = this.visibleCraftingTabList.get(this.currentTabIndex).right;
-//			RPGCrafting.info("activeCraftingTabData: " + activeCraftingTabData);
 				if (activeCraftingTabData != null) {
-//				RPGCrafting.info("activeCraftingTabData != null");
-					Identifier identifier = this.isIsolated ? activeCraftingTabData.activeRPGCraftingBenchTab().display().isolatedBackgroundTextureIdentifier() : activeCraftingTabData.activeRPGCraftingBenchTab().display().backgroundTextureIdentifier();
-//				RPGCrafting.info("identifier: " + identifier);
-					graphics.blit(RenderPipelines.GUI_TEXTURED, identifier, x, y, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
+					graphics.blit(RenderPipelines.GUI_TEXTURED, activeCraftingTabData.activeRPGCraftingBenchTab().display().backgroundTextureIdentifier(), x, y, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
+					graphics.blitSprite(RenderPipelines.GUI_TEXTURED, activeCraftingTabData.activeRPGCraftingBenchTab().display().recipeListBackgroundSprite(), x + this.recipeFieldX, y + this.recipeFieldY, 2 + this.recipeFieldWidth * 18, 2 + this.recipeFieldHeight * 18);
 				}
+				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_TEXTURE, x + 118, y + this.recipeFieldY, 8, (this.recipeFieldHeight * 18) + 2);
 			}
 
+			if (this.isSearchBarEnabled) {
+				this.searchBox.extractRenderState(graphics, mouseX, mouseY, a);
+			}
 			this.extractRecipes(graphics, mouseX, mouseY, a);
 			this.extractRecipeScroller(graphics, mouseX, mouseY, a);
 			this.extractSelectedRecipe(graphics, mouseX, mouseY, a);
+		}
+
+		if (!this.isIsolated && this.showTabListScroller) {
+			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_TEXTURE, x + 49, y + 17, 8, this.isStashTabActive ? 101 : 128);
 			if (this.shouldScrollCraftingTabList()) {
 				this.extractCraftingTabsScroller(graphics, mouseX, mouseY, a);
 			}
@@ -628,10 +825,10 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 
 		for (k = 0; k < (showInactiveSlots ? 27 : Math.min(this.inventorySize, 27)); ++k) {
 			m = (k / 9);
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, x + 61 + (k - (m * 9)) * 18, y + 150 + (m * 18), 18, 18);
+			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, x + 61 + (k - (m * 9)) * 18, y + 159 + (m * 18), 18, 18);
 		}
 		for (k = 0; k < (showInactiveSlots ? 9 : Math.min(this.hotbarSize, 9)); ++k) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, x + 61 + k * 18, y + 208, 18, 18);
+			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, x + 61 + k * 18, y + 217, 18, 18);
 		}
 
 	}
@@ -648,8 +845,8 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 			}
 			VisibleRPGCraftingRecipe visibleRPGCraftingRecipe = recipeList.get(i);
 
-			x = this.leftPos + (this.isIsolated ? 8 : 62) + (index % this.recipeFieldWidth * 18);
-			y = this.topPos + 63 + (index / this.recipeFieldWidth) * 18;
+			x = this.leftPos + this.recipeFieldX + 1 + (index % this.recipeFieldWidth * 18);
+			y = this.topPos + this.recipeFieldY + 1 + (index / this.recipeFieldWidth) * 18;
 
 			Identifier identifier;
 			if (i == this.selectedRecipe) {
@@ -665,7 +862,6 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 			}
 			ItemStack resultItemStack = visibleRPGCraftingRecipe.result().create();
 			graphics.item(resultItemStack, x + 1, y + 1);
-//			graphics.itemDecorations(this.font, resultItemStack, x + 1, y + 1);
 
 			index++;
 		}
@@ -673,20 +869,19 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 
 	private void extractRecipeScroller(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
 
-		int x = this.leftPos;
-		int y = this.topPos;
-		int k = (int) (65.0F * this.recipeListScrollAmount);
+		int x = this.leftPos + 119;
+		int y = this.topPos + this.recipeFieldY + 1;
+		int k = (int) ((this.recipeFieldHeight * 18 - 7) * this.recipeListScrollAmount);
 		Identifier identifier = this.shouldScrollRecipeList() ? SCROLLER_VERTICAL_6_7_TEXTURE : SCROLLER_VERTICAL_6_7_DISABLED_TEXTURE;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, x + 119, y + 63 + k, 6, 7);
+		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, x, y + k, 6, 7);
 
 	}
 
 	private void extractCraftingTabsScroller(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
 
-		int x = this.leftPos + 49;
-		int y = this.topPos + 17;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.isStashTabActive ? SCROLLER_VERTICAL_6_7_TEXTURE : SCROLLER_VERTICAL_6_7_TEXTURE, x, y, 8, 7);
-		int k = (int) (65.0F * this.craftingTabListScrollAmount);
+		int x = this.leftPos + 50;
+		int y = this.topPos + 18;
+		int k = (int) ((this.isStashTabActive ? 92 : 119) * this.craftingTabListScrollAmount);
 		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_VERTICAL_6_7_TEXTURE, x, y + k, 6, 7);
 
 	}
@@ -710,21 +905,28 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 			} else {
 				resultName = resultDisplayStack.getHoverName();
 			}
-			Integer color = resultDisplayStack.getRarity().color().getColor();
-			graphics.text(this.font, resultName, x + 155, y + 26, color != null ? color : ChatFormatting.BLACK.getColor(), false);
+			graphics.item(resultDisplayStack, x + 135, y + 24);
+			graphics.itemDecorations(this.font, resultDisplayStack, x + 135, y + 24);
+			graphics.textRenderer().accept(x + 155, y + 26, resultName.copy().withStyle(resultDisplayStack.getRarity().color()));
 
-			if (this.craftingResultDescription != Component.EMPTY) {
-				graphics.textWithBackdrop(this.font, this.craftingResultDescription, x + 139, y + 42, 132, ChatFormatting.BLACK.getColor());
+			if (this.craftingResultDescription.isPresent()) {
+//				RPGCrafting.info("this.craftingResultDescription: " + this.craftingResultDescription.get());
+//				graphics.textWithWordWrap(this.font, this.craftingResultDescription, x + 139, y + 42, 132, -12566464, false);
+				List<FormattedCharSequence> list = ComponentRenderUtils.wrapComponents(this.craftingResultDescription.get(), 132, this.font);
+//				graphics.textWithBackdrop(this.font, this.craftingResultDescription, x + 139, y + 42, 132, 0);
+				for (int i = 0; i < Math.min(4, list.size()); i++) {
+					graphics.textRenderer().accept(x + 139, y + 42 + i * 10, list.get(i));
+				}
 			}
 
 			if (!this.ingredientDisplayList.isEmpty()) {
-				graphics.text(this.font, Component.translatable("gui.rpg_crafting.recipe_result.ingredients_title").withStyle(ChatFormatting.UNDERLINE), x + 135, y + 80, ChatFormatting.BLACK.getColor(), false);
+				graphics.textRenderer().accept(x + 135, y + 89, Component.translatable("gui.rpg_crafting.recipe_result.ingredients_title").withStyle(ChatFormatting.UNDERLINE));
 			}
 
 			for (int i = 0; i < Math.min(this.ingredientDisplayList.size(), 8); ++i) {
 				ItemStack ingredientDisplayStack = this.ingredientDisplayList.get(i).resolveForFirstStack(contextMap);
-				graphics.item(ingredientDisplayStack, x + 135 + (i * 18), y + 92);
-				graphics.itemDecorations(this.font, ingredientDisplayStack, x + 135 + (i * 18), y + 92);
+				graphics.item(ingredientDisplayStack, x + 135 + (i * 18), y + 101);
+				graphics.itemDecorations(this.font, ingredientDisplayStack, x + 135 + (i * 18), y + 101);
 			}
 		}
 	}

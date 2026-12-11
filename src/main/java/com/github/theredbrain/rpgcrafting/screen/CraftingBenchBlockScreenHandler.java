@@ -4,7 +4,6 @@ import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.data.ActiveRPGCraftingBenchTab;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerEntityMixin;
-import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
 import com.github.theredbrain.rpgcrafting.screen.slot.RPGCraftingResultSlot;
@@ -12,7 +11,6 @@ import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -26,26 +24,22 @@ import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.tuple.MutablePair;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 
 public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 
-	private static final int TAB_1 = 1;
-	private static final int TAB_2 = 2;
-	private static final int TAB_3 = 3;
-	private static final int TAB_4 = 4;
+//	private static final int TAB_1 = 1;
+//	private static final int TAB_2 = 2;
+//	private static final int TAB_3 = 3;
+//	private static final int TAB_4 = 4;
 	//	private final BlockPos blockPos;
 //	private final boolean isStorageTabProviderInReach;
 //	private final boolean isTab1ProviderInReach;
@@ -65,7 +59,7 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 	private final boolean isolated;
 //	private final DataSlot selectedRecipe = DataSlot.standalone();
 	private final DataSlot shouldScreenCalculateCraftingStatus = DataSlot.standalone();
-	private final Level world;
+//	private final Level world;
 //	private List<RecipeHolder<RPGCraftingRecipe>> rpgCraftingRecipesList = new ArrayList<>(List.of());
 //	private List<RecipeHolder<RPGCraftingRecipe>> tab1StandardCraftingRecipesIdentifierList = new ArrayList<>(List.of());
 //	private List<RecipeHolder<RPGCraftingRecipe>> tab1SpecialCraftingRecipesIdentifierList = new ArrayList<>(List.of());
@@ -76,7 +70,7 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 //	private List<RecipeHolder<RPGCraftingRecipe>> tab4StandardCraftingRecipesIdentifierList = new ArrayList<>(List.of());
 //	private List<RecipeHolder<RPGCraftingRecipe>> tab4SpecialCraftingRecipesIdentifierList = new ArrayList<>(List.of());
 	private final Identifier initialTab;
-	private RecipeType currentRecipeType;
+//	private RecipeType currentRecipeType;
 	private final Inventory playerInventory;
 	private final PlayerEnderChestContainer enderChestInventory;
 	private final SimpleContainer upgradedItemInventory;
@@ -92,10 +86,10 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 	public CraftingBenchBlockScreenHandler(int syncId, Inventory playerInventory, PlayerEnderChestContainer enderChestInventory, SimpleContainer stashInventory, Identifier initialTab, Map<Identifier, ActiveCraftingTabData> activeTabsData,  Set<Identifier> activeStashTabs, boolean isolated) {
 		super(RPGCraftingMenuTypes.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, syncId);
 		this.playerInventory = playerInventory;
-		this.world = playerInventory.player.level();
+//		this.world = playerInventory.player.level();
 //		this.blockPos = blockPos;
 		this.initialTab = initialTab;
-		this.currentRecipeType = RecipeType.STANDARD;
+//		this.currentRecipeType = RecipeType.STANDARD;
 //		this.isStorageTabProviderInReach = (tabProvidersInReach & 1 << 0) != 0;
 //		this.isTab1ProviderInReach = (tabProvidersInReach & 1 << 1) != 0;
 //		this.isTab2ProviderInReach = (tabProvidersInReach & 1 << 2) != 0;
@@ -127,12 +121,12 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		int i;
 		// hotbar 0 - 8
 		for (i = 0; i < 9; ++i) {
-			this.addSlot(new Slot(playerInventory, i, 62 + i * 18, 209));
+			this.addSlot(new Slot(playerInventory, i, 62 + i * 18, 218));
 		}
 		// main inventory 9 - 35
 		for (i = 0; i < 3; ++i) {
 			for (int j = 0; j < 9; ++j) {
-				this.addSlot(new Slot(playerInventory, j + (i + 1) * 9, 62 + j * 18, 151 + i * 18));
+				this.addSlot(new Slot(playerInventory, j + (i + 1) * 9, 62 + j * 18, 160 + i * 18));
 			}
 		}
 		// upgraded item slot 36
@@ -243,8 +237,9 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 	}
 
 	@Override
-	public void slotsChanged(Container inventory) {
-		if (inventory == this.upgradedItemInventory && !this.upgradedItemInventory.getItem(0).isEmpty()) {
+	public void slotsChanged(final Container container) {
+		super.slotsChanged(container);
+		if (container == this.upgradedItemInventory && !this.upgradedItemInventory.getItem(0).isEmpty()) {
 			this.shouldScreenCalculateCraftingStatus.set(1);
 		}
 	}
@@ -254,18 +249,24 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		return true;
 	}
 
-//	@Override
-//	public boolean clickMenuButton(Player player, int id) {
-//		this.selectedRecipe.set(id);
-//		return true;
-//	}
-
 	@Override
-	public void removed(Player player) {
+	public void removed(final Player player) {
 		super.removed(player);
 		if (!player.level().isClientSide()) {
 			this.clearContainer(player, this.getUpgradedItemInventory());
 		}
+	}
+
+	public void toggleUpgradedItemContainer(final Player player, boolean enableSlot) {
+		if (enableSlot) {
+			((SlotCustomization)this.slots.get(36)).slotcustomizationapi$setDisabledOverride(true);
+		} else {
+			if (!player.level().isClientSide()) {
+				this.clearContainer(player, this.getUpgradedItemInventory());
+			}
+			((SlotCustomization)this.slots.get(36)).slotcustomizationapi$setDisabledOverride(false);
+		}
+		this.shouldScreenCalculateCraftingStatus.set(1);
 	}
 
 	//region getter/setter
@@ -615,6 +616,7 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 
 	}
 
+	// TODO move into RPGCraftingRecipe
 	public enum RecipeType implements StringRepresentable {
 		STANDARD("standard"),
 		SPECIAL("special");

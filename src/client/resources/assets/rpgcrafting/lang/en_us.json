@@ -47,6 +47,12 @@
 	"gui.crafting_bench.special_craft_button_label.2": "Upgrade",
 	"gui.crafting_bench.special_craft_button_label.3": "Upgrade",
 	"gui.crafting_bench.special_craft_button_label.4": "Upgrade",
+	"gui.rpg_crafting_bench.toggle_use_stash_for_crafting_button_label.on": "Stash Crafting: On",
+	"gui.rpg_crafting_bench.toggle_use_stash_for_crafting_button_label.off": "Stash Crafting: Off",
+	"gui.rpg_crafting_bench.toggle_standard_crafting_button_label.default": "Crafting",
+	"gui.rpg_crafting_bench.toggle_special_crafting_button_label.default": "Upgrading",
+	"gui.rpg_crafting_bench.standard_craft_button_label.default": "Craft",
+	"gui.rpg_crafting_bench.special_craft_button_label.default": "Upgrade",
 
 	"gui.crafting_list.title": "Crafting List",
 	"gui.crafting_list.hotkey_disabled_by_server": "This hotkey was disabled by a server setting",
@@ -55,6 +61,12 @@
 	"gui.hand_crafting.title": "Hand Crafting",
 	"gui.hand_crafting.title_with_level": "Hand Crafting: Level %s",
 	"gui.hand_crafting.hotkey_disabled_by_server": "This hotkey was disabled by a server setting",
+
+	"gui.rpg_crafting.toggle_reverse_recipe_list_sorting_button.natural": "Naturally sorted",
+	"gui.rpg_crafting.toggle_reverse_recipe_list_sorting_button.natural_reversed": "Reverse naturally sorted",
+
+	"gui.rpg_crafting.toggle_show_unaffordable_recipes_button.true": "Shows all recipes",
+	"gui.rpg_crafting.toggle_show_unaffordable_recipes_button.false": "Shows affordable recipes",
 
 	"gui.rpg_crafting.recipe_result.results_title": "%s x%s",
 	"gui.rpg_crafting.recipe_result.ingredients_title": "Ingredients",
