@@ -1,0 +1,17 @@
+{
+  "type": "rpgcrafting:rpg_crafting_recipe",
+  "rpg_item_stack_ingredients": [],
+  "rpg_ingredients": [
+    {
+      "ingredient": "#minecraft:warped_stems"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:warped_planks"
+  },
+  "level": 2,
+  "category": {
+    "tab_identifier": "rpgcrafting_test:crafting_bench"
+  }
+}

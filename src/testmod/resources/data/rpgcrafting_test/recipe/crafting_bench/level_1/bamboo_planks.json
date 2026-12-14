@@ -1,0 +1,17 @@
+{
+  "type": "rpgcrafting:rpg_crafting_recipe",
+  "rpg_item_stack_ingredients": [],
+  "rpg_ingredients": [
+    {
+      "ingredient": "#minecraft:bamboo_blocks"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "minecraft:bamboo_planks"
+  },
+  "level": 1,
+  "category": {
+    "tab_identifier": "rpgcrafting_test:crafting_bench"
+  }
+}

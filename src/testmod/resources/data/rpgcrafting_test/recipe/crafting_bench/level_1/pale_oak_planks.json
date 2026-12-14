@@ -1,0 +1,17 @@
+{
+  "type": "rpgcrafting:rpg_crafting_recipe",
+  "rpg_item_stack_ingredients": [],
+  "rpg_ingredients": [
+    {
+      "ingredient": "#minecraft:pale_oak_logs"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:pale_oak_planks"
+  },
+  "level": 1,
+  "category": {
+    "tab_identifier": "rpgcrafting_test:crafting_bench"
+  }
+}

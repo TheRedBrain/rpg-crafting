@@ -4,30 +4,30 @@
       "id": "rpgcrafting:crafting_tab_1_provider_block"
     },
     "title": {
-      "label": "gui.crafting_bench.tab_1_title"
+      "label": "gui.rpg_crafting_bench_tab.rpgcrafting_test.crafting_bench.title"
     },
     "tab_button_tooltip_label": {
-      "label": "gui.crafting_bench.tab_1_title"
+      "label": "gui.rpg_crafting_bench_tab.rpgcrafting_test.crafting_bench.tooltip"
     },
     "toggle_standard_crafting_label": {
-      "label": "gui.crafting_bench.toggle_standard_crafting_button_label.1"
+      "label": "gui.rpg_crafting_bench.toggle_standard_crafting_button_label.default"
     },
     "toggle_special_crafting_label": {
-      "label": "gui.crafting_bench.toggle_special_crafting_button_label.1"
+      "label": "gui.rpg_crafting_bench.toggle_special_crafting_button_label.default"
     },
     "standard_crafting_button_label": {
-      "label": "gui.crafting_bench.standard_craft_button_label.1"
+      "label": "gui.rpg_crafting_bench.standard_craft_button_label.default"
     },
     "special_crafting_button_label": {
-      "label": "gui.crafting_bench.special_craft_button_label.1"
+      "label": "gui.rpg_crafting_bench.special_craft_button_label.default"
     },
-    "recipe_list_craft_button_message": "gui.crafting_bench.tab_1_title",
-    "background_texture_identifier": "rpgcrafting:textures/gui/container/crafting_bench/tab_1_background.png",
-    "isolated_background_texture_identifier": "rpgcrafting:textures/gui/container/crafting_bench/tab_1_isolated_background.png"
+    "background_texture_identifier": "rpgcrafting:textures/gui/container/rpg_crafting/default_background.png",
+    "crafting_result_background_texture_identifier": "rpgcrafting:textures/gui/container/rpg_crafting/default_crafting_result_background.png",
+    "recipe_list_background_sprite": "rpgcrafting:default_recipe_list_background"
   },
   "tab_level_attribute": "rpgcrafting:generic.crafting_tab_1_level",
   "tab_provider_blocks": "rpgcrafting:crafting_tab_1_provider_block",
   "level_provider_blocks": "#rpgcrafting:provides_crafting_tab_1_level",
   "special_crafting_enabled": true,
-  "enable_upgrade_item_slot": false
+  "enable_upgrade_item_slot": true
 }
