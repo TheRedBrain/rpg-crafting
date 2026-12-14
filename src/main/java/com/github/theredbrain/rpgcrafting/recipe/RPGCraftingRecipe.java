@@ -2,7 +2,7 @@ package com.github.theredbrain.rpgcrafting.recipe;
 
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
-import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockScreenHandler;
+import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockMenu;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -446,26 +446,26 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 
 	public record RPGRecipeCategory(
 			Identifier tabIdentifier,
-			CraftingBenchBlockScreenHandler.RecipeType rpgRecipeType
+			CraftingBenchBlockMenu.RecipeType rpgRecipeType
 	) {
 
 		public static final StreamCodec<RegistryFriendlyByteBuf, RPGRecipeCategory> STREAM_CODEC = new StreamCodec<RegistryFriendlyByteBuf, RPGRecipeCategory>() {
 			public RPGRecipeCategory decode(RegistryFriendlyByteBuf registryByteBuf) {
 				return new RPGRecipeCategory(
 						Identifier.STREAM_CODEC.decode(registryByteBuf),
-						ByteBufCodecs.fromCodec(CraftingBenchBlockScreenHandler.RecipeType.CODEC).decode(registryByteBuf)
+						ByteBufCodecs.fromCodec(CraftingBenchBlockMenu.RecipeType.CODEC).decode(registryByteBuf)
 				);
 			}
 
 			public void encode(RegistryFriendlyByteBuf registryByteBuf, RPGRecipeCategory itemStackIngredient) {
 				Identifier.STREAM_CODEC.encode(registryByteBuf, itemStackIngredient.tabIdentifier);
-				ByteBufCodecs.fromCodec(CraftingBenchBlockScreenHandler.RecipeType.CODEC).encode(registryByteBuf, itemStackIngredient.rpgRecipeType);
+				ByteBufCodecs.fromCodec(CraftingBenchBlockMenu.RecipeType.CODEC).encode(registryByteBuf, itemStackIngredient.rpgRecipeType);
 			}
 		};
 
 		public static final Codec<RPGRecipeCategory> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Identifier.CODEC.fieldOf("tab_identifier").forGetter(recipe -> recipe.tabIdentifier),
-				CraftingBenchBlockScreenHandler.RecipeType.CODEC.optionalFieldOf("recipe_type", CraftingBenchBlockScreenHandler.RecipeType.STANDARD).forGetter(x -> x.rpgRecipeType)
+				CraftingBenchBlockMenu.RecipeType.CODEC.optionalFieldOf("recipe_type", CraftingBenchBlockMenu.RecipeType.STANDARD).forGetter(x -> x.rpgRecipeType)
 		).apply(instance, RPGRecipeCategory::new));
 
 	}

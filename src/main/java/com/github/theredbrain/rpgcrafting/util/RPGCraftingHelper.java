@@ -8,10 +8,9 @@ import com.github.theredbrain.rpgcrafting.data.RPGCraftingBenchTab;
 import com.github.theredbrain.rpgcrafting.data.RPGStashTab;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipeListEntry;
-import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerEntityMixin;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
-import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockScreenHandler;
+import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockMenu;
 import com.github.theredbrain.rpgcrafting.screen.RecipeListScreenHandler;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
@@ -19,7 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -169,8 +167,8 @@ public class RPGCraftingHelper {
 			}
 		}
 
-		Map<Identifier, CraftingBenchBlockScreenHandler.ActiveCraftingTabData> activeCraftingTabDataMap = new HashMap<>();
-		Map<Identifier, CraftingBenchBlockScreenHandler.ActiveStashTabData> activeStashTabDataMap = new HashMap<>();
+		Map<Identifier, CraftingBenchBlockMenu.ActiveCraftingTabData> activeCraftingTabDataMap = new HashMap<>();
+		Map<Identifier, CraftingBenchBlockMenu.ActiveStashTabData> activeStashTabDataMap = new HashMap<>();
 		Map<Identifier, ArrayList<VisibleRPGCraftingRecipe>> standardVisibleRPGCraftingRecipeLists = new HashMap<>();
 		Map<Identifier, ArrayList<VisibleRPGCraftingRecipe>> specialVisibleRPGCraftingRecipeLists = new HashMap<>();
 
@@ -193,7 +191,7 @@ public class RPGCraftingHelper {
 
 			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCrafting.SERVER_CONFIG.show_locked_recipes_in_crafting_screens.get()) {
 
-				if (optionalRPGRecipeCategory.get().rpgRecipeType() == CraftingBenchBlockScreenHandler.RecipeType.SPECIAL) {
+				if (optionalRPGRecipeCategory.get().rpgRecipeType() == CraftingBenchBlockMenu.RecipeType.SPECIAL) {
 					ArrayList<VisibleRPGCraftingRecipe> list = new ArrayList<>(specialVisibleRPGCraftingRecipeLists.getOrDefault(optionalRPGRecipeCategory.get().tabIdentifier(), new ArrayList<>()));
 					list.add(new VisibleRPGCraftingRecipe(
 							recipeEntry.id(),
@@ -261,7 +259,7 @@ public class RPGCraftingHelper {
 //					tabLevels[3] = 0;
 //				}
 
-				activeCraftingTabDataMap.put(identifier, new CraftingBenchBlockScreenHandler.ActiveCraftingTabData(
+				activeCraftingTabDataMap.put(identifier, new CraftingBenchBlockMenu.ActiveCraftingTabData(
 						new ActiveRPGCraftingBenchTab(
 								rpgCraftingBenchTab.display().copy(),
 								rpgCraftingBenchTab.specialCraftingEnabled(),
@@ -290,7 +288,7 @@ public class RPGCraftingHelper {
 					}
 				}
 
-				activeStashTabDataMap.put(identifier, new CraftingBenchBlockScreenHandler.ActiveStashTabData(
+				activeStashTabDataMap.put(identifier, new CraftingBenchBlockMenu.ActiveStashTabData(
 						rpgStashTab.getDisplay(),// TODO .copy(),
 						containerSize,
 						attributeValue
@@ -305,15 +303,15 @@ public class RPGCraftingHelper {
 
 	static MenuProvider createCraftingBenchBlockMenuProvider(
 			Identifier initialTab,
-			Map<Identifier, CraftingBenchBlockScreenHandler.ActiveCraftingTabData> activeCraftingTabDataMap,
-			Map<Identifier, CraftingBenchBlockScreenHandler.ActiveStashTabData> activeStashTabDataMap,
+			Map<Identifier, CraftingBenchBlockMenu.ActiveCraftingTabData> activeCraftingTabDataMap,
+			Map<Identifier, CraftingBenchBlockMenu.ActiveStashTabData> activeStashTabDataMap,
 			boolean isolated
 	) {
 
 		return new ExtendedMenuProvider<>() {
 			@Override
-			public CraftingBenchBlockScreenHandler.CraftingBenchBlockData getScreenOpeningData(ServerPlayer player) {
-				return new CraftingBenchBlockScreenHandler.CraftingBenchBlockData(
+			public CraftingBenchBlockMenu.CraftingBenchBlockData getScreenOpeningData(ServerPlayer player) {
+				return new CraftingBenchBlockMenu.CraftingBenchBlockData(
 						initialTab, new Object2ObjectOpenHashMap<>(activeCraftingTabDataMap), new Object2ObjectOpenHashMap<>(activeStashTabDataMap), isolated
 				);
 			}
@@ -326,7 +324,7 @@ public class RPGCraftingHelper {
 			@Nullable
 			@Override
 			public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
-				return new CraftingBenchBlockScreenHandler(syncId, playerInventory, initialTab, new HashMap<>(activeCraftingTabDataMap), new HashMap<>(activeStashTabDataMap), isolated);
+				return new CraftingBenchBlockMenu(syncId, playerInventory, initialTab, new HashMap<>(activeCraftingTabDataMap), new HashMap<>(activeStashTabDataMap), isolated);
 			}
 		};
 	}
@@ -389,7 +387,7 @@ public class RPGCraftingHelper {
 		};
 	}
 
-	public static void triggerAdvancementCriterion(ServerPlayer serverPlayerEntity, Map<Identifier, CraftingBenchBlockScreenHandler.ActiveCraftingTabData> activeCraftingTabDataMap) {
+	public static void triggerAdvancementCriterion(ServerPlayer serverPlayerEntity, Map<Identifier, CraftingBenchBlockMenu.ActiveCraftingTabData> activeCraftingTabDataMap) {
 		activeCraftingTabDataMap.forEach(((identifier, activeCraftingTabData) -> {
 			RPGCrafting.INTERACTED_WITH_RPG_CRAFTING_STATION.trigger(serverPlayerEntity, identifier, activeCraftingTabData.activeRPGCraftingBenchTab().level());
 		}));

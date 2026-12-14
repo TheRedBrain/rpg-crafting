@@ -5,7 +5,6 @@ import com.github.theredbrain.rpgcrafting.data.ActiveRPGCraftingBenchTab;
 import com.github.theredbrain.rpgcrafting.data.RPGCraftingBenchTab;
 import com.github.theredbrain.rpgcrafting.data.RPGStashTab;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
-import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerEntityMixin;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
@@ -24,7 +23,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
-import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.tuple.MutablePair;
@@ -32,77 +30,32 @@ import org.apache.commons.lang3.tuple.MutablePair;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
-public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
+public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 
-//	private static final int TAB_1 = 1;
-//	private static final int TAB_2 = 2;
-//	private static final int TAB_3 = 3;
-//	private static final int TAB_4 = 4;
-	//	private final BlockPos blockPos;
-//	private final boolean isStorageTabProviderInReach;
-//	private final boolean isTab1ProviderInReach;
-//	private final boolean isTab2ProviderInReach;
-//	private final boolean isTab3ProviderInReach;
-//	private final boolean isTab4ProviderInReach;
-//	private final boolean isStorageArea0ProviderInReach;
-//	private final boolean isStorageArea1ProviderInReach;
-//	private final boolean isStorageArea2ProviderInReach;
-//	private final boolean isStorageArea3ProviderInReach;
-//	private final boolean isStorageArea4ProviderInReach;
-//	private final int[] tabLevels;
-//	private final Map<Identifier, Integer> activeTabLevels = new HashMap<>();
 	private final Map<Identifier, ActiveCraftingTabData> activeTabsData = new HashMap<>();
 	private final Map<Identifier, ActiveStashTabData> activeStashTabsData = new HashMap<>();
 	private final List<MutablePair<Identifier, ActiveStashTabData>> visibleStashTabList = new ArrayList<>();
 	private final boolean isolated;
 	private final DataSlot stashTabIndex = DataSlot.standalone();
 	private final DataSlot shouldScreenCalculateCraftingStatus = DataSlot.standalone();
-//	private final Level world;
-//	private List<RecipeHolder<RPGCraftingRecipe>> rpgCraftingRecipesList = new ArrayList<>(List.of());
-//	private List<RecipeHolder<RPGCraftingRecipe>> tab1StandardCraftingRecipesIdentifierList = new ArrayList<>(List.of());
-//	private List<RecipeHolder<RPGCraftingRecipe>> tab1SpecialCraftingRecipesIdentifierList = new ArrayList<>(List.of());
-//	private List<RecipeHolder<RPGCraftingRecipe>> tab2StandardCraftingRecipesIdentifierList = new ArrayList<>(List.of());
-//	private List<RecipeHolder<RPGCraftingRecipe>> tab2SpecialCraftingRecipesIdentifierList = new ArrayList<>(List.of());
-//	private List<RecipeHolder<RPGCraftingRecipe>> tab3StandardCraftingRecipesIdentifierList = new ArrayList<>(List.of());
-//	private List<RecipeHolder<RPGCraftingRecipe>> tab3SpecialCraftingRecipesIdentifierList = new ArrayList<>(List.of());
-//	private List<RecipeHolder<RPGCraftingRecipe>> tab4StandardCraftingRecipesIdentifierList = new ArrayList<>(List.of());
-//	private List<RecipeHolder<RPGCraftingRecipe>> tab4SpecialCraftingRecipesIdentifierList = new ArrayList<>(List.of());
 	private final Identifier initialTab;
-//	private RecipeType currentRecipeType;
 	private final Inventory playerInventory;
 	private final SimpleContainer upgradedItemInventory;
-//	private final SimpleContainer craftingResultInventory;
-//	private final SimpleContainer craftingResultIngredientsInventory;
 
-	public CraftingBenchBlockScreenHandler(int syncId, Inventory playerInventory, CraftingBenchBlockData data) {
+	public CraftingBenchBlockMenu(int syncId, Inventory playerInventory, CraftingBenchBlockData data) {
 
 		this(syncId, playerInventory, data.initialTab, data.activeTabsData, data.activeStashTabsData, data.isolated);
 	}
 
-	public CraftingBenchBlockScreenHandler(int syncId, Inventory playerInventory, Identifier initialTab, Map<Identifier, ActiveCraftingTabData> activeTabsData, Map<Identifier, ActiveStashTabData> activeStashTabsData, boolean isolated) {
+	public CraftingBenchBlockMenu(int syncId, Inventory playerInventory, Identifier initialTab, Map<Identifier, ActiveCraftingTabData> activeTabsData, Map<Identifier, ActiveStashTabData> activeStashTabsData, boolean isolated) {
 		super(RPGCraftingMenuTypes.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, syncId);
 		this.playerInventory = playerInventory;
 //		this.world = playerInventory.player.level();
 //		this.blockPos = blockPos;
 		this.initialTab = initialTab;
-//		this.currentRecipeType = RecipeType.STANDARD;
-//		this.isStorageTabProviderInReach = (tabProvidersInReach & 1 << 0) != 0;
-//		this.isTab1ProviderInReach = (tabProvidersInReach & 1 << 1) != 0;
-//		this.isTab2ProviderInReach = (tabProvidersInReach & 1 << 2) != 0;
-//		this.isTab3ProviderInReach = (tabProvidersInReach & 1 << 3) != 0;
-//		this.isTab4ProviderInReach = (tabProvidersInReach & 1 << 4) != 0;
-//		this.isStorageArea0ProviderInReach = (storageProvidersInReach & 1 << 0) != 0;
-//		this.isStorageArea1ProviderInReach = (storageProvidersInReach & 1 << 1) != 0;
-//		this.isStorageArea2ProviderInReach = (storageProvidersInReach & 1 << 2) != 0;
-//		this.isStorageArea3ProviderInReach = (storageProvidersInReach & 1 << 3) != 0;
-//		this.isStorageArea4ProviderInReach = (storageProvidersInReach & 1 << 4) != 0;
-//		this.tabLevels = tabLevels;
-//		this.activeTabLevels.putAll(activeTabs);
 		this.activeTabsData.putAll(activeTabsData);
 		this.activeStashTabsData.putAll(activeStashTabsData);
 		this.visibleStashTabList.addAll(getOrderedStashTabList());
@@ -110,13 +63,6 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		this.upgradedItemInventory = new SimpleContainer(1);
 //		this.craftingResultInventory = new SimpleContainer(1);
 //		this.craftingResultIngredientsInventory = new SimpleContainer(8);
-
-		RPGCrafting.info("isolated: " + this.isolated);
-//		if (this.playerInventory.player instanceof ServerPlayer serverPlayerEntity) {
-//			RPGCraftingHelper.triggerAdvancementCriterion(serverPlayerEntity, tabProvidersInReach, tabLevels);
-//		}
-
-//		this.updateRPGCraftingRecipesList();
 
 		int i;
 		// hotbar 0 - 8
@@ -292,77 +238,13 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		return this.playerInventory;
 	}
 
-	//	public SimpleContainer getCraftingResultInventory() {
-//		return this.craftingResultInventory;
-//	}
-//
-//	public SimpleContainer getCraftingResultIngredientsInventory() {
-//		return this.craftingResultIngredientsInventory;
-//	}
-
-//	public boolean isStorageTabProviderInReach() {
-//		return this.isStorageTabProviderInReach;
-//	}
-//
-//	public boolean isTab1ProviderInReach() {
-//		return this.isTab1ProviderInReach;
-//	}
-//
-//	public boolean isTab2ProviderInReach() {
-//		return this.isTab2ProviderInReach;
-//	}
-//
-//	public boolean isTab3ProviderInReach() {
-//		return this.isTab3ProviderInReach;
-//	}
-//
-//	public boolean isTab4ProviderInReach() {
-//		return this.isTab4ProviderInReach;
-//	}
-//
-//	public boolean isStorageArea0ProviderInReach() {
-//		return this.isStorageArea0ProviderInReach;
-//	}
-//
-//	public boolean isStorageArea1ProviderInReach() {
-//		return this.isStorageArea1ProviderInReach;
-//	}
-//
-//	public boolean isStorageArea2ProviderInReach() {
-//		return this.isStorageArea2ProviderInReach;
-//	}
-//
-//	public boolean isStorageArea3ProviderInReach() {
-//		return this.isStorageArea3ProviderInReach;
-//	}
-//
-//	public boolean isStorageArea4ProviderInReach() {
-//		return this.isStorageArea4ProviderInReach;
-//	}
-
 	public boolean isolated() {
 		return this.isolated;
-	}
-
-	public boolean isStashTabActive() {
-		return !this.activeStashTabs.isEmpty();
 	}
 
 	public Identifier getInitialTab() {
 		return this.initialTab;
 	}
-
-//	public void setCurrentTab(Identifier currentTab) {
-//		this.currentTab = currentTab;
-//	}
-
-//	public RecipeType getCurrentRecipeType() {
-//		return this.currentRecipeType;
-//	}
-//
-//	public void setCurrentRecipeType(boolean isStandard) {
-//		this.currentRecipeType = isStandard ? RecipeType.STANDARD : RecipeType.SPECIAL;
-//	}
 	//endregion getter/setter
 
 	public List<MutablePair<Identifier, ActiveCraftingTabData>> getActiveCraftingTabList() {
@@ -460,87 +342,12 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		return new MultipleStackRecipeInput(craftingInputInventory.getItems(), craftingInputInventory.getContainerSize());
 	}
 
-//	public void updateRPGCraftingRecipesList() {
-//		this.rpgCraftingRecipesList.clear();
-//		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = this.world.recipeAccess().getSynchronizedRecipes().getAllOfType(RPGCraftingRecipeTypes.RPG_CRAFTING_RECIPE_TYPE).stream().toList();
-//		this.rpgCraftingRecipesList.addAll(newRecipeEntryList);
-//	}
-
-//	public void populateRecipeLists() {
-//		this.tab1StandardCraftingRecipesIdentifierList.clear();
-//		this.tab2StandardCraftingRecipesIdentifierList.clear();
-//		this.tab3StandardCraftingRecipesIdentifierList.clear();
-//		this.tab4StandardCraftingRecipesIdentifierList.clear();
-//		this.tab1SpecialCraftingRecipesIdentifierList.clear();
-//		this.tab2SpecialCraftingRecipesIdentifierList.clear();
-//		this.tab3SpecialCraftingRecipesIdentifierList.clear();
-//		this.tab4SpecialCraftingRecipesIdentifierList.clear();
-//
-//		MultipleStackRecipeInput craftingInputInventory = this.getCraftingInputInventory();
-//
-//		this.visibleTabsData.clear();
-//
-//		this.activeTabsData.forEach(((identifier, activeCraftingTabData) -> {
-//
-//			List<VisibleRPGCraftingRecipe> newStandardRecipeList = new ArrayList<>();
-//			List<VisibleRPGCraftingRecipe> newSpecialRecipeList = new ArrayList<>();
-//			activeCraftingTabData.standardVisibleRPGCraftingRecipeList.forEach((visibleRPGCraftingRecipe -> {
-//				if (visibleRPGCraftingRecipe.matches(craftingInputInventory) || RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get()) { // TODO convert server config settings to tab settings
-//					newStandardRecipeList.add(visibleRPGCraftingRecipe);
-//				}
-//			}));
-//			activeCraftingTabData.specialVisibleRPGCraftingRecipeList.forEach((visibleRPGCraftingRecipe -> {
-//				if (visibleRPGCraftingRecipe.matches(craftingInputInventory) || RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get()) {
-//					newSpecialRecipeList.add(visibleRPGCraftingRecipe);
-//				}
-//			}));
-//			this.visibleTabsData.put(identifier, new ActiveCraftingTabData(activeCraftingTabData.activeRPGCraftingBenchTab, newStandardRecipeList, newSpecialRecipeList));
-//			RPGCraftingRecipe rpgCraftingRecipe = rpgCraftingRecipeEntry.value();
-//			Optional<RPGCraftingRecipe.RPGRecipeCategory> optionalRPGRecipeCategory = rpgCraftingRecipe.recipeCategory;
-//			if (optionalRPGRecipeCategory.isEmpty()) {
-//				continue;
-//			}
-//			Identifier tabIdentifier = optionalRPGRecipeCategory.get().tabIdentifier();
-//			ActiveCraftingTabData activeCraftingTabData = this.activeTabsData.get(tabIdentifier);
-//			int tab = rpgCraftingRecipe.tab;
-//			int level = rpgCraftingRecipe.level;
-//			RecipeType recipeType = RecipeType.valueOf(rpgCraftingRecipe.recipeType);
-//			if ((!this.isolated || this.currentTab == 1) && tab == TAB_1 && this.tabLevels[0] >= level) {
-//				if (recipeType == RecipeType.STANDARD) {
-//					this.tab1StandardCraftingRecipesIdentifierList.add(rpgCraftingRecipeEntry);
-//				} else if (rpgCraftingRecipeEntry.value().matches(craftingInputInventory, world) || RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get()) {
-//					this.tab1SpecialCraftingRecipesIdentifierList.add(rpgCraftingRecipeEntry);
-//				}
-//			} else if ((!this.isolated || this.currentTab == 2) && tab == TAB_2 && this.tabLevels[1] >= level) {
-//				if (recipeType == RecipeType.STANDARD) {
-//					this.tab2StandardCraftingRecipesIdentifierList.add(rpgCraftingRecipeEntry);
-//				} else if (rpgCraftingRecipeEntry.value().matches(craftingInputInventory, world) || RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get()) {
-//					this.tab2SpecialCraftingRecipesIdentifierList.add(rpgCraftingRecipeEntry);
-//				}
-//			} else if ((!this.isolated || this.currentTab == 3) && tab == TAB_3 && this.tabLevels[2] >= level) {
-//				if (recipeType == RecipeType.STANDARD) {
-//					this.tab3StandardCraftingRecipesIdentifierList.add(rpgCraftingRecipeEntry);
-//				} else if (rpgCraftingRecipeEntry.value().matches(craftingInputInventory, world) || RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get()) {
-//					this.tab3SpecialCraftingRecipesIdentifierList.add(rpgCraftingRecipeEntry);
-//				}
-//			} else if ((!this.isolated || this.currentTab == 4) && tab == TAB_4 && this.tabLevels[3] >= level) {
-//				if (recipeType == RecipeType.STANDARD) {
-//					this.tab4StandardCraftingRecipesIdentifierList.add(rpgCraftingRecipeEntry);
-//				} else if (rpgCraftingRecipeEntry.value().matches(craftingInputInventory, world) || RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get()) {
-//					this.tab4SpecialCraftingRecipesIdentifierList.add(rpgCraftingRecipeEntry);
-//				}
-//			}
-//		}));
-//	}
-
 	public record ActiveCraftingTabData(
 
 			ActiveRPGCraftingBenchTab activeRPGCraftingBenchTab,
 			List<VisibleRPGCraftingRecipe> standardVisibleRPGCraftingRecipeList,
 			List<VisibleRPGCraftingRecipe> specialVisibleRPGCraftingRecipeList
 	) {
-
-//		public static ActiveCraftingTabData DEFAULT = new ActiveCraftingTabData(0, List.of(), List.of());
 
 		public static final StreamCodec<RegistryFriendlyByteBuf, ActiveCraftingTabData> STREAM_CODEC = StreamCodec.ofMember(ActiveCraftingTabData::write, ActiveCraftingTabData::new);
 
@@ -585,11 +392,9 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 	}
 
 	public record CraftingBenchBlockData(
-//			BlockPos blockPos,
 			Identifier initialTab,
 			Object2ObjectOpenHashMap<Identifier, ActiveCraftingTabData> activeTabsData,
 			Object2ObjectOpenHashMap<Identifier, ActiveStashTabData> activeStashTabsData,
-//			List<RecipeEntry<RPGCraftingRecipe>> recipeEntryList,
 			boolean isolated
 	) {
 
@@ -597,12 +402,7 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 
 		public CraftingBenchBlockData(RegistryFriendlyByteBuf registryByteBuf) {
 			this(
-//					registryByteBuf.readBlockPos(),
 					Identifier.STREAM_CODEC.decode(registryByteBuf),
-//					registryByteBuf.readByte(),
-//					registryByteBuf.readByte(),
-//					registryByteBuf.readVarIntArray(),
-//					ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.INT).decode(registryByteBuf),
 					ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveCraftingTabData.STREAM_CODEC).decode(registryByteBuf),
 					ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveStashTabData.STREAM_CODEC).decode(registryByteBuf),
 					registryByteBuf.readBoolean()
@@ -610,16 +410,9 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		}
 
 		private void write(RegistryFriendlyByteBuf registryByteBuf) {
-//			registryByteBuf.writeBlockPos(blockPos);
-//			registryByteBuf.writeInt(this.initialTab);
 			Identifier.STREAM_CODEC.encode(registryByteBuf, this.initialTab);
-//			registryByteBuf.writeByte(this.tabProvidersInReach);
-//			registryByteBuf.writeByte(this.storageProvidersInReach);
-//			registryByteBuf.writeVarIntArray(this.tabLevels);
-//			ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.INT).encode((ByteBuf) registryByteBuf, (Object2ObjectOpenHashMap<Identifier, Integer>) this.activeTabs);
 			ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveCraftingTabData.STREAM_CODEC).encode(registryByteBuf, this.activeTabsData);
 			ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveStashTabData.STREAM_CODEC).encode(registryByteBuf, this.activeStashTabsData);
-//			registryByteBuf.writeCollection(this.recipeEntryList, RecipeEntry<RPGCraftingRecipe>.PACKET_CODEC);
 			registryByteBuf.writeBoolean(this.isolated);
 		}
 
@@ -642,13 +435,5 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		}
 
 		public static final Codec<RecipeType> CODEC = Codec.STRING.xmap(RecipeType::valueOf, Enum::name);
-
-//		public static Optional<RecipeType> byName(String name) {
-//			return Arrays.stream(RecipeType.values()).filter(recipeType -> recipeType.getSerializedName().equals(name)).findFirst();
-//		}
-//
-//		public Component asText() {
-//			return Component.translatable("gui.crafting_bench_block.recipeType." + this.name);
-//		}
 	}
 }
