@@ -7,7 +7,8 @@ import net.minecraft.world.level.block.Block;
 
 public class RPGCraftingTags {
 
-	public static TagKey<Block> OPENS_RPG_CRAFTING_SCREEN_ON_INTERACTION = TagKey.create(Registries.BLOCK, RPGCrafting.identifier("opens_rpg_crafting_screen_on_interaction"));
+	public static final TagKey<Block> OPENS_RPG_CRAFTING_SCREEN_ON_INTERACTION = TagKey.create(Registries.BLOCK, RPGCrafting.identifier("opens_rpg_crafting_screen_on_interaction"));
+	public static final TagKey<Block> STASH_TAB_PROVIDER_BLOCKS_ENDER_CHEST = TagKey.create(Registries.BLOCK, RPGCrafting.identifier("stash_tab_provider_blocks/ender_chest"));
 
 	public static void bootstrap() {}
 }

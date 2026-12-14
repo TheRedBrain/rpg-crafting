@@ -12,8 +12,6 @@ import com.github.theredbrain.rpgcrafting.network.packet.ToggleReverseRecipeList
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleReverseRecipeListSortingPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleShowUnaffordableRecipesPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleShowUnaffordableRecipesPacketReceiver;
-import com.github.theredbrain.rpgcrafting.network.packet.ToggleUpgradedItemSlotPacket;
-import com.github.theredbrain.rpgcrafting.network.packet.ToggleUpgradedItemSlotPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleUseStashForCraftingPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleUseStashForCraftingPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateCraftingBenchScreenHandlerPropertyPacket;
@@ -22,6 +20,8 @@ import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScree
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerPropertyPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerSelectedRecipePacket;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerSelectedRecipePacketReceiver;
+import com.github.theredbrain.rpgcrafting.network.packet.UpdateRPGCraftingBenchSlotsPacket;
+import com.github.theredbrain.rpgcrafting.network.packet.UpdateRPGCraftingBenchSlotsPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateRecipeListScreenHandlerPropertyPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateRecipeListScreenHandlerPropertyPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateRecipeListScreenHandlerSelectedRecipePacket;
@@ -38,9 +38,6 @@ public class RPGCraftingServerPackets {
 		PayloadTypeRegistry.serverboundPlay().register(ToggleShowUnaffordableRecipesPacket.PACKET_ID, ToggleShowUnaffordableRecipesPacket.PACKET_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ToggleShowUnaffordableRecipesPacket.PACKET_ID, new ToggleShowUnaffordableRecipesPacketReceiver());
 
-		PayloadTypeRegistry.serverboundPlay().register(ToggleUpgradedItemSlotPacket.PACKET_ID, ToggleUpgradedItemSlotPacket.PACKET_CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(ToggleUpgradedItemSlotPacket.PACKET_ID, new ToggleUpgradedItemSlotPacketReceiver());
-
 		PayloadTypeRegistry.serverboundPlay().register(CraftFromCraftingBenchPacket.PACKET_ID, CraftFromCraftingBenchPacket.PACKET_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(CraftFromCraftingBenchPacket.PACKET_ID, new CraftFromCraftingBenchPacketReceiver());
 
@@ -55,6 +52,9 @@ public class RPGCraftingServerPackets {
 
 		PayloadTypeRegistry.serverboundPlay().register(ToggleUseStashForCraftingPacket.PACKET_ID, ToggleUseStashForCraftingPacket.PACKET_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ToggleUseStashForCraftingPacket.PACKET_ID, new ToggleUseStashForCraftingPacketReceiver());
+
+		PayloadTypeRegistry.serverboundPlay().register(UpdateRPGCraftingBenchSlotsPacket.PACKET_ID, UpdateRPGCraftingBenchSlotsPacket.PACKET_CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(UpdateRPGCraftingBenchSlotsPacket.PACKET_ID, new UpdateRPGCraftingBenchSlotsPacketReceiver());
 
 		PayloadTypeRegistry.serverboundPlay().register(UpdateCraftingBenchScreenHandlerPropertyPacket.PACKET_ID, UpdateCraftingBenchScreenHandlerPropertyPacket.PACKET_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(UpdateCraftingBenchScreenHandlerPropertyPacket.PACKET_ID, new UpdateCraftingBenchScreenHandlerPropertyPacketReceiver());

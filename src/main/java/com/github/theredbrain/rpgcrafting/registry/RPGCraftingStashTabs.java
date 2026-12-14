@@ -5,9 +5,7 @@ import com.github.theredbrain.rpgcrafting.data.RPGCraftingBenchTab;
 import com.github.theredbrain.rpgcrafting.data.RPGStashEnderChestTab;
 import com.github.theredbrain.rpgcrafting.data.RPGStashTab;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 
@@ -32,11 +30,10 @@ public class RPGCraftingStashTabs {
 								List.of(),
 								true
 						),
-						RPGCrafting.identifier(""),
-						RPGCrafting.identifier("")
+						RPGCrafting.identifier("textures/gui/container/rpg_crafting/default_stash_background.png")
 				),
-				Optional.of(RPGCrafting.HAND_CRAFTING_LEVEL_KEY),
-				TagKey.create(Registries.BLOCK, RPGCrafting.identifier("stash_tab_provider_blocks/ender_chest"))
+				Optional.empty(),
+				RPGCraftingTags.STASH_TAB_PROVIDER_BLOCKS_ENDER_CHEST
 		));
 	}
 

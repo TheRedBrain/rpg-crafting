@@ -2,9 +2,12 @@ package com.github.theredbrain.rpgcrafting.screen;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.data.ActiveRPGCraftingBenchTab;
+import com.github.theredbrain.rpgcrafting.data.RPGCraftingBenchTab;
+import com.github.theredbrain.rpgcrafting.data.RPGStashTab;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerEntityMixin;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
 import com.github.theredbrain.rpgcrafting.screen.slot.RPGCraftingResultSlot;
 import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
@@ -54,10 +57,10 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 //	private final int[] tabLevels;
 //	private final Map<Identifier, Integer> activeTabLevels = new HashMap<>();
 	private final Map<Identifier, ActiveCraftingTabData> activeTabsData = new HashMap<>();
-	private final Map<Identifier, ActiveCraftingTabData> visibleTabsData = new HashMap<>();
-	private final Set<Identifier> activeStashTabs = new HashSet<>();
+	private final Map<Identifier, ActiveStashTabData> activeStashTabsData = new HashMap<>();
+	private final List<MutablePair<Identifier, ActiveStashTabData>> visibleStashTabList = new ArrayList<>();
 	private final boolean isolated;
-//	private final DataSlot selectedRecipe = DataSlot.standalone();
+	private final DataSlot stashTabIndex = DataSlot.standalone();
 	private final DataSlot shouldScreenCalculateCraftingStatus = DataSlot.standalone();
 //	private final Level world;
 //	private List<RecipeHolder<RPGCraftingRecipe>> rpgCraftingRecipesList = new ArrayList<>(List.of());
@@ -72,18 +75,16 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 	private final Identifier initialTab;
 //	private RecipeType currentRecipeType;
 	private final Inventory playerInventory;
-	private final PlayerEnderChestContainer enderChestInventory;
 	private final SimpleContainer upgradedItemInventory;
-	private final SimpleContainer stashInventory;
 //	private final SimpleContainer craftingResultInventory;
 //	private final SimpleContainer craftingResultIngredientsInventory;
 
 	public CraftingBenchBlockScreenHandler(int syncId, Inventory playerInventory, CraftingBenchBlockData data) {
 
-		this(syncId, playerInventory, playerInventory.player.getEnderChestInventory(), ((DuckPlayerEntityMixin) playerInventory.player).rpgcrafting$getStashInventory(), data.initialTab, data.activeTabsData, data.activeStashTabs, data.isolated);
+		this(syncId, playerInventory, data.initialTab, data.activeTabsData, data.activeStashTabsData, data.isolated);
 	}
 
-	public CraftingBenchBlockScreenHandler(int syncId, Inventory playerInventory, PlayerEnderChestContainer enderChestInventory, SimpleContainer stashInventory, Identifier initialTab, Map<Identifier, ActiveCraftingTabData> activeTabsData,  Set<Identifier> activeStashTabs, boolean isolated) {
+	public CraftingBenchBlockScreenHandler(int syncId, Inventory playerInventory, Identifier initialTab, Map<Identifier, ActiveCraftingTabData> activeTabsData, Map<Identifier, ActiveStashTabData> activeStashTabsData, boolean isolated) {
 		super(RPGCraftingMenuTypes.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, syncId);
 		this.playerInventory = playerInventory;
 //		this.world = playerInventory.player.level();
@@ -103,10 +104,9 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 //		this.tabLevels = tabLevels;
 //		this.activeTabLevels.putAll(activeTabs);
 		this.activeTabsData.putAll(activeTabsData);
-		this.activeStashTabs.addAll(activeStashTabs);
+		this.activeStashTabsData.putAll(activeStashTabsData);
+		this.visibleStashTabList.addAll(getOrderedStashTabList());
 		this.isolated = isolated;
-		this.enderChestInventory = enderChestInventory;
-		this.stashInventory = stashInventory;
 		this.upgradedItemInventory = new SimpleContainer(1);
 //		this.craftingResultInventory = new SimpleContainer(1);
 //		this.craftingResultIngredientsInventory = new SimpleContainer(8);
@@ -131,42 +131,26 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		}
 		// upgraded item slot 36
 		this.addSlot(new RPGCraftingResultSlot(this.upgradedItemInventory, 0, 131, 117));
-//		// stash area 0: 36 - 41
-//		for (i = 0; i < 6; ++i) {
-//			this.addSlot(new Slot(enderChestInventory, i, 170 + i * 18, 19));
-//		}
-//		// stash area 1: 42 - 49
-//		for (i = 0; i < 2; ++i) {
-//			for (int j = 0; j < 4; ++j) {
-//				this.addSlot(new Slot(stashInventory, j + i * 4, 206 + j * 18, 42 + i * 18));
-//			}
-//		}
-//		// stash area 2: 50 - 61
-//		for (i = 0; i < 3; ++i) {
-//			for (int j = 0; j < 4; ++j) {
-//				this.addSlot(new Slot(stashInventory, 8 + j + i * 4, 206 + j * 18, 83 + i * 18));
-//			}
-//		}
-//		// stash area 3: 62 - 75
-//		for (i = 0; i < 2; ++i) {
-//			for (int j = 0; j < 7; ++j) {
-//				this.addSlot(new Slot(stashInventory, 20 + j + i * 7, 69 + j * 18, 42 + i * 18));
-//			}
-//		}
-//		// stash area 4: 76 - 96
-//		for (i = 0; i < 3; ++i) {
-//			for (int j = 0; j < 7; ++j) {
-//				this.addSlot(new Slot(enderChestInventory, 6 + j + i * 7, 69 + j * 18, 83 + i * 18));
-//			}
-//		}
 
-//		// crafting result slots 97
+//		// crafting result slots 37
 //		this.addSlot(new RPGCraftingResultSlot(this.craftingResultInventory, 0, 135, 22));
 //
-//		// crafting ingredient slots 98 - 105
+//		// crafting ingredient slots 38 - 45
 //		for (i = 0; i < this.craftingResultIngredientsInventory.getContainerSize(); ++i) {
 //			this.addSlot(new RPGCraftingResultSlot(this.craftingResultIngredientsInventory, i, 135 + (i * 18), 92));
 //		}
+
+		for (i = 0; i < this.visibleStashTabList.size(); i++) {
+			MutablePair<Identifier, ActiveStashTabData> pair = this.visibleStashTabList.get(i);
+			RPGStashTab rpgStashTab = RPGStashTab.getRPGStashTab(pair.left);
+			if (rpgStashTab != null) {
+				Container stashContainer = rpgStashTab.getContainer(this.playerInventory.player);
+				for (int j = 0; j < pair.right.containerSize; j++) {
+					int m = (j / 9);
+					this.addSlot(new Slot(stashContainer, j, 62 + (j - (m * 9)) * 18, 38 + (m * 18)));
+				}
+			}
+		}
 
 		// Inventory Size Attributes compatibility
 		int activeHotbarSize = RPGCrafting.getActiveHotbarSize(playerInventory.player);
@@ -178,11 +162,9 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 			((SlotCustomization) this.slots.get(i)).slotcustomizationapi$setDisabledOverride(i >= 9 + activeInventorySize);
 		}
 
-//		this.addDataSlot(this.selectedRecipe);
-//		this.selectedRecipe.set(-1);
+		this.addDataSlot(this.stashTabIndex);
 		this.addDataSlot(this.shouldScreenCalculateCraftingStatus);
-		this.shouldScreenCalculateCraftingStatus.set(0);
-//		this.populateRecipeLists();
+		this.updateSlots(this.playerInventory.player, initialTab.equals(RPGCraftingBenchTab.STASH_TAB_IDENTIFIER) ? 0 : -1, !initialTab.equals(RPGCraftingBenchTab.STASH_TAB_IDENTIFIER) && this.activeTabsData.get(initialTab).activeRPGCraftingBenchTab.enableUpgradeItemSlot(), true);
 	}
 
 	@Override
@@ -257,54 +239,57 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		}
 	}
 
-	public void toggleUpgradedItemContainer(final Player player, boolean enableSlot) {
-		if (enableSlot) {
-			((SlotCustomization)this.slots.get(36)).slotcustomizationapi$setDisabledOverride(true);
-		} else {
-			if (!player.level().isClientSide()) {
-				this.clearContainer(player, this.getUpgradedItemInventory());
-			}
-			((SlotCustomization)this.slots.get(36)).slotcustomizationapi$setDisabledOverride(false);
+	public void updateSlots(final Player player, final int stashTabIndex, final boolean enableUpgradedItemSlot, boolean initialize) {
+		boolean isClientSide = player.level().isClientSide();
+		int slotIndex = 36;
+		for (int i = slotIndex; i < this.slots.size(); i++) {
+			((SlotCustomization) this.slots.get(i)).slotcustomizationapi$setDisabledOverride(true);
 		}
-		this.shouldScreenCalculateCraftingStatus.set(1);
+
+		if ((stashTabIndex >= 0 && stashTabIndex < this.visibleStashTabList.size() || !enableUpgradedItemSlot) && !isClientSide) {
+			this.clearContainer(player, this.getUpgradedItemInventory());
+		}
+
+		slotIndex = 37;
+		if (stashTabIndex >= 0 && stashTabIndex < this.visibleStashTabList.size()) {
+			for (int i = 0; i < this.visibleStashTabList.size(); i++) {
+
+				MutablePair<Identifier, ActiveStashTabData> pair = this.visibleStashTabList.get(i);
+				RPGStashTab rpgStashTab = RPGStashTab.getRPGStashTab(pair.left);
+				if (rpgStashTab != null) {
+					if (stashTabIndex == i) {
+						for (int j = 0; j < Math.min(pair.right.visibleSlots, pair.right.containerSize); j++) {
+							if (slotIndex + j < this.slots.size()) {
+
+								((SlotCustomization) this.slots.get(slotIndex + j)).slotcustomizationapi$setDisabledOverride(false);
+							}
+						}
+						break;
+					} else {
+						slotIndex += pair.right.containerSize;
+					}
+				}
+			}
+			if (!isClientSide) {
+				this.stashTabIndex.set(stashTabIndex);
+			}
+		} else if(!isClientSide) {
+			this.stashTabIndex.set(-1);
+
+			((SlotCustomization) this.slots.get(36)).slotcustomizationapi$setDisabledOverride(!enableUpgradedItemSlot);
+		}
+		if (!isClientSide) {
+			this.shouldScreenCalculateCraftingStatus.set(initialize ? 0 : 1);
+		}
 	}
 
 	//region getter/setter
-
-//	public int[] getTabLevels() {
-//		return tabLevels;
-//	}
-
-//	public int getSelectedRecipe() {
-//		return this.selectedRecipe.get();
-//	}
-//
-//	public void setSelectedRecipe(int newSelectedRecipe) {
-//		this.selectedRecipe.set(newSelectedRecipe);
-//	}
-
-	public PlayerEnderChestContainer getEnderChestInventory() {
-		return this.enderChestInventory;
-	}
-
 	public SimpleContainer getUpgradedItemInventory() {
 		return this.upgradedItemInventory;
 	}
 
-	public SimpleContainer getStashInventory() {
-		return this.stashInventory;
-	}
-
 	public Inventory getPlayerInventory() {
 		return this.playerInventory;
-	}
-
-	public Map<Identifier, ActiveCraftingTabData> getActiveTabsData() {
-		return this.activeTabsData;
-	}
-
-	public Map<Identifier, ActiveCraftingTabData> getVisibleTabsData() {
-		return this.visibleTabsData;
 	}
 
 	//	public SimpleContainer getCraftingResultInventory() {
@@ -391,13 +376,24 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		return activeCraftingTabList;
 	}
 
-//	public List<VisibleRPGCraftingRecipe> getCurrentCraftingRecipesList() {
-//		ActiveCraftingTabData activeCraftingTabData = this.visibleTabsData.get(this.currentTab);
-//		if (activeCraftingTabData != null) {
-//			return this.currentRecipeType == RecipeType.SPECIAL ? activeCraftingTabData.specialVisibleRPGCraftingRecipeList : activeCraftingTabData.standardVisibleRPGCraftingRecipeList;
-//		}
-//		return List.of();
-//	}
+	public List<MutablePair<Identifier, ActiveStashTabData>> getOrderedStashTabList() {
+		List<MutablePair<Identifier, ActiveStashTabData>> visibleStashTabList = new ArrayList<>();
+		List<Identifier> sortedKeyList = this.activeStashTabsData.keySet().stream().sorted(Comparator.naturalOrder()).toList();
+		for (Identifier identifier : sortedKeyList) {
+			if (this.activeStashTabsData.containsKey(identifier)) {
+				visibleStashTabList.add(new MutablePair<>(identifier, this.activeStashTabsData.get(identifier)));
+			}
+		}
+		return visibleStashTabList;
+	}
+
+	public List<MutablePair<Identifier, ActiveStashTabData>> getVisibleStashTabList() {
+		return this.visibleStashTabList;
+	}
+
+	public int getStashTabIndex() {
+		return this.stashTabIndex.get();
+	}
 
 	public int shouldScreenCalculateCraftingStatus() {
 		return this.shouldScreenCalculateCraftingStatus.get();
@@ -407,32 +403,31 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		this.shouldScreenCalculateCraftingStatus.set(shouldScreenCalculateCraftingStatus);
 	}
 
-	// TODO stash tabs
 	public MultipleStackRecipeInput getCraftingInputInventory() {
 
-		int playerHotbarSize = RPGCrafting.getActiveHotbarSize(playerInventory.player);
+		int playerHotbarSize = RPGCrafting.getActiveHotbarSize(this.playerInventory.player);
 
-		int playerInventorySize = RPGCrafting.getActiveInventorySize(playerInventory.player);
+		int playerInventorySize = RPGCrafting.getActiveInventorySize(this.playerInventory.player);
 
-//		int stash0InventorySize = useStashForCrafting && this.isStorageArea0ProviderInReach ? 6 : 0;
-//
-//		int stash1InventorySize = useStashForCrafting && this.isStorageArea1ProviderInReach ? 8 : 0;
-//
-//		int stash2InventorySize = useStashForCrafting && this.isStorageArea2ProviderInReach ? 12 : 0;
-//
-//		int stash3InventorySize = useStashForCrafting && this.isStorageArea3ProviderInReach ? 14 : 0;
-//
-//		int stash4InventorySize = useStashForCrafting && this.isStorageArea4ProviderInReach ? 21 : 0;
+		boolean useStashForCrafting = RPGCraftingDataAttachments.getUseStashForCraftingDataAttachment(this.playerInventory.player);
+
+		int stashSize = 0;
+
+		if (useStashForCrafting) {
+			for (int i = 0; i < this.visibleStashTabList.size(); i++) {
+				MutablePair<Identifier, ActiveStashTabData> pair = this.visibleStashTabList.get(i);
+				RPGStashTab rpgStashTab = RPGStashTab.getRPGStashTab(pair.left);
+				if (rpgStashTab != null) {
+					stashSize += pair.right.containerSize;
+				}
+			}
+		}
 
 		SimpleContainer craftingInputInventory = new SimpleContainer(
 				1
 						+ playerHotbarSize
 						+ playerInventorySize
-//						+ stash0InventorySize
-//						+ stash1InventorySize
-//						+ stash2InventorySize
-//						+ stash3InventorySize
-//						+ stash4InventorySize
+						+ stashSize
 		);
 
 		craftingInputInventory.setItem(0, this.getUpgradedItemInventory().getItem(0).copy());
@@ -448,29 +443,19 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 		}
 		k = k + playerInventorySize;
 
-//		for (j = 0; j < stash0InventorySize; j++) {
-//			craftingInputInventory.setItem(k + j, this.getEnderChestInventory().getItem(j).copy());
-//		}
-//		k = k + stash0InventorySize;
-//
-//		for (j = 0; j < stash1InventorySize; j++) {
-//			craftingInputInventory.setItem(k + j, this.getStashInventory().getItem(j).copy());
-//		}
-//		k = k + stash1InventorySize;
-//
-//		for (j = 0; j < stash2InventorySize; j++) {
-//			craftingInputInventory.setItem(k + j, this.getStashInventory().getItem(8 + j).copy());
-//		}
-//		k = k + stash2InventorySize;
-//
-//		for (j = 0; j < stash3InventorySize; j++) {
-//			craftingInputInventory.setItem(k + j, this.getStashInventory().getItem(20 + j).copy());
-//		}
-//		k = k + stash3InventorySize;
-//
-//		for (j = 0; j < stash4InventorySize; j++) {
-//			craftingInputInventory.setItem(k + j, this.getEnderChestInventory().getItem(6 + j).copy());
-//		}
+		if (useStashForCrafting) {
+			for (int i = 0; i < this.visibleStashTabList.size(); i++) {
+				MutablePair<Identifier, ActiveStashTabData> pair = this.visibleStashTabList.get(i);
+				RPGStashTab rpgStashTab = RPGStashTab.getRPGStashTab(pair.left);
+				if (rpgStashTab != null) {
+					Container stashContainer = rpgStashTab.getContainer(this.playerInventory.player);
+					for (j = 0; j < pair.right.containerSize; j++) {
+						craftingInputInventory.setItem(k + j, stashContainer.getItem(j).copy());
+					}
+					k = k + pair.right.containerSize;
+				}
+			}
+		}
 
 		return new MultipleStackRecipeInput(craftingInputInventory.getItems(), craftingInputInventory.getContainerSize());
 	}
@@ -575,11 +560,35 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 
 	}
 
+	public record ActiveStashTabData(
+			RPGStashTab.Display display,
+			int containerSize,
+			int visibleSlots
+	) {
+
+		public static final StreamCodec<RegistryFriendlyByteBuf, ActiveStashTabData> STREAM_CODEC = StreamCodec.ofMember(ActiveStashTabData::write, ActiveStashTabData::new);
+
+		public ActiveStashTabData(RegistryFriendlyByteBuf registryByteBuf) {
+			this(
+					RPGStashTab.Display.STREAM_CODEC.decode(registryByteBuf),
+					ByteBufCodecs.INT.decode(registryByteBuf),
+					ByteBufCodecs.INT.decode(registryByteBuf)
+			);
+		}
+
+		private void write(RegistryFriendlyByteBuf registryByteBuf) {
+			RPGStashTab.Display.STREAM_CODEC.encode(registryByteBuf, this.display);
+			ByteBufCodecs.INT.encode(registryByteBuf, this.containerSize);
+			ByteBufCodecs.INT.encode(registryByteBuf, this.visibleSlots);
+		}
+
+	}
+
 	public record CraftingBenchBlockData(
 //			BlockPos blockPos,
 			Identifier initialTab,
 			Object2ObjectOpenHashMap<Identifier, ActiveCraftingTabData> activeTabsData,
-			HashSet<Identifier> activeStashTabs,
+			Object2ObjectOpenHashMap<Identifier, ActiveStashTabData> activeStashTabsData,
 //			List<RecipeEntry<RPGCraftingRecipe>> recipeEntryList,
 			boolean isolated
 	) {
@@ -595,7 +604,7 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 //					registryByteBuf.readVarIntArray(),
 //					ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.INT).decode(registryByteBuf),
 					ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveCraftingTabData.STREAM_CODEC).decode(registryByteBuf),
-					new HashSet<>(Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(registryByteBuf)),
+					ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveStashTabData.STREAM_CODEC).decode(registryByteBuf),
 					registryByteBuf.readBoolean()
 			);
 		}
@@ -609,7 +618,7 @@ public class CraftingBenchBlockScreenHandler extends AbstractContainerMenu {
 //			registryByteBuf.writeVarIntArray(this.tabLevels);
 //			ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.INT).encode((ByteBuf) registryByteBuf, (Object2ObjectOpenHashMap<Identifier, Integer>) this.activeTabs);
 			ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveCraftingTabData.STREAM_CODEC).encode(registryByteBuf, this.activeTabsData);
-			Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(registryByteBuf, this.activeStashTabs.stream().toList());
+			ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveStashTabData.STREAM_CODEC).encode(registryByteBuf, this.activeStashTabsData);
 //			registryByteBuf.writeCollection(this.recipeEntryList, RecipeEntry<RPGCraftingRecipe>.PACKET_CODEC);
 			registryByteBuf.writeBoolean(this.isolated);
 		}

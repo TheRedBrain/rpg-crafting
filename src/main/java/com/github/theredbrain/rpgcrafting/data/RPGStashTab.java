@@ -6,6 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -37,35 +40,69 @@ public abstract class RPGStashTab {
 	public record Display(
 			ItemStackTemplate displayStack,
 			RPGCraftingBenchTab.Display.Label title,
-			RPGCraftingBenchTab.Display.Label tabButtonLabel,
-			Identifier backgroundTextureIdentifier,
-			Identifier isolatedBackgroundTextureIdentifier
+			RPGCraftingBenchTab.Display.Label tabButtonTooltipLabel,
+			Identifier backgroundTextureIdentifier
 	) {
 		public static final Codec<Display> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ItemStackTemplate.CODEC.fieldOf("display_stack").forGetter(x -> x.displayStack),
 				RPGCraftingBenchTab.Display.Label.CODEC.fieldOf("title").forGetter(x -> x.title),
-				RPGCraftingBenchTab.Display.Label.CODEC.fieldOf("tab_button_label").forGetter(x -> x.tabButtonLabel),
-				Identifier.CODEC.fieldOf("background_texture_identifier").forGetter(x -> x.backgroundTextureIdentifier),
-				Identifier.CODEC.fieldOf("isolated_background_texture_identifier").forGetter(x -> x.isolatedBackgroundTextureIdentifier)
+				RPGCraftingBenchTab.Display.Label.CODEC.fieldOf("tab_button_tooltip_label").forGetter(x -> x.tabButtonTooltipLabel),
+				Identifier.CODEC.fieldOf("background_texture_identifier").forGetter(x -> x.backgroundTextureIdentifier)
 		).apply(instance, Display::new));
 
+		public static final StreamCodec<RegistryFriendlyByteBuf, Display> STREAM_CODEC = StreamCodec.ofMember(Display::write, Display::new);
+
+		public Display(final RegistryFriendlyByteBuf registryByteBuf) {
+			this(
+					ItemStackTemplate.STREAM_CODEC.decode(registryByteBuf),
+					RPGCraftingBenchTab.Display.Label.STREAM_CODEC.decode(registryByteBuf),
+					RPGCraftingBenchTab.Display.Label.STREAM_CODEC.decode(registryByteBuf),
+					Identifier.STREAM_CODEC.decode(registryByteBuf)
+			);
+		}
+
+		private void write(final FriendlyByteBuf registryByteBuf) {
+			ItemStackTemplate.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.displayStack);
+			RPGCraftingBenchTab.Display.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.title);
+			RPGCraftingBenchTab.Display.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.tabButtonTooltipLabel);
+			Identifier.STREAM_CODEC.encode(registryByteBuf, this.backgroundTextureIdentifier);
+		}
+
+	}
+
+	public Display getDisplay() {
+		return this.display;
+	}
+
+	public Optional<ResourceKey<Attribute>> getStashTabSizeAttribute() {
+		return this.stashTabSizeAttribute;
 	}
 
 	public TagKey<Block> getTabProviderBlocks() {
 		return this.tabProviderBlocks;
 	}
 
+//	@Nullable
+//	public static RPGStashTab getRPGStashTab(final RegistryAccess registryAccess, final Identifier identifier) {
+//		RPGStashTab rpgStashTab = null;
+//		Optional<Registry<RPGStashTab>> optionalRPGStashTabRegistry = registryAccess.lookup(RPGCraftingRegistries.RPG_STASH_TAB_REGISTRY_KEY);
+//		if (optionalRPGStashTabRegistry.isPresent()) {
+//			Optional<Holder.Reference<RPGStashTab>> optionalRPGStashTabReference = optionalRPGStashTabRegistry.get().get(identifier);
+//			if (optionalRPGStashTabReference.isPresent()) {
+//				rpgStashTab = optionalRPGStashTabReference.get().value();
+//			}
+//		}
+//		return rpgStashTab;
+//	}
+
 	@Nullable
-	public static RPGStashTab getRPGStashTab(final RegistryAccess registryAccess, final Identifier identifier) {
-		RPGStashTab rpgCraftingBenchTab = null;
-		Optional<Registry<RPGStashTab>> optionalRPGCraftingBenchTabRegistry = registryAccess.lookup(RPGCraftingRegistries.RPG_STASH_TAB_REGISTRY_KEY);
-		if (optionalRPGCraftingBenchTabRegistry.isPresent()) {
-			Optional<Holder.Reference<RPGStashTab>> optionalRPGCraftingBenchTabReference = optionalRPGCraftingBenchTabRegistry.get().get(identifier);
-			if (optionalRPGCraftingBenchTabReference.isPresent()) {
-				rpgCraftingBenchTab = optionalRPGCraftingBenchTabReference.get().value();
-			}
+	public static RPGStashTab getRPGStashTab(final Identifier identifier) {
+		RPGStashTab rpgStashTab = null;
+		Optional<Holder.Reference<RPGStashTab>> optionalRPGStashTabReference = RPGCraftingRegistries.RPG_STASH_TAB_REGISTRY.get(identifier);
+		if (optionalRPGStashTabReference.isPresent()) {
+			rpgStashTab = optionalRPGStashTabReference.get().value();
 		}
-		return rpgCraftingBenchTab;
+		return rpgStashTab;
 	}
 
 	public static Set<Map.Entry<ResourceKey<RPGStashTab>, RPGStashTab>> getRPGStashTabEntrySet(final RegistryAccess registryAccess) {
@@ -75,6 +112,13 @@ public abstract class RPGStashTab {
 			rpgCraftingBenchTabEntrySet.addAll(optionalRPGCraftingBenchTabRegistry.get().entrySet());
 		}
 		return rpgCraftingBenchTabEntrySet;
+	}
+
+	/**
+	 * This should not exceed 27.
+	 */
+	public int getContainerSize() {
+		return 27;
 	}
 
 	public abstract Container getContainer(Player player);

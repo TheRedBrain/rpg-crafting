@@ -1,18 +1,21 @@
 package com.github.theredbrain.rpgcrafting.network.packet;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
+import com.github.theredbrain.rpgcrafting.data.RPGStashTab;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockScreenHandler;
 import com.github.theredbrain.rpgcrafting.util.RPGCraftingHelper;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import org.apache.commons.lang3.tuple.MutablePair;
 
 import java.util.Optional;
 
@@ -24,7 +27,7 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 
 		ServerPlayer player = context.player();
 
-		boolean useStorageInventory = RPGCraftingDataAttachments.getUseStashForCraftingDataAttachment(player);
+		boolean useStashForCrafting = RPGCraftingDataAttachments.getUseStashForCraftingDataAttachment(player);
 
 		AbstractContainerMenu screenHandler = player.containerMenu;
 
@@ -37,16 +40,6 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 					int playerHotbarSize = RPGCrafting.getActiveHotbarSize(player);
 
 					int playerInventorySize = RPGCrafting.getActiveInventorySize(player);
-
-//					int stash0InventorySize = useStorageInventory && craftingBenchBlockScreenHandler.isStorageArea0ProviderInReach() ? 6 : 0;
-//
-//					int stash1InventorySize = useStorageInventory && craftingBenchBlockScreenHandler.isStorageArea1ProviderInReach() ? 8 : 0;
-//
-//					int stash2InventorySize = useStorageInventory && craftingBenchBlockScreenHandler.isStorageArea2ProviderInReach() ? 12 : 0;
-//
-//					int stash3InventorySize = useStorageInventory && craftingBenchBlockScreenHandler.isStorageArea3ProviderInReach() ? 14 : 0;
-//
-//					int stash4InventorySize = useStorageInventory && craftingBenchBlockScreenHandler.isStorageArea4ProviderInReach() ? 21 : 0;
 
 					boolean bl = true;
 
@@ -68,8 +61,6 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 						}
 
 						int itemStackIngredientCount = itemStackIngredient.itemStack().create().getCount();
-
-						// TODO play test which inventory normally contains the most crafting ingredients and should be checked first
 
 						itemStackIngredientCount = RPGCraftingHelper.removeItemStackIngredientFromInventory(
 								craftingBenchBlockScreenHandler.getPlayerInventory(),
@@ -95,63 +86,26 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 							continue;
 						}
 
-//						itemStackIngredientCount = RPGCraftingHelper.removeItemStackIngredientFromInventory(
-//								craftingBenchBlockScreenHandler.getPlayerInventory(),
-//								craftingBenchBlockScreenHandler.getEnderChestInventory(),
-//								stash0InventorySize,
-//								0,
-//								itemStackIngredient,
-//								itemStackIngredientCount
-//						);
-//						if (itemStackIngredientCount <= 0) {
-//							continue;
-//						}
-//
-//						itemStackIngredientCount = RPGCraftingHelper.removeItemStackIngredientFromInventory(
-//								craftingBenchBlockScreenHandler.getPlayerInventory(),
-//								craftingBenchBlockScreenHandler.getStashInventory(),
-//								stash1InventorySize,
-//								0,
-//								itemStackIngredient,
-//								itemStackIngredientCount
-//						);
-//						if (itemStackIngredientCount <= 0) {
-//							continue;
-//						}
-//
-//						itemStackIngredientCount = RPGCraftingHelper.removeItemStackIngredientFromInventory(
-//								craftingBenchBlockScreenHandler.getPlayerInventory(),
-//								craftingBenchBlockScreenHandler.getStashInventory(),
-//								stash2InventorySize,
-//								8,
-//								itemStackIngredient,
-//								itemStackIngredientCount
-//						);
-//						if (itemStackIngredientCount <= 0) {
-//							continue;
-//						}
-//
-//						itemStackIngredientCount = RPGCraftingHelper.removeItemStackIngredientFromInventory(
-//								craftingBenchBlockScreenHandler.getPlayerInventory(),
-//								craftingBenchBlockScreenHandler.getStashInventory(),
-//								stash3InventorySize,
-//								20,
-//								itemStackIngredient,
-//								itemStackIngredientCount
-//						);
-//						if (itemStackIngredientCount <= 0) {
-//							continue;
-//						}
-//
-//						itemStackIngredientCount = RPGCraftingHelper.removeItemStackIngredientFromInventory(
-//								craftingBenchBlockScreenHandler.getPlayerInventory(),
-//								craftingBenchBlockScreenHandler.getEnderChestInventory(),
-//								stash4InventorySize,
-//								6,
-//								itemStackIngredient,
-//								itemStackIngredientCount
-//						);
-//						if (itemStackIngredientCount <= 0) {
+						if (useStashForCrafting) {
+							for (int i = 0; i < craftingBenchBlockScreenHandler.getVisibleStashTabList().size(); i++) {
+								MutablePair<Identifier, CraftingBenchBlockScreenHandler.ActiveStashTabData> pair = craftingBenchBlockScreenHandler.getVisibleStashTabList().get(i);
+								RPGStashTab rpgStashTab = RPGStashTab.getRPGStashTab(pair.left);
+								if (rpgStashTab != null) {
+									itemStackIngredientCount = RPGCraftingHelper.removeItemStackIngredientFromInventory(
+											craftingBenchBlockScreenHandler.getPlayerInventory(),
+											rpgStashTab.getContainer(craftingBenchBlockScreenHandler.getPlayerInventory().player),
+											pair.right.visibleSlots(),
+											0,
+											itemStackIngredient,
+											itemStackIngredientCount
+									);
+								}
+								if (itemStackIngredientCount <= 0) {
+									break;
+								}
+							}
+						}
+
 						if (itemStackIngredientCount > 0) {
 							bl = false;
 							break;
@@ -167,8 +121,6 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 							}
 
 							boolean bl1;
-
-							// TODO play test which inventory normally contains the most crafting ingredients and should be checked first
 
 							bl1 = RPGCraftingHelper.removeRPGIngredientFromInventory(
 									craftingBenchBlockScreenHandler.getPlayerInventory(),
@@ -192,57 +144,25 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 								continue;
 							}
 
-//							bl1 = RPGCraftingHelper.removeRPGIngredientFromInventory(
-//									craftingBenchBlockScreenHandler.getPlayerInventory(),
-//									craftingBenchBlockScreenHandler.getEnderChestInventory(),
-//									stash0InventorySize,
-//									0,
-//									rpgIngredient
-//							);
-//							if (bl1) {
-//								continue;
-//							}
-//
-//							bl1 = RPGCraftingHelper.removeRPGIngredientFromInventory(
-//									craftingBenchBlockScreenHandler.getPlayerInventory(),
-//									craftingBenchBlockScreenHandler.getStashInventory(),
-//									stash1InventorySize,
-//									0,
-//									rpgIngredient
-//							);
-//							if (bl1) {
-//								continue;
-//							}
-//
-//							bl1 = RPGCraftingHelper.removeRPGIngredientFromInventory(
-//									craftingBenchBlockScreenHandler.getPlayerInventory(),
-//									craftingBenchBlockScreenHandler.getStashInventory(),
-//									stash2InventorySize,
-//									8,
-//									rpgIngredient
-//							);
-//							if (bl1) {
-//								continue;
-//							}
-//
-//							bl1 = RPGCraftingHelper.removeRPGIngredientFromInventory(
-//									craftingBenchBlockScreenHandler.getPlayerInventory(),
-//									craftingBenchBlockScreenHandler.getStashInventory(),
-//									stash3InventorySize,
-//									20,
-//									rpgIngredient
-//							);
-//							if (bl1) {
-//								continue;
-//							}
-//
-//							bl1 = RPGCraftingHelper.removeRPGIngredientFromInventory(
-//									craftingBenchBlockScreenHandler.getPlayerInventory(),
-//									craftingBenchBlockScreenHandler.getEnderChestInventory(),
-//									stash4InventorySize,
-//									6,
-//									rpgIngredient
-//							);
+							if (useStashForCrafting) {
+								for (int i = 0; i < craftingBenchBlockScreenHandler.getVisibleStashTabList().size(); i++) {
+									MutablePair<Identifier, CraftingBenchBlockScreenHandler.ActiveStashTabData> pair = craftingBenchBlockScreenHandler.getVisibleStashTabList().get(i);
+									RPGStashTab rpgStashTab = RPGStashTab.getRPGStashTab(pair.left);
+									if (rpgStashTab != null) {
+										bl1 = RPGCraftingHelper.removeRPGIngredientFromInventory(
+												craftingBenchBlockScreenHandler.getPlayerInventory(),
+												rpgStashTab.getContainer(craftingBenchBlockScreenHandler.getPlayerInventory().player),
+												pair.right.visibleSlots(),
+												0,
+												rpgIngredient
+										);
+									}
+									if (bl1) {
+										break;
+									}
+								}
+							}
+
 							if (!bl1) {
 								bl = false;
 								break;
@@ -255,7 +175,6 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 				} else {
 					player.sendSystemMessage(Component.translatable("hud.message.not_all_crafting_ingredients_were_found"));
 				}
-//				craftingBenchBlockScreenHandler.populateRecipeLists();
 				craftingBenchBlockScreenHandler.setShouldScreenCalculateCraftingStatus(1);
 			}
 		}
