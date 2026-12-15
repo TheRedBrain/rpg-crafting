@@ -9,25 +9,28 @@
     "tab_button_tooltip_label": {
       "label": "gui.rpg_crafting_bench_tab.rpgcrafting_test.cauldron.tooltip"
     },
-    "toggle_standard_crafting_label": {
-      "label": "gui.rpg_crafting_bench.toggle_standard_crafting_button_label.default"
-    },
-    "toggle_special_crafting_label": {
-      "label": "gui.rpg_crafting_bench.toggle_special_crafting_button_label.default"
-    },
     "standard_crafting_button_label": {
       "label": "gui.rpg_crafting_bench.standard_craft_button_label.default"
     },
-    "special_crafting_button_label": {
-      "label": "gui.rpg_crafting_bench.special_craft_button_label.default"
-    },
     "background_texture_identifier": "rpgcrafting:textures/gui/container/rpg_crafting/default_background.png",
-    "crafting_result_background_texture_identifier": "rpgcrafting:textures/gui/container/rpg_crafting/default_crafting_result_background.png",
     "recipe_list_background_sprite": "rpgcrafting:default_recipe_list_background"
   },
   "tab_level_attribute": "rpgcrafting:generic.crafting_tab_4_level",
   "tab_provider_blocks": "rpgcrafting:crafting_tab_4_provider_block",
   "level_provider_blocks": "#rpgcrafting_test:provides_crafting_tab_4_level",
-  "special_crafting_enabled": true,
-  "enable_upgrade_item_slot": false
+  "special_crafting": {
+    "display": {
+      "toggle_standard_crafting_label": {
+        "label": "gui.rpg_crafting_bench.toggle_standard_crafting_button_label.default"
+      },
+      "toggle_special_crafting_label": {
+        "label": "gui.rpg_crafting_bench.toggle_special_crafting_button_label.default"
+      },
+      "special_crafting_button_label": {
+        "label": "gui.rpg_crafting_bench.special_craft_button_label.default"
+      },
+      "background_texture_identifier": "rpgcrafting:textures/gui/container/rpg_crafting/default_background.png",
+      "recipe_list_background_sprite": "rpgcrafting:default_recipe_list_background"
+    }
+  }
 }
