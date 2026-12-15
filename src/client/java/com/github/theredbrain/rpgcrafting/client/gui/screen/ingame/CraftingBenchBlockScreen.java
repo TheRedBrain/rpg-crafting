@@ -84,10 +84,10 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	private static final Identifier SCROLLER_VERTICAL_6_7_TEXTURE = RPGCrafting.identifier("scroll_bar/scroller_vertical_6_7");
 	private static final Identifier SCROLLER_VERTICAL_6_7_DISABLED_TEXTURE = RPGCrafting.identifier("scroll_bar/scroller_vertical_6_7_disabled");
 	private static final WidgetSprites SORT_ORDER_BUTTON_SPRITES = new WidgetSprites(
-			RPGCrafting.identifier("sorted_naturally"),
 			RPGCrafting.identifier("sorted_naturally_reversed"),
-			RPGCrafting.identifier("sorted_naturally_highlighted"),
-			RPGCrafting.identifier("sorted_naturally_reversed_highlighted")
+			RPGCrafting.identifier("sorted_naturally"),
+			RPGCrafting.identifier("sorted_naturally_reversed_highlighted"),
+			RPGCrafting.identifier("sorted_naturally_highlighted")
 	);
 	private static final WidgetSprites FILTER_BUTTON_SPRITES = new WidgetSprites(
 			Identifier.withDefaultNamespace("recipe_book/filter_disabled"),
