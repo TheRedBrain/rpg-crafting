@@ -43,6 +43,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -924,27 +925,32 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 		int x;
 		int y;
 		int index = 0;
-		List<VisibleRPGCraftingRecipe> recipeList = this.recipeList;
-		int recipeCounter = recipeList.size();
-		for (int i = this.recipeListScrollPosition; i < Math.min(this.recipeListScrollPosition + (this.recipeFieldHeight * this.recipeFieldWidth), recipeCounter); i++) {
-			if (i > recipeList.size()) {
+
+		for (int i = this.recipeListScrollPosition; i < Math.min(this.recipeListScrollPosition + (this.recipeFieldHeight * this.recipeFieldWidth), this.recipeList.size()); i++) {
+			if (i > this.recipeList.size()) {
 				break;
 			}
-			VisibleRPGCraftingRecipe visibleRPGCraftingRecipe = recipeList.get(i);
+			VisibleRPGCraftingRecipe visibleRPGCraftingRecipe = this.recipeList.get(i);
 
 			x = this.leftPos + this.recipeFieldX + 1 + (index % this.recipeFieldWidth * 18);
 			y = this.topPos + this.recipeFieldY + 1 + (index / this.recipeFieldWidth) * 18;
 
+			boolean isHovering = mouseX >= x && mouseY >= y && mouseX < x + 18 && mouseY < y + 18;
+
 			Identifier identifier;
 			if (i == this.selectedRecipe) {
 				identifier = RECIPE_SELECTED_TEXTURE;
-			} else if (mouseX >= x && mouseY >= y && mouseX < x + 18 && mouseY < y + 18) {
+			} else if (isHovering) {
 				identifier = RECIPE_HIGHLIGHTED_TEXTURE;
 			} else {
 				identifier = RECIPE_TEXTURE;
 			}
 			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, x, y, 18, 18);
-			if (mouseX >= x && mouseY >= y && mouseX < x + 16 && mouseY < y + 18) {
+
+			if (isHovering) {
+				ItemStack resultStack = visibleRPGCraftingRecipe.result().create();
+				graphics.setTooltipForNextFrame(this.font, this.getTooltipFromContainerItem(resultStack), resultStack.getTooltipImage(), mouseX, mouseY, resultStack.get(DataComponents.TOOLTIP_STYLE));
+
 				graphics.requestCursor(CursorTypes.POINTING_HAND);
 			}
 			ItemStack resultItemStack = visibleRPGCraftingRecipe.result().create();
@@ -986,11 +992,9 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 
 		int x = this.leftPos;
 		int y = this.topPos;
+		int j;
+		int k;
 		if (this.selectedRecipe != -1 && this.minecraft.level != null && this.selectedRecipe < recipeList.size()) {
-
-//			ItemStack resultItemStack = this.menu.getCraftingResultInventory().getItem(0);
-
-//			VisibleRPGCraftingRecipeListEntry visibleRPGCraftingRecipeListEntry = this.recipeList.get(this.selectedRecipe);
 			ContextMap contextMap = SlotDisplayContext.fromLevel(Objects.requireNonNull(this.minecraft.level));
 			ItemStack resultDisplayStack = this.resultDisplay.resolveForFirstStack(contextMap);
 
@@ -1001,17 +1005,26 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 			} else {
 				resultName = resultDisplayStack.getHoverName();
 			}
-			graphics.item(resultDisplayStack, x + 135, y + 24);
-			graphics.itemDecorations(this.font, resultDisplayStack, x + 135, y + 24);
+			j = x + 135;
+			k = y + 24;
+			graphics.item(resultDisplayStack, j, k);
+			graphics.itemDecorations(this.font, resultDisplayStack, j, k);
 			graphics.textRenderer().accept(x + 155, y + 26, resultName.copy().withStyle(resultDisplayStack.getRarity().color()));
 
+			if (mouseX >= j && mouseY >= k && mouseX < j + 18 && mouseY < k + 18) {
+				graphics.setTooltipForNextFrame(this.font, this.getTooltipFromContainerItem(resultDisplayStack), resultDisplayStack.getTooltipImage(), mouseX, mouseY, resultDisplayStack.get(DataComponents.TOOLTIP_STYLE));
+			}
+
 			if (this.craftingResultDescription.isPresent()) {
-//				RPGCrafting.info("this.craftingResultDescription: " + this.craftingResultDescription.get());
-//				graphics.textWithWordWrap(this.font, this.craftingResultDescription, x + 139, y + 42, 132, -12566464, false);
 				List<FormattedCharSequence> list = ComponentRenderUtils.wrapComponents(this.craftingResultDescription.get(), 132, this.font);
-//				graphics.textWithBackdrop(this.font, this.craftingResultDescription, x + 139, y + 42, 132, 0);
+				j = x + 135;
+				k = y + 46;
 				for (int i = 0; i < Math.min(4, list.size()); i++) {
-					graphics.textRenderer().accept(x + 139, y + 42 + i * 10, list.get(i));
+					graphics.textRenderer().accept(j, k + i * 10, list.get(i));
+				}
+
+				if ((RPGCraftingClient.CLIENT_CONFIG.always_show_recipe_description_tooltip.get() || list.size() > 4) && mouseX >= j && mouseY >= k && mouseX < j + 132 && mouseY < k + 39) {
+					graphics.setTooltipForNextFrame(this.font, list, mouseX, mouseY);
 				}
 			}
 
@@ -1021,8 +1034,14 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 
 			for (int i = 0; i < Math.min(this.ingredientDisplayList.size(), 8); ++i) {
 				ItemStack ingredientDisplayStack = this.ingredientDisplayList.get(i).resolveForFirstStack(contextMap);
-				graphics.item(ingredientDisplayStack, x + 135 + (i * 18), y + 101);
-				graphics.itemDecorations(this.font, ingredientDisplayStack, x + 135 + (i * 18), y + 101);
+				j = x + 135 + (i * 18);
+				k = y + 101;
+				graphics.item(ingredientDisplayStack, j, k);
+				graphics.itemDecorations(this.font, ingredientDisplayStack, j, k);
+
+				if (mouseX >= j && mouseY >= k && mouseX < j + 18 && mouseY < k + 18) {
+					graphics.setTooltipForNextFrame(this.font, this.getTooltipFromContainerItem(ingredientDisplayStack), ingredientDisplayStack.getTooltipImage(), mouseX, mouseY, ingredientDisplayStack.get(DataComponents.TOOLTIP_STYLE));
+				}
 			}
 		}
 	}
