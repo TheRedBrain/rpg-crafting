@@ -2,15 +2,9 @@ package com.github.theredbrain.rpgcrafting.recipe;
 
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
-import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockMenu;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -30,6 +24,10 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
 @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 	public final Optional<RPGUpgradedItemStack> upgradedItemStack;
@@ -37,9 +35,7 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 	public final List<RPGIngredient> rpgIngredients;
 	public final ItemStackTemplate result;
 	public int level;
-	public int tab;
 	public Optional<RPGRecipeCategory> recipeCategory;
-	public final String recipeType;
 	public final boolean showNotification;
 	public final boolean requiresUnlockAdvancement;
 
@@ -49,9 +45,7 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 			List<RPGIngredient> rpgIngredients,
 			ItemStackTemplate result,
 			int level,
-			int tab,
 			Optional<RPGRecipeCategory> recipeCategory,
-			String recipeType,
 			boolean showNotification,
 			boolean requiresUnlockAdvancement
 	) {
@@ -60,9 +54,7 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 		this.rpgIngredients = rpgIngredients;
 		this.result = result;
 		this.level = level;
-		this.tab = tab;
 		this.recipeCategory = recipeCategory;
-		this.recipeType = recipeType;
 		this.showNotification = showNotification;
 		this.requiresUnlockAdvancement = requiresUnlockAdvancement;
 	}
@@ -74,9 +66,7 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 					RPGIngredient.CODEC.listOf().fieldOf("rpg_ingredients").forGetter(recipe -> recipe.rpgIngredients),
 					ItemStackTemplate.CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
 					Codec.INT.optionalFieldOf("level", 0).forGetter(recipe -> recipe.level),
-					Codec.INT.optionalFieldOf("tab", 0).forGetter(recipe -> recipe.tab),
 					RPGRecipeCategory.CODEC.optionalFieldOf("category").forGetter(recipe -> recipe.recipeCategory),
-					Codec.STRING.optionalFieldOf("recipe_type", "").forGetter(recipe -> recipe.recipeType),
 					Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(recipe -> recipe.showNotification),
 					Codec.BOOL.optionalFieldOf("requires_unlock_advancement", false).forGetter(recipe -> recipe.requiresUnlockAdvancement)
 			).apply(instance, RPGCraftingRecipe::new)
@@ -85,16 +75,6 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 			RPGCraftingRecipe::write, RPGCraftingRecipe::new
 	);
 
-//	@Override
-//	public MapCodec<RPGCraftingRecipe> codec() {
-//		return MAP_CODEC;
-//	}
-//
-//	@Override
-//	public StreamCodec<RegistryFriendlyByteBuf, RPGCraftingRecipe> streamCodec() {
-//		return PACKET_CODEC;
-//	}
-
 	private RPGCraftingRecipe(RegistryFriendlyByteBuf buf) {
 		this(
 				RPGUpgradedItemStack.STREAM_CODEC.apply(ByteBufCodecs::optional).decode(buf),
@@ -102,9 +82,7 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 				RPGIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(buf),
 				ItemStackTemplate.STREAM_CODEC.decode(buf),
 				buf.readInt(),
-				buf.readInt(),
 				RPGRecipeCategory.STREAM_CODEC.apply(ByteBufCodecs::optional).decode(buf),
-				buf.readUtf(),
 				buf.readBoolean(),
 				buf.readBoolean()
 		);
@@ -116,17 +94,13 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 		RPGIngredient.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(buf, recipe.rpgIngredients);
 		ItemStackTemplate.STREAM_CODEC.encode(buf, recipe.result);
 		buf.writeInt(recipe.level);
-		buf.writeInt(recipe.tab);
 		RPGRecipeCategory.STREAM_CODEC.apply(ByteBufCodecs::optional).encode(buf, recipe.recipeCategory);
-		buf.writeUtf(recipe.recipeType);
 		buf.writeBoolean(recipe.showNotification);
 		buf.writeBoolean(recipe.requiresUnlockAdvancement);
 	}
 
-//	public static final RecipeSerializer<RPGCraftingRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
-
 	@Override
-	public boolean matches(MultipleStackRecipeInput input, Level world) {
+	public boolean matches(MultipleStackRecipeInput input, Level level) {
 		boolean bl = true;
 		ItemStack itemStack;
 		int inputSize = input.size();
@@ -137,8 +111,8 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 			playerInventoryCopy.setItem(j, input.getItem(j).copy());
 		}
 
-		Optional<RPGUpgradedItemStack> optionalRPGItemStackIngredient = this.upgradedItemStack;
-		if (optionalRPGItemStackIngredient.isPresent() && !checkItemStackIngredient(optionalRPGItemStackIngredient.get().rpgItemStackIngredient, playerInventoryCopy.getItem(0))) {
+		if ((this.upgradedItemStack.isPresent() && !checkItemStackIngredient(this.upgradedItemStack.get().rpgItemStackIngredient, playerInventoryCopy.getItem(0)))
+				|| (this.upgradedItemStack.isEmpty() && !playerInventoryCopy.getItem(0).isEmpty())) {
 			return false;
 		}
 
@@ -222,21 +196,6 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 		return false;
 	}
 
-//	@Override
-//	public ItemStack craft(MultipleStackRecipeInput input, HolderLookup.Provider lookup) {
-//		return this.result.copy();
-//	}
-//
-//	@Override
-//	public boolean fits(int width, int height) {
-//		return false;
-//	}
-//
-//	@Override
-//	public ItemStack getResult(HolderLookup.Provider registriesLookup) {
-//		return this.result.create();
-//	}
-
 	@Override
 	public RecipeSerializer<RPGCraftingRecipe> getSerializer() {
 		return RPGCraftingRecipeTypes.RPG_CRAFTING_RECIPE_SERIALIZER;
@@ -256,86 +215,6 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 	public RecipeBookCategory recipeBookCategory() {
 		return null;
 	}
-
-	public interface RecipeFactory {
-		RPGCraftingRecipe create(Optional<RPGItemStackIngredient> upgradedItemStackIngredient, String upgradeType, List<RPGItemStackIngredient> rpgItemStackIngredients, List<RPGIngredient> rpgIngredients, ItemStack result, int level, int tab, String recipeType, boolean showNotification, boolean requiresUnlockAdvancement);
-	}
-
-//	public static class Serializer implements RecipeSerializer<RPGCraftingRecipe> {
-//
-//		public static final Serializer INSTANCE = new Serializer();
-//
-//		public static final Identifier ID = RPGCrafting.identifier("rpg_crafting_recipe");
-//
-//		public static final MapCodec<RPGCraftingRecipe> CODEC = RecordCodecBuilder.mapCodec(
-//				instance -> instance.group(
-//						RPGItemStackIngredient.CODEC.optionalFieldOf("upgraded_item_stack_ingredient").forGetter(recipe -> recipe.upgradedItemStackIngredient),
-//						Codec.STRING.optionalFieldOf("upgrade_type", "none").forGetter(recipe -> recipe.recipeType),
-//						RPGItemStackIngredient.CODEC.listOf().fieldOf("rpg_item_stack_ingredients").forGetter(recipe -> recipe.rpgItemStackIngredients),
-//						RPGIngredient.CODEC.listOf().fieldOf("rpg_ingredients").forGetter(recipe -> recipe.rpgIngredients),
-//						ItemStack.STRICT_CODEC.fieldOf("result").forGetter(recipe -> recipe.result),
-//						Codec.INT.optionalFieldOf("level", 0).forGetter(recipe -> recipe.level),
-//						Codec.INT.optionalFieldOf("tab", 0).forGetter(recipe -> recipe.tab),
-//						Codec.STRING.optionalFieldOf("recipe_type", "").forGetter(recipe -> recipe.recipeType),
-//						Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(recipe -> recipe.showNotification),
-//						Codec.BOOL.optionalFieldOf("requires_unlock_advancement", false).forGetter(recipe -> recipe.requiresUnlockAdvancement)
-//				).apply(instance, RPGCraftingRecipe::new)
-//		);
-//		public static final StreamCodec<RegistryFriendlyByteBuf, RPGCraftingRecipe> PACKET_CODEC = StreamCodec.of(
-//				Serializer::write, Serializer::read
-//		);
-//
-//		@Override
-//		public MapCodec<RPGCraftingRecipe> codec() {
-//			return CODEC;
-//		}
-//
-//		@Override
-//		public StreamCodec<RegistryFriendlyByteBuf, RPGCraftingRecipe> streamCodec() {
-//			return PACKET_CODEC;
-//		}
-//
-//		private static RPGCraftingRecipe read(RegistryFriendlyByteBuf buf) {
-//			Optional<RPGItemStackIngredient> upgradedItemStackIngredient = RPGItemStackIngredient.PACKET_CODEC.apply(ByteBufCodecs::optional).decode(buf);
-//			String upgradeType = buf.readUtf();
-//			int itemStackIngredientsSize = buf.readInt();
-//			List<RPGItemStackIngredient> itemStackIngredients = new ArrayList<>();
-//			for (int i = 0; i < itemStackIngredientsSize; i++) {
-//				itemStackIngredients.add(RPGItemStackIngredient.PACKET_CODEC.decode(buf));
-//			}
-//			int rpgIngredientsSize = buf.readInt();
-//			List<RPGIngredient> rpgIngredients = new ArrayList<>();
-//			for (int i = 0; i < rpgIngredientsSize; i++) {
-//				rpgIngredients.add(RPGIngredient.PACKET_CODEC.decode(buf));
-//			}
-//			ItemStack result = ItemStack.STREAM_CODEC.decode(buf);
-//			int level = buf.readInt();
-//			int tab = buf.readInt();
-//			String recipeType = buf.readUtf();
-//			boolean showNotification = buf.readBoolean();
-//			boolean requiresUnlockAdvancement = buf.readBoolean();
-//			return new RPGCraftingRecipe(upgradedItemStackIngredient, upgradeType, itemStackIngredients, rpgIngredients, result, level, tab, recipeType, showNotification, requiresUnlockAdvancement);
-//		}
-//
-//		private static void write(RegistryFriendlyByteBuf buf, RPGCraftingRecipe recipe) {
-//			RPGItemStackIngredient.PACKET_CODEC.apply(ByteBufCodecs::optional).encode(buf, recipe.upgradedItemStackIngredient);
-//			buf.writeUtf(recipe.upgradeType);
-//			buf.writeInt(recipe.rpgItemStackIngredients.size());
-//			for (RPGItemStackIngredient ingredient : recipe.rpgItemStackIngredients) {
-//				RPGItemStackIngredient.PACKET_CODEC.encode(buf, ingredient);
-//			}
-//			buf.writeInt(recipe.rpgIngredients.size());
-//			for (RPGIngredient rpgIngredient : recipe.rpgIngredients) {
-//				RPGIngredient.PACKET_CODEC.encode(buf, rpgIngredient);
-//			}
-//			ItemStack.STREAM_CODEC.encode(buf, recipe.result);
-//			buf.writeInt(recipe.level);
-//			buf.writeInt(recipe.tab);
-//			buf.writeUtf(recipe.recipeType);
-//			buf.writeBoolean(recipe.showNotification);
-//			buf.writeBoolean(recipe.requiresUnlockAdvancement);
-//		}
-//	}
 
 	public static boolean checkItemStackIngredient(RPGItemStackIngredient rpgItemStackIngredient, ItemStack itemStack) {
 		if (rpgItemStackIngredient.completeComponentMatch) {
@@ -374,12 +253,12 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 				UpgradeType.CODEC.optionalFieldOf("upgrade_type").forGetter(x -> x.upgradeType)
 		).apply(instance, RPGUpgradedItemStack::new));
 
-		public static final StreamCodec<FriendlyByteBuf, RPGUpgradedItemStack> STREAM_CODEC = new StreamCodec<FriendlyByteBuf, RPGUpgradedItemStack>() {
+		public static final StreamCodec<FriendlyByteBuf, RPGUpgradedItemStack> STREAM_CODEC = new StreamCodec<>() {
 			public RPGUpgradedItemStack decode(FriendlyByteBuf registryByteBuf) {
 				return new RPGUpgradedItemStack(
 						RPGItemStackIngredient.STREAM_CODEC.decode(registryByteBuf),
 						ByteBufCodecs.fromCodec(UpgradeType.CODEC).apply(ByteBufCodecs::optional).decode(registryByteBuf)
-						);
+				);
 			}
 
 			public void encode(FriendlyByteBuf registryByteBuf, RPGUpgradedItemStack rpgUpgradedItemStack) {
@@ -396,7 +275,7 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 			boolean isConsumed
 	) {
 
-		public static final StreamCodec<FriendlyByteBuf, RPGItemStackIngredient> STREAM_CODEC = new StreamCodec<FriendlyByteBuf, RPGItemStackIngredient>() {
+		public static final StreamCodec<FriendlyByteBuf, RPGItemStackIngredient> STREAM_CODEC = new StreamCodec<>() {
 			public RPGItemStackIngredient decode(FriendlyByteBuf registryByteBuf) {
 				ItemStackTemplate itemStack = ItemStackTemplate.STREAM_CODEC.decode((RegistryFriendlyByteBuf) registryByteBuf);
 				boolean compareAllComponents = ByteBufCodecs.BOOL.decode(registryByteBuf);
@@ -424,7 +303,7 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 			boolean isConsumed
 	) {
 
-		public static final StreamCodec<FriendlyByteBuf, RPGIngredient> STREAM_CODEC = new StreamCodec<FriendlyByteBuf, RPGIngredient>() {
+		public static final StreamCodec<FriendlyByteBuf, RPGIngredient> STREAM_CODEC = new StreamCodec<>() {
 			public RPGIngredient decode(FriendlyByteBuf registryByteBuf) {
 				Ingredient ingredient = Ingredient.CONTENTS_STREAM_CODEC.decode((RegistryFriendlyByteBuf) registryByteBuf);
 				boolean isConsumed = ByteBufCodecs.BOOL.decode(registryByteBuf);
@@ -445,27 +324,27 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 	}
 
 	public record RPGRecipeCategory(
-			Identifier tabIdentifier,
-			CraftingBenchBlockMenu.RecipeType rpgRecipeType
+			Identifier identifier,
+			boolean isSpecial
 	) {
 
-		public static final StreamCodec<RegistryFriendlyByteBuf, RPGRecipeCategory> STREAM_CODEC = new StreamCodec<RegistryFriendlyByteBuf, RPGRecipeCategory>() {
+		public static final StreamCodec<RegistryFriendlyByteBuf, RPGRecipeCategory> STREAM_CODEC = new StreamCodec<>() {
 			public RPGRecipeCategory decode(RegistryFriendlyByteBuf registryByteBuf) {
 				return new RPGRecipeCategory(
 						Identifier.STREAM_CODEC.decode(registryByteBuf),
-						ByteBufCodecs.fromCodec(CraftingBenchBlockMenu.RecipeType.CODEC).decode(registryByteBuf)
+						ByteBufCodecs.BOOL.decode(registryByteBuf)
 				);
 			}
 
 			public void encode(RegistryFriendlyByteBuf registryByteBuf, RPGRecipeCategory itemStackIngredient) {
-				Identifier.STREAM_CODEC.encode(registryByteBuf, itemStackIngredient.tabIdentifier);
-				ByteBufCodecs.fromCodec(CraftingBenchBlockMenu.RecipeType.CODEC).encode(registryByteBuf, itemStackIngredient.rpgRecipeType);
+				Identifier.STREAM_CODEC.encode(registryByteBuf, itemStackIngredient.identifier);
+				ByteBufCodecs.BOOL.encode(registryByteBuf, itemStackIngredient.isSpecial);
 			}
 		};
 
 		public static final Codec<RPGRecipeCategory> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-				Identifier.CODEC.fieldOf("tab_identifier").forGetter(recipe -> recipe.tabIdentifier),
-				CraftingBenchBlockMenu.RecipeType.CODEC.optionalFieldOf("recipe_type", CraftingBenchBlockMenu.RecipeType.STANDARD).forGetter(x -> x.rpgRecipeType)
+				Identifier.CODEC.fieldOf("identifier").forGetter(recipe -> recipe.identifier),
+				Codec.BOOL.optionalFieldOf("is_special", false).forGetter(x -> x.isSpecial)
 		).apply(instance, RPGRecipeCategory::new));
 
 	}

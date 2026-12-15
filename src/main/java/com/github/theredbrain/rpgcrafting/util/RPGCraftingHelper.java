@@ -180,19 +180,19 @@ public class RPGCraftingHelper {
 				continue;
 			}
 
-			RPGCraftingBenchTab rpgCraftingBenchTab = RPGCraftingBenchTab.getRPGCraftingBenchTab(serverLevel.registryAccess(), optionalRPGRecipeCategory.get().tabIdentifier());
+			RPGCraftingBenchTab rpgCraftingBenchTab = RPGCraftingBenchTab.getRPGCraftingBenchTab(serverLevel.registryAccess(), optionalRPGRecipeCategory.get().identifier());
 			if (rpgCraftingBenchTab == null) {
 				continue;
 			}
 
-			if (!craftingTabBaseLevels.containsKey(optionalRPGRecipeCategory.get().tabIdentifier())) {
+			if (!craftingTabBaseLevels.containsKey(optionalRPGRecipeCategory.get().identifier())) {
 				continue;
 			}
 
 			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCrafting.SERVER_CONFIG.show_locked_recipes_in_crafting_screens.get()) {
 
-				if (optionalRPGRecipeCategory.get().rpgRecipeType() == CraftingBenchBlockMenu.RecipeType.SPECIAL) {
-					ArrayList<VisibleRPGCraftingRecipe> list = new ArrayList<>(specialVisibleRPGCraftingRecipeLists.getOrDefault(optionalRPGRecipeCategory.get().tabIdentifier(), new ArrayList<>()));
+				if (optionalRPGRecipeCategory.get().isSpecial()) {
+					ArrayList<VisibleRPGCraftingRecipe> list = new ArrayList<>(specialVisibleRPGCraftingRecipeLists.getOrDefault(optionalRPGRecipeCategory.get().identifier(), new ArrayList<>()));
 					list.add(new VisibleRPGCraftingRecipe(
 							recipeEntry.id(),
 							recipeEntry.value().result,
@@ -201,9 +201,9 @@ public class RPGCraftingHelper {
 							new ArrayList<>(recipeEntry.value().rpgIngredients),
 							recipeEntry.value().level
 					));
-					specialVisibleRPGCraftingRecipeLists.put(optionalRPGRecipeCategory.get().tabIdentifier(), list);
+					specialVisibleRPGCraftingRecipeLists.put(optionalRPGRecipeCategory.get().identifier(), list);
 				} else {
-					ArrayList<VisibleRPGCraftingRecipe> list = new ArrayList<>(standardVisibleRPGCraftingRecipeLists.getOrDefault(optionalRPGRecipeCategory.get().tabIdentifier(), new ArrayList<>()));
+					ArrayList<VisibleRPGCraftingRecipe> list = new ArrayList<>(standardVisibleRPGCraftingRecipeLists.getOrDefault(optionalRPGRecipeCategory.get().identifier(), new ArrayList<>()));
 					list.add(new VisibleRPGCraftingRecipe(
 							recipeEntry.id(),
 							recipeEntry.value().result,
@@ -212,7 +212,7 @@ public class RPGCraftingHelper {
 							new ArrayList<>(recipeEntry.value().rpgIngredients),
 							recipeEntry.value().level
 					));
-					standardVisibleRPGCraftingRecipeLists.put(optionalRPGRecipeCategory.get().tabIdentifier(), list);
+					standardVisibleRPGCraftingRecipeLists.put(optionalRPGRecipeCategory.get().identifier(), list);
 				}
 			}
 		}
@@ -259,12 +259,14 @@ public class RPGCraftingHelper {
 //					tabLevels[3] = 0;
 //				}
 
+				Optional<RPGCraftingBenchTab.SpecialCrafting> optionalSpecialCrafting = rpgCraftingBenchTab.specialCrafting().isPresent() ? Optional.of(rpgCraftingBenchTab.specialCrafting().get().copy()) : Optional.empty();
+				Optional<RPGCraftingBenchTab.UpgradedItemSlot> optionalStandardUpgradeItemSlot = rpgCraftingBenchTab.standardUpgradeItemSlot().isPresent() ? Optional.of(rpgCraftingBenchTab.standardUpgradeItemSlot().get().copy()) : Optional.empty();
 				activeCraftingTabDataMap.put(identifier, new CraftingBenchBlockMenu.ActiveCraftingTabData(
 						new ActiveRPGCraftingBenchTab(
 								rpgCraftingBenchTab.display().copy(),
-								rpgCraftingBenchTab.specialCraftingEnabled(),
+								optionalSpecialCrafting,
 								actualTabLevel,
-								rpgCraftingBenchTab.enableUpgradeItemSlot()
+								optionalStandardUpgradeItemSlot
 						),
 						new ArrayList<>(standardVisibleRPGCraftingRecipeLists.getOrDefault(identifier, new ArrayList<>())),
 						new ArrayList<>(specialVisibleRPGCraftingRecipeLists.getOrDefault(identifier, new ArrayList<>()))
@@ -339,7 +341,7 @@ public class RPGCraftingHelper {
 				Optional<RPGCraftingRecipe.RPGRecipeCategory> optionalRPGRecipeCategory = recipeEntry.value().recipeCategory;
 				String craftButtonMessage = "gui.hand_crafting.title";
 				if (optionalRPGRecipeCategory.isPresent()) {
-					RPGCraftingBenchTab rpgCraftingBenchTab = RPGCraftingBenchTab.getRPGCraftingBenchTab(serverLevel.registryAccess(), optionalRPGRecipeCategory.get().tabIdentifier());
+					RPGCraftingBenchTab rpgCraftingBenchTab = RPGCraftingBenchTab.getRPGCraftingBenchTab(serverLevel.registryAccess(), optionalRPGRecipeCategory.get().identifier());
 					if (rpgCraftingBenchTab != null) {
 						craftButtonMessage = rpgCraftingBenchTab.display().title().labelString();
 					} else {

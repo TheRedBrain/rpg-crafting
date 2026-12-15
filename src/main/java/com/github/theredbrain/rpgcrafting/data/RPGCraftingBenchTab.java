@@ -32,19 +32,19 @@ import java.util.Set;
 
 public record RPGCraftingBenchTab(
 		Display display,
-		boolean specialCraftingEnabled,
+		Optional<SpecialCrafting> specialCrafting,
 		Optional<Identifier> tabLevelAttribute,
 		HolderSet<Block> tabProviderBlocks,
 		HolderSet<Block> levelProviderBlocks,
-		boolean enableUpgradeItemSlot
+		Optional<UpgradedItemSlot> standardUpgradeItemSlot
 ) {
 	public static final Codec<RPGCraftingBenchTab> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Display.CODEC.fieldOf("display").forGetter(x -> x.display),
-			Codec.BOOL.optionalFieldOf("special_crafting_enabled", true).forGetter(x -> x.specialCraftingEnabled),
+			SpecialCrafting.CODEC.optionalFieldOf("special_crafting").forGetter(x -> x.specialCrafting),
 			Identifier.CODEC.optionalFieldOf("tab_level_attribute").forGetter(x -> x.tabLevelAttribute),
 			RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("tab_provider_blocks").forGetter(x -> x.tabProviderBlocks),
 			RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("level_provider_blocks").forGetter(x -> x.levelProviderBlocks),
-			Codec.BOOL.optionalFieldOf("enable_upgrade_item_slot", false).forGetter(x -> x.enableUpgradeItemSlot)
+			UpgradedItemSlot.CODEC.optionalFieldOf("standard_upgraded_item_slot").forGetter(x -> x.standardUpgradeItemSlot)
 	).apply(instance, RPGCraftingBenchTab::new));
 
 	public record Display(
@@ -159,6 +159,67 @@ public record RPGCraftingBenchTab(
 				}
 				return component;
 			}
+		}
+
+	}
+
+	public record SpecialCrafting(
+			Optional<UpgradedItemSlot> upgradedItemSlot
+	) {
+
+		public static final Codec<SpecialCrafting> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				UpgradedItemSlot.CODEC.optionalFieldOf("upgraded_item_slot").forGetter(x -> x.upgradedItemSlot)
+		).apply(instance, SpecialCrafting::new));
+
+		public static final StreamCodec<RegistryFriendlyByteBuf, SpecialCrafting> STREAM_CODEC = StreamCodec.ofMember(SpecialCrafting::write, SpecialCrafting::new);
+
+		public SpecialCrafting(final RegistryFriendlyByteBuf registryByteBuf) {
+			this(
+					ByteBufCodecs.optional(UpgradedItemSlot.STREAM_CODEC).decode(registryByteBuf)
+			);
+		}
+
+		private void write(final FriendlyByteBuf registryByteBuf) {
+			ByteBufCodecs.optional(UpgradedItemSlot.STREAM_CODEC).encode((RegistryFriendlyByteBuf) registryByteBuf, this.upgradedItemSlot);
+		}
+
+		public SpecialCrafting copy() {
+			return new SpecialCrafting(
+					this.upgradedItemSlot.isPresent() ? Optional.of(this.upgradedItemSlot.get().copy()) : Optional.empty()
+			);
+		}
+
+	}
+
+	public record UpgradedItemSlot(
+			Optional<Identifier> slotIcon,
+			List<String> tooltipLines
+	) {
+
+		public static final Codec<UpgradedItemSlot> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				Identifier.CODEC.optionalFieldOf("slot_icon").forGetter(x -> x.slotIcon),
+				Codec.STRING.listOf().optionalFieldOf("tooltip_lines", List.of()).forGetter(x -> x.tooltipLines)
+		).apply(instance, UpgradedItemSlot::new));
+
+		public static final StreamCodec<RegistryFriendlyByteBuf, UpgradedItemSlot> STREAM_CODEC = StreamCodec.ofMember(UpgradedItemSlot::write, UpgradedItemSlot::new);
+
+		public UpgradedItemSlot(final RegistryFriendlyByteBuf registryByteBuf) {
+			this(
+					ByteBufCodecs.optional(Identifier.STREAM_CODEC).decode(registryByteBuf),
+					ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).decode(registryByteBuf)
+			);
+		}
+
+		private void write(final FriendlyByteBuf registryByteBuf) {
+			ByteBufCodecs.optional(Identifier.STREAM_CODEC).encode(registryByteBuf, this.slotIcon);
+			ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).encode(registryByteBuf, this.tooltipLines);
+		}
+
+		public UpgradedItemSlot copy() {
+			return new UpgradedItemSlot(
+					this.slotIcon,
+					new ArrayList<>(this.tooltipLines)
+			);
 		}
 
 	}

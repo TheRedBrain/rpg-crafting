@@ -8,15 +8,13 @@ import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
-import com.github.theredbrain.rpgcrafting.screen.slot.RPGCraftingResultSlot;
 import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
-import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -32,6 +30,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 
@@ -60,7 +59,12 @@ public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 		this.activeStashTabsData.putAll(activeStashTabsData);
 		this.visibleStashTabList.addAll(getOrderedStashTabList());
 		this.isolated = isolated;
-		this.upgradedItemInventory = new SimpleContainer(1);
+		this.upgradedItemInventory = new SimpleContainer(1) {
+			@Override
+			public void setChanged() {
+				CraftingBenchBlockMenu.this.slotsChanged(this);
+			}
+		};
 //		this.craftingResultInventory = new SimpleContainer(1);
 //		this.craftingResultIngredientsInventory = new SimpleContainer(8);
 
@@ -76,7 +80,7 @@ public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 			}
 		}
 		// upgraded item slot 36
-		this.addSlot(new RPGCraftingResultSlot(this.upgradedItemInventory, 0, 131, 117));
+		this.addSlot(new Slot(this.upgradedItemInventory, 0, 132, 127));
 
 //		// crafting result slots 37
 //		this.addSlot(new RPGCraftingResultSlot(this.craftingResultInventory, 0, 135, 22));
@@ -110,7 +114,12 @@ public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 
 		this.addDataSlot(this.stashTabIndex);
 		this.addDataSlot(this.shouldScreenCalculateCraftingStatus);
-		this.updateSlots(this.playerInventory.player, initialTab.equals(RPGCraftingBenchTab.STASH_TAB_IDENTIFIER) ? 0 : -1, !initialTab.equals(RPGCraftingBenchTab.STASH_TAB_IDENTIFIER) && this.activeTabsData.get(initialTab).activeRPGCraftingBenchTab.enableUpgradeItemSlot(), true);
+		this.updateSlots(
+				this.playerInventory.player,
+				initialTab.equals(RPGCraftingBenchTab.STASH_TAB_IDENTIFIER) ? 0 : -1,
+				initialTab.equals(RPGCraftingBenchTab.STASH_TAB_IDENTIFIER) ? Optional.empty() : this.activeTabsData.get(initialTab).activeRPGCraftingBenchTab.standardUpgradeItemSlot(),
+				true
+		);
 	}
 
 	@Override
@@ -167,7 +176,7 @@ public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 	@Override
 	public void slotsChanged(final Container container) {
 		super.slotsChanged(container);
-		if (container == this.upgradedItemInventory && !this.upgradedItemInventory.getItem(0).isEmpty()) {
+		if (container == this.upgradedItemInventory) {
 			this.shouldScreenCalculateCraftingStatus.set(1);
 		}
 	}
@@ -185,14 +194,15 @@ public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 		}
 	}
 
-	public void updateSlots(final Player player, final int stashTabIndex, final boolean enableUpgradedItemSlot, boolean initialize) {
+	public void updateSlots(final Player player, final int stashTabIndex, final Optional<RPGCraftingBenchTab.UpgradedItemSlot> upgradedItemSlot, boolean initialize) {
 		boolean isClientSide = player.level().isClientSide();
+		RPGCrafting.info("updateSlots upgradedItemSlot.isPresent: " + upgradedItemSlot.isPresent());
 		int slotIndex = 36;
 		for (int i = slotIndex; i < this.slots.size(); i++) {
 			((SlotCustomization) this.slots.get(i)).slotcustomizationapi$setDisabledOverride(true);
 		}
 
-		if ((stashTabIndex >= 0 && stashTabIndex < this.visibleStashTabList.size() || !enableUpgradedItemSlot) && !isClientSide) {
+		if ((stashTabIndex >= 0 && stashTabIndex < this.visibleStashTabList.size() || upgradedItemSlot.isEmpty()) && !isClientSide) {
 			this.clearContainer(player, this.getUpgradedItemInventory());
 		}
 
@@ -219,10 +229,19 @@ public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 			if (!isClientSide) {
 				this.stashTabIndex.set(stashTabIndex);
 			}
-		} else if(!isClientSide) {
-			this.stashTabIndex.set(-1);
+		} else {
+			if (!isClientSide) {
+				this.stashTabIndex.set(-1);
+			}
 
-			((SlotCustomization) this.slots.get(36)).slotcustomizationapi$setDisabledOverride(!enableUpgradedItemSlot);
+			((SlotCustomization) this.slots.get(36)).slotcustomizationapi$setDisabledOverride(upgradedItemSlot.isEmpty());
+			List<Component> tooltipText = new ArrayList<>();
+			if (upgradedItemSlot.isPresent()) {
+				for (String tooltipLine : upgradedItemSlot.get().tooltipLines()) {
+					tooltipText.add(Component.translatable(tooltipLine));
+				}
+			}
+			((SlotCustomization) this.slots.get(36)).slotcustomizationapi$setSlotTooltipText(tooltipText);
 		}
 		if (!isClientSide) {
 			this.shouldScreenCalculateCraftingStatus.set(initialize ? 0 : 1);
@@ -416,24 +435,5 @@ public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 			registryByteBuf.writeBoolean(this.isolated);
 		}
 
-	}
-
-	// TODO move into RPGCraftingRecipe
-	public enum RecipeType implements StringRepresentable {
-		STANDARD("standard"),
-		SPECIAL("special");
-
-		private final String name;
-
-		RecipeType(String name) {
-			this.name = name;
-		}
-
-		@Override
-		public String getSerializedName() {
-			return this.name;
-		}
-
-		public static final Codec<RecipeType> CODEC = Codec.STRING.xmap(RecipeType::valueOf, Enum::name);
 	}
 }

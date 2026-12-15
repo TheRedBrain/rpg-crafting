@@ -60,8 +60,8 @@ public record VisibleRPGCraftingRecipe(
 			playerInventoryCopy.setItem(j, input.getItem(j).copy());
 		}
 
-		Optional<RPGCraftingRecipe.RPGUpgradedItemStack> optionalRPGItemStackIngredient = this.upgradedItemStack;
-		if (optionalRPGItemStackIngredient.isPresent() && !RPGCraftingRecipe.checkItemStackIngredient(optionalRPGItemStackIngredient.get().rpgItemStackIngredient(), playerInventoryCopy.getItem(0))) {
+		if ((this.upgradedItemStack.isPresent() && !RPGCraftingRecipe.checkItemStackIngredient(this.upgradedItemStack.get().rpgItemStackIngredient(), playerInventoryCopy.getItem(0)))
+				|| (this.upgradedItemStack.isEmpty() && !playerInventoryCopy.getItem(0).isEmpty())) {
 			return false;
 		}
 

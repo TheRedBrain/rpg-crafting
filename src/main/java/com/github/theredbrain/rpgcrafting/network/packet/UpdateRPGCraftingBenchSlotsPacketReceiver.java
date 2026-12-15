@@ -7,7 +7,7 @@ public class UpdateRPGCraftingBenchSlotsPacketReceiver implements ServerPlayNetw
 	@Override
 	public void receive(UpdateRPGCraftingBenchSlotsPacket payload, ServerPlayNetworking.Context context) {
 		if (context.player().containerMenu instanceof CraftingBenchBlockMenu craftingBenchBlockMenu) {
-			craftingBenchBlockMenu.updateSlots(context.player(), payload.stashTabIndex(), payload.enableUpgradedItemSlot(), false);
+			craftingBenchBlockMenu.updateSlots(context.player(), payload.stashTabIndex(), payload.upgradedItemSlot(), false);
 		}
 	}
 }
