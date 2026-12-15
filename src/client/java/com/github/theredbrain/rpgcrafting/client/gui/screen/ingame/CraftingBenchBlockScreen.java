@@ -5,6 +5,7 @@ import com.github.theredbrain.rpgcrafting.RPGCraftingClient;
 import com.github.theredbrain.rpgcrafting.client.gui.components.ItemButton;
 import com.github.theredbrain.rpgcrafting.client.multiplayer.DuckSessionSearchTreesMixin;
 import com.github.theredbrain.rpgcrafting.data.ActiveRPGCraftingBenchTab;
+import com.github.theredbrain.rpgcrafting.data.CommonDataStructures;
 import com.github.theredbrain.rpgcrafting.data.RPGCraftingBenchTab;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.network.packet.CraftFromCraftingBenchPacket;
@@ -17,7 +18,6 @@ import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockMenu;
-import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
@@ -832,7 +832,7 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 			if (this.currentTabIndex < this.visibleCraftingTabList.size()) {
 				CraftingBenchBlockMenu.ActiveCraftingTabData activeCraftingTabData = this.visibleCraftingTabList.get(this.currentTabIndex).right;
 				if (activeCraftingTabData != null) {
-					RPGCraftingBenchTab.Display.Label label = activeCraftingTabData.activeRPGCraftingBenchTab().display().title().copy();
+					CommonDataStructures.Label label = activeCraftingTabData.activeRPGCraftingBenchTab().display().title().copy();
 					ChatFormatting[] chatFormattings = new ChatFormatting[label.formatting().size()];
 					for (int i = 0; i < label.formatting().size(); i++) {
 						chatFormattings[i] = label.formatting().get(i);

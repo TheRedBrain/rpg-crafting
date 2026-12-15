@@ -1,7 +1,7 @@
 package com.github.theredbrain.rpgcrafting.registry;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
-import com.github.theredbrain.rpgcrafting.data.RPGCraftingBenchTab;
+import com.github.theredbrain.rpgcrafting.data.CommonDataStructures;
 import com.github.theredbrain.rpgcrafting.data.RPGStashEnderChestTab;
 import com.github.theredbrain.rpgcrafting.data.RPGStashTab;
 import net.minecraft.core.Registry;
@@ -20,12 +20,12 @@ public class RPGCraftingStashTabs {
 		Registry.register(RPGCraftingRegistries.RPG_STASH_TAB_REGISTRY, ENDER_CHEST_TAB_RESOURCE_KEY, new RPGStashEnderChestTab(
 				new RPGStashTab.Display(
 						new ItemStackTemplate(Items.ENDER_CHEST),
-						new RPGCraftingBenchTab.Display.Label(
+						new CommonDataStructures.Label(
 								"Ender Chest",
 								List.of(),
 								true
 						),
-						new RPGCraftingBenchTab.Display.Label(
+						new CommonDataStructures.Label(
 								"Ender Chest",
 								List.of(),
 								true

@@ -39,14 +39,14 @@ public abstract class RPGStashTab {
 
 	public record Display(
 			ItemStackTemplate displayStack,
-			RPGCraftingBenchTab.Display.Label title,
-			RPGCraftingBenchTab.Display.Label tabButtonTooltipLabel,
+			CommonDataStructures.Label title,
+			CommonDataStructures.Label tabButtonTooltipLabel,
 			Identifier backgroundTextureIdentifier
 	) {
 		public static final Codec<Display> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				ItemStackTemplate.CODEC.fieldOf("display_stack").forGetter(x -> x.displayStack),
-				RPGCraftingBenchTab.Display.Label.CODEC.fieldOf("title").forGetter(x -> x.title),
-				RPGCraftingBenchTab.Display.Label.CODEC.fieldOf("tab_button_tooltip_label").forGetter(x -> x.tabButtonTooltipLabel),
+				CommonDataStructures.Label.CODEC.fieldOf("title").forGetter(x -> x.title),
+				CommonDataStructures.Label.CODEC.fieldOf("tab_button_tooltip_label").forGetter(x -> x.tabButtonTooltipLabel),
 				Identifier.CODEC.fieldOf("background_texture_identifier").forGetter(x -> x.backgroundTextureIdentifier)
 		).apply(instance, Display::new));
 
@@ -55,16 +55,16 @@ public abstract class RPGStashTab {
 		public Display(final RegistryFriendlyByteBuf registryByteBuf) {
 			this(
 					ItemStackTemplate.STREAM_CODEC.decode(registryByteBuf),
-					RPGCraftingBenchTab.Display.Label.STREAM_CODEC.decode(registryByteBuf),
-					RPGCraftingBenchTab.Display.Label.STREAM_CODEC.decode(registryByteBuf),
+					CommonDataStructures.Label.STREAM_CODEC.decode(registryByteBuf),
+					CommonDataStructures.Label.STREAM_CODEC.decode(registryByteBuf),
 					Identifier.STREAM_CODEC.decode(registryByteBuf)
 			);
 		}
 
 		private void write(final FriendlyByteBuf registryByteBuf) {
 			ItemStackTemplate.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.displayStack);
-			RPGCraftingBenchTab.Display.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.title);
-			RPGCraftingBenchTab.Display.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.tabButtonTooltipLabel);
+			CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.title);
+			CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.tabButtonTooltipLabel);
 			Identifier.STREAM_CODEC.encode(registryByteBuf, this.backgroundTextureIdentifier);
 		}
 
