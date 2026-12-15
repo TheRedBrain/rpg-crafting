@@ -48,10 +48,7 @@ public record RPGCraftingBenchTab(
 			ItemStackTemplate displayStack,
 			CommonDataStructures.Label title,
 			CommonDataStructures.Label tabButtonTooltipLabel,
-			CommonDataStructures.Label toggleStandardCraftingLabel,
-			CommonDataStructures.Label toggleSpecialCraftingLabel,
 			CommonDataStructures.Label standardCraftingButtonLabel,
-			CommonDataStructures.Label specialCraftingButtonLabel,
 			Identifier backgroundTextureIdentifier,
 			Identifier recipeListBackgroundSprite
 	) {
@@ -59,10 +56,7 @@ public record RPGCraftingBenchTab(
 				ItemStackTemplate.CODEC.fieldOf("display_stack").forGetter(x -> x.displayStack),
 				CommonDataStructures.Label.CODEC.fieldOf("title").forGetter(x -> x.title),
 				CommonDataStructures.Label.CODEC.fieldOf("tab_button_tooltip_label").forGetter(x -> x.tabButtonTooltipLabel),
-				CommonDataStructures.Label.CODEC.fieldOf("toggle_standard_crafting_label").forGetter(x -> x.toggleStandardCraftingLabel),
-				CommonDataStructures.Label.CODEC.fieldOf("toggle_special_crafting_label").forGetter(x -> x.toggleSpecialCraftingLabel),
 				CommonDataStructures.Label.CODEC.fieldOf("standard_crafting_button_label").forGetter(x -> x.standardCraftingButtonLabel),
-				CommonDataStructures.Label.CODEC.fieldOf("special_crafting_button_label").forGetter(x -> x.specialCraftingButtonLabel),
 				Identifier.CODEC.fieldOf("background_texture_identifier").forGetter(x -> x.backgroundTextureIdentifier),
 				Identifier.CODEC.fieldOf("recipe_list_background_sprite").forGetter(x -> x.recipeListBackgroundSprite)
 		).apply(instance, Display::new));
@@ -75,9 +69,6 @@ public record RPGCraftingBenchTab(
 					CommonDataStructures.Label.STREAM_CODEC.decode(registryByteBuf),
 					CommonDataStructures.Label.STREAM_CODEC.decode(registryByteBuf),
 					CommonDataStructures.Label.STREAM_CODEC.decode(registryByteBuf),
-					CommonDataStructures.Label.STREAM_CODEC.decode(registryByteBuf),
-					CommonDataStructures.Label.STREAM_CODEC.decode(registryByteBuf),
-					CommonDataStructures.Label.STREAM_CODEC.decode(registryByteBuf),
 					Identifier.STREAM_CODEC.decode(registryByteBuf),
 					Identifier.STREAM_CODEC.decode(registryByteBuf)
 			);
@@ -87,10 +78,7 @@ public record RPGCraftingBenchTab(
 			ItemStackTemplate.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.displayStack);
 			CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.title);
 			CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.tabButtonTooltipLabel);
-			CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.toggleStandardCraftingLabel);
-			CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.toggleSpecialCraftingLabel);
 			CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.standardCraftingButtonLabel);
-			CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.specialCraftingButtonLabel);
 			Identifier.STREAM_CODEC.encode(registryByteBuf, this.backgroundTextureIdentifier);
 			Identifier.STREAM_CODEC.encode(registryByteBuf, this.recipeListBackgroundSprite);
 		}
@@ -100,10 +88,7 @@ public record RPGCraftingBenchTab(
 					ItemStackTemplate.fromNonEmptyStack(this.displayStack.create()),
 					this.title.copy(),
 					this.tabButtonTooltipLabel.copy(),
-					this.toggleStandardCraftingLabel.copy(),
-					this.toggleSpecialCraftingLabel.copy(),
 					this.standardCraftingButtonLabel.copy(),
-					this.specialCraftingButtonLabel.copy(),
 					this.backgroundTextureIdentifier,
 					this.recipeListBackgroundSprite
 			);
@@ -112,29 +97,81 @@ public record RPGCraftingBenchTab(
 	}
 
 	public record SpecialCrafting(
+			Display display,
 			Optional<UpgradedItemSlot> upgradedItemSlot
 	) {
 
 		public static final Codec<SpecialCrafting> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				Display.CODEC.fieldOf("display").forGetter(x -> x.display),
 				UpgradedItemSlot.CODEC.optionalFieldOf("upgraded_item_slot").forGetter(x -> x.upgradedItemSlot)
 		).apply(instance, SpecialCrafting::new));
 
 		public static final StreamCodec<RegistryFriendlyByteBuf, SpecialCrafting> STREAM_CODEC = StreamCodec.ofMember(SpecialCrafting::write, SpecialCrafting::new);
 
-		public SpecialCrafting(final RegistryFriendlyByteBuf registryByteBuf) {
+		public SpecialCrafting(final RegistryFriendlyByteBuf registryFriendlyByteBuf) {
 			this(
-					ByteBufCodecs.optional(UpgradedItemSlot.STREAM_CODEC).decode(registryByteBuf)
+					Display.STREAM_CODEC.decode(registryFriendlyByteBuf),
+					ByteBufCodecs.optional(UpgradedItemSlot.STREAM_CODEC).decode(registryFriendlyByteBuf)
 			);
 		}
 
-		private void write(final FriendlyByteBuf registryByteBuf) {
-			ByteBufCodecs.optional(UpgradedItemSlot.STREAM_CODEC).encode((RegistryFriendlyByteBuf) registryByteBuf, this.upgradedItemSlot);
+		private void write(final RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+			Display.STREAM_CODEC.encode(registryFriendlyByteBuf, this.display);
+			ByteBufCodecs.optional(UpgradedItemSlot.STREAM_CODEC).encode(registryFriendlyByteBuf, this.upgradedItemSlot);
 		}
 
 		public SpecialCrafting copy() {
 			return new SpecialCrafting(
+					this.display.copy(),
 					this.upgradedItemSlot.isPresent() ? Optional.of(this.upgradedItemSlot.get().copy()) : Optional.empty()
 			);
+		}
+
+		public record Display(
+				CommonDataStructures.Label toggleStandardCraftingLabel,
+				CommonDataStructures.Label toggleSpecialCraftingLabel,
+				CommonDataStructures.Label specialCraftingButtonLabel,
+				Identifier backgroundTextureIdentifier,
+				Identifier recipeListBackgroundSprite
+		) {
+			public static final Codec<RPGCraftingBenchTab.SpecialCrafting.Display> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+					CommonDataStructures.Label.CODEC.fieldOf("toggle_standard_crafting_label").forGetter(x -> x.toggleStandardCraftingLabel),
+					CommonDataStructures.Label.CODEC.fieldOf("toggle_special_crafting_label").forGetter(x -> x.toggleSpecialCraftingLabel),
+					CommonDataStructures.Label.CODEC.fieldOf("special_crafting_button_label").forGetter(x -> x.specialCraftingButtonLabel),
+					Identifier.CODEC.fieldOf("background_texture_identifier").forGetter(x -> x.backgroundTextureIdentifier),
+					Identifier.CODEC.fieldOf("recipe_list_background_sprite").forGetter(x -> x.recipeListBackgroundSprite)
+			).apply(instance, RPGCraftingBenchTab.SpecialCrafting.Display::new));
+
+			public static final StreamCodec<RegistryFriendlyByteBuf, RPGCraftingBenchTab.SpecialCrafting.Display> STREAM_CODEC = StreamCodec.ofMember(RPGCraftingBenchTab.SpecialCrafting.Display::write, RPGCraftingBenchTab.SpecialCrafting.Display::new);
+
+			public Display(final FriendlyByteBuf friendlyByteBuf) {
+				this(
+						CommonDataStructures.Label.STREAM_CODEC.decode((RegistryFriendlyByteBuf) friendlyByteBuf),
+						CommonDataStructures.Label.STREAM_CODEC.decode((RegistryFriendlyByteBuf) friendlyByteBuf),
+						CommonDataStructures.Label.STREAM_CODEC.decode((RegistryFriendlyByteBuf) friendlyByteBuf),
+						Identifier.STREAM_CODEC.decode(friendlyByteBuf),
+						Identifier.STREAM_CODEC.decode(friendlyByteBuf)
+				);
+			}
+
+			private void write(final FriendlyByteBuf friendlyByteBuf) {
+				CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) friendlyByteBuf, this.toggleStandardCraftingLabel);
+				CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) friendlyByteBuf, this.toggleSpecialCraftingLabel);
+				CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) friendlyByteBuf, this.specialCraftingButtonLabel);
+				Identifier.STREAM_CODEC.encode(friendlyByteBuf, this.backgroundTextureIdentifier);
+				Identifier.STREAM_CODEC.encode(friendlyByteBuf, this.recipeListBackgroundSprite);
+			}
+
+			public RPGCraftingBenchTab.SpecialCrafting.Display copy() {
+				return new RPGCraftingBenchTab.SpecialCrafting.Display(
+						this.toggleStandardCraftingLabel.copy(),
+						this.toggleSpecialCraftingLabel.copy(),
+						this.specialCraftingButtonLabel.copy(),
+						this.backgroundTextureIdentifier,
+						this.recipeListBackgroundSprite
+				);
+			}
+
 		}
 
 	}

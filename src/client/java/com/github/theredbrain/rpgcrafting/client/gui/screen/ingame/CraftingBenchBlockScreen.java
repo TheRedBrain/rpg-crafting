@@ -78,6 +78,7 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	private static final Identifier RECIPE_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe");
 	public static final Identifier SLOT_TEXTURE = Identifier.withDefaultNamespace("container/slot");
 	public static final Identifier DEFAULT_BACKGROUND_TEXTURE = RPGCrafting.identifier("textures/gui/container/rpg_crafting/default_background.png");
+	public static final Identifier DEFAULT_RECIPE_LIST_BACKGROUND_SPRITE = RPGCrafting.identifier("default_recipe_list_background");
 	private static final Identifier SCROLLER_BACKGROUND_TEXTURE = RPGCrafting.identifier("scroll_bar/scroller_background");
 	private static final Identifier SCROLLER_VERTICAL_6_7_TEXTURE = RPGCrafting.identifier("scroll_bar/scroller_vertical_6_7");
 	private static final Identifier SCROLLER_VERTICAL_6_7_DISABLED_TEXTURE = RPGCrafting.identifier("scroll_bar/scroller_vertical_6_7_disabled");
@@ -399,8 +400,8 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 				this.toggleStandardCraftingButton.active = !this.isStandardRecipe;
 				this.toggleSpecialCraftingButton.active = this.isStandardRecipe;
 
-				this.toggleStandardCraftingButton.setMessage(currentTab.right.activeRPGCraftingBenchTab().display().toggleStandardCraftingLabel().getStyledComponent());
-				this.toggleSpecialCraftingButton.setMessage(currentTab.right.activeRPGCraftingBenchTab().display().toggleSpecialCraftingLabel().getStyledComponent());
+				this.toggleStandardCraftingButton.setMessage(currentTab.right.activeRPGCraftingBenchTab().specialCrafting().get().display().toggleStandardCraftingLabel().getStyledComponent());
+				this.toggleSpecialCraftingButton.setMessage(currentTab.right.activeRPGCraftingBenchTab().specialCrafting().get().display().toggleSpecialCraftingLabel().getStyledComponent());
 
 				this.toggleStandardCraftingButton.setX(this.isIsolated ? this.leftPos + 7 : this.leftPos + 61);
 				this.toggleStandardCraftingButton.setWidth(this.isIsolated ? 119 : 65);
@@ -450,7 +451,7 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 
 			this.craftButton.visible = true;
 
-			this.craftButton.setMessage(this.isStandardRecipe ? currentTab.right.activeRPGCraftingBenchTab().display().standardCraftingButtonLabel().getStyledComponent() : currentTab.right.activeRPGCraftingBenchTab().display().specialCraftingButtonLabel().getStyledComponent());
+			this.craftButton.setMessage(this.isStandardRecipe ? currentTab.right.activeRPGCraftingBenchTab().display().standardCraftingButtonLabel().getStyledComponent() : currentTab.right.activeRPGCraftingBenchTab().specialCrafting().isPresent() ? currentTab.right.activeRPGCraftingBenchTab().specialCrafting().get().display().specialCraftingButtonLabel().getStyledComponent() : Component.empty());
 
 			if (this.isStandardRecipe ? currentTab.right.activeRPGCraftingBenchTab().standardUpgradeItemSlot().isPresent() : currentTab.right.activeRPGCraftingBenchTab().specialCrafting().isPresent() && currentTab.right.activeRPGCraftingBenchTab().specialCrafting().get().upgradedItemSlot().isPresent()) {
 				this.craftButton.setX(this.leftPos + 151);
@@ -884,8 +885,8 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 			if (this.currentTabIndex < this.visibleCraftingTabList.size()) {
 				CraftingBenchBlockMenu.ActiveCraftingTabData activeCraftingTabData = this.visibleCraftingTabList.get(this.currentTabIndex).right;
 				if (activeCraftingTabData != null) {
-					graphics.blit(RenderPipelines.GUI_TEXTURED, activeCraftingTabData.activeRPGCraftingBenchTab().display().backgroundTextureIdentifier(), x, y, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
-					graphics.blitSprite(RenderPipelines.GUI_TEXTURED, activeCraftingTabData.activeRPGCraftingBenchTab().display().recipeListBackgroundSprite(), x + this.recipeFieldX, y + this.recipeFieldY, 2 + this.recipeFieldWidth * 18, 2 + this.recipeFieldHeight * 18);
+					graphics.blit(RenderPipelines.GUI_TEXTURED, this.isStandardRecipe ? activeCraftingTabData.activeRPGCraftingBenchTab().display().backgroundTextureIdentifier() : activeCraftingTabData.activeRPGCraftingBenchTab().specialCrafting().isPresent() ? activeCraftingTabData.activeRPGCraftingBenchTab().specialCrafting().get().display().backgroundTextureIdentifier() : DEFAULT_BACKGROUND_TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
+					graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.isStandardRecipe ? activeCraftingTabData.activeRPGCraftingBenchTab().display().recipeListBackgroundSprite() : activeCraftingTabData.activeRPGCraftingBenchTab().specialCrafting().isPresent() ? activeCraftingTabData.activeRPGCraftingBenchTab().specialCrafting().get().display().recipeListBackgroundSprite() : DEFAULT_RECIPE_LIST_BACKGROUND_SPRITE, x + this.recipeFieldX, y + this.recipeFieldY, 2 + this.recipeFieldWidth * 18, 2 + this.recipeFieldHeight * 18);
 
 					if (this.isStandardRecipe ? activeCraftingTabData.activeRPGCraftingBenchTab().standardUpgradeItemSlot().isPresent() : activeCraftingTabData.activeRPGCraftingBenchTab().specialCrafting().isPresent() && activeCraftingTabData.activeRPGCraftingBenchTab().specialCrafting().get().upgradedItemSlot().isPresent()) {
 						graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_TEXTURE, x + 131, y + 126, 18, 18);
