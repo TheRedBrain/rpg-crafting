@@ -1,7 +1,7 @@
 package com.github.theredbrain.rpgcrafting.screen;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
-import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerEntityMixin;
+import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerMixin;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
@@ -215,7 +215,7 @@ public class HandCraftingScreenHandler extends AbstractContainerMenu {
 	public void populateRecipeLists() {
 
 		this.handCraftingRecipesIdentifierList.clear();
-		int handCraftingLevel = ((DuckPlayerEntityMixin) this.playerInventory.player).rpgcrafting$getHandCraftingLevel();
+		int handCraftingLevel = ((DuckPlayerMixin) this.playerInventory.player).rpgcrafting$getHandCraftingLevel();
 
 		for (RecipeHolder<RPGCraftingRecipe> rpgCraftingRecipeEntry : this.rpgCraftingRecipesList) {
 			if (rpgCraftingRecipeEntry.value().recipeCategory.isEmpty() && handCraftingLevel >= rpgCraftingRecipeEntry.value().level) {

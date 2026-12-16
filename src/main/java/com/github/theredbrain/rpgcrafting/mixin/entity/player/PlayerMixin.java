@@ -2,7 +2,7 @@ package com.github.theredbrain.rpgcrafting.mixin.entity.player;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.config.ServerConfig;
-import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerEntityMixin;
+import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerMixin;
 import com.github.theredbrain.rpgcrafting.entity.player.PlayerHelper;
 import com.github.theredbrain.rpgcrafting.world.inventory.StashContainer;
 import net.minecraft.world.ItemStackWithSlot;
@@ -19,17 +19,17 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Player.class)
-public abstract class PlayerEntityMixin extends LivingEntity implements DuckPlayerEntityMixin {
+public abstract class PlayerMixin extends LivingEntity implements DuckPlayerMixin {
 
 	@Unique
 	protected StashContainer stashContainer = new StashContainer(34, ((Player) (Object) this));
 
-	protected PlayerEntityMixin(EntityType<? extends LivingEntity> entityType, Level world) {
-		super(entityType, world);
+	protected PlayerMixin(EntityType<? extends LivingEntity> entityType, Level level) {
+		super(entityType, level);
 	}
 
 	@Inject(method = "dropEquipment", at = @At("TAIL"))
-	protected void rpgcrafting$dropInventory(CallbackInfo ci) {
+	protected void rpgcrafting$dropEquipment(CallbackInfo ci) {
 		ServerConfig serverConfig = RPGCrafting.SERVER_CONFIG;
 		if (!serverConfig.keep_stash_inventory_on_death.get()) {
 			if (serverConfig.clear_stash_inventory_on_death.get()) {
@@ -42,59 +42,39 @@ public abstract class PlayerEntityMixin extends LivingEntity implements DuckPlay
 	}
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-	public void backpackattribute$readAdditionalSaveData(ValueInput input, CallbackInfo ci) {
+	public void rpgcrafting$readAdditionalSaveData(ValueInput input, CallbackInfo ci) {
 
 		this.stashContainer.readData(input.listOrEmpty("stash_items", ItemStackWithSlot.CODEC));
 
 	}
 
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-	public void backpackattribute$addAdditionalSaveData(ValueOutput output, CallbackInfo ci) {
+	public void rpgcrafting$addAdditionalSaveData(ValueOutput output, CallbackInfo ci) {
 
 		this.stashContainer.writeData(output.list("stash_items", ItemStackWithSlot.CODEC));
 
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"))
-	public void staminaattributes$tick(CallbackInfo ci) {
+	public void rpgcrafting$tick(CallbackInfo ci) {
 		if (!this.level().isClientSide()) {
 			this.getAttributes().addTransientAttributeModifiers(PlayerHelper.getNaturalAttributeModifiers());
 		}
 	}
 
 	@Override
-	public StashContainer rpgcrafting$getStashInventory() {
+	public StashContainer rpgcrafting$getStashContainer() {
 		return this.stashContainer;
 	}
 
 	@Override
-	public void rpgcrafting$setStashInventory(StashContainer stashContainer) {
+	public void rpgcrafting$setStashContainer(StashContainer stashContainer) {
 		this.stashContainer = stashContainer;
 	}
 
 	@Override
 	public int rpgcrafting$getHandCraftingLevel() {
 		return (int) this.getAttributeValue(RPGCrafting.HAND_CRAFTING_LEVEL);
-	}
-
-	@Override
-	public int rpgcrafting$getCraftingTab1Level() {
-		return (int) this.getAttributeValue(RPGCrafting.CRAFTING_TAB_1_LEVEL);
-	}
-
-	@Override
-	public int rpgcrafting$getCraftingTab2Level() {
-		return (int) this.getAttributeValue(RPGCrafting.CRAFTING_TAB_2_LEVEL);
-	}
-
-	@Override
-	public int rpgcrafting$getCraftingTab3Level() {
-		return (int) this.getAttributeValue(RPGCrafting.CRAFTING_TAB_3_LEVEL);
-	}
-
-	@Override
-	public int rpgcrafting$getCraftingTab4Level() {
-		return (int) this.getAttributeValue(RPGCrafting.CRAFTING_TAB_4_LEVEL);
 	}
 
 }

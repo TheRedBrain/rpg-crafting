@@ -8,7 +8,7 @@ import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(Attributes.class)
-public class EntityAttributesMixin {
+public class AttributesMixin {
 	static {
 		RPGCrafting.HAND_CRAFTING_LEVEL = Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, RPGCrafting.HAND_CRAFTING_LEVEL_KEY, new RangedAttribute("attribute.name.hand_crafting_level", 0.0, -64.0, 64.0).setSyncable(true));
 		RPGCrafting.CRAFTING_TAB_1_LEVEL = Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, RPGCrafting.identifier("crafting_tab_1_level"), new RangedAttribute("attribute.name.crafting_tab_1_level", 0.0, -64.0, 64.0).setSyncable(true));

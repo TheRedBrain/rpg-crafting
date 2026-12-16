@@ -44,7 +44,7 @@ public abstract class SessionSearchTreesMixin implements DuckSessionSearchTreesM
 					CompletableFuture<?> previous = this.visibleRPGCraftingRecipeSearch;
 					this.visibleRPGCraftingRecipeSearch = CompletableFuture.supplyAsync(
 							() -> new FullTextSearchTree<>(
-									visibleRPGCraftingRecipe -> getRecipeName(visibleRPGCraftingRecipe).stream()
+									visibleRPGCraftingRecipe -> rpgcrafting$getRecipeName(visibleRPGCraftingRecipe).stream()
 											.map(l -> ChatFormatting.stripFormatting(l.getString()).trim())
 											.filter(s -> !s.isEmpty()),
 									visibleRPGCraftingRecipe -> Optional.of(visibleRPGCraftingRecipe.recipeIdentifier()).<Identifier>map(ResourceKey::identifier).stream(),
@@ -58,7 +58,7 @@ public abstract class SessionSearchTreesMixin implements DuckSessionSearchTreesM
 	}
 
 	@Unique
-	private static List<Component> getRecipeName(VisibleRPGCraftingRecipe visibleRPGCraftingRecipe) {
+	private static List<Component> rpgcrafting$getRecipeName(VisibleRPGCraftingRecipe visibleRPGCraftingRecipe) {
 		ArrayList<Component> list = new ArrayList<>();
 		Identifier recipeIdentifier = visibleRPGCraftingRecipe.recipeIdentifier().identifier();
 
