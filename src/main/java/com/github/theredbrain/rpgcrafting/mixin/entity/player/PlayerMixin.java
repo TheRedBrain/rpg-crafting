@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlayerMixin extends LivingEntity implements DuckPlayerMixin {
 
 	@Unique
-	protected StashContainer stashContainer = new StashContainer(34, ((Player) (Object) this));
+	protected StashContainer stashContainer = new StashContainer(54, ((Player) (Object) this));
 
 	protected PlayerMixin(EntityType<? extends LivingEntity> entityType, Level level) {
 		super(entityType, level);

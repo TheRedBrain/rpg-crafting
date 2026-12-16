@@ -114,13 +114,6 @@ public abstract class RPGStashTab {
 		return rpgCraftingBenchTabEntrySet;
 	}
 
-	/**
-	 * This should not exceed 27.
-	 */
-	public int getContainerSize() {
-		return 27;
-	}
-
 	public abstract Container getContainer(Player player);
 
 }

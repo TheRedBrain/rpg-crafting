@@ -281,7 +281,7 @@ public class RPGCraftingHelper {
 			RPGStashTab rpgStashTab = RPGStashTab.getRPGStashTab(identifier);
 			if (rpgStashTab != null) {
 
-				int containerSize = Math.clamp(rpgStashTab.getContainerSize(), 0, 54);
+				int containerSize = Math.clamp(rpgStashTab.getContainer(serverPlayer).getContainerSize(), 0, 54);
 				int attributeValue = containerSize;
 				if (rpgStashTab.getStashTabSizeAttribute().isPresent()) {
 					Optional<Holder.Reference<Attribute>> optionalAttributeHolder = BuiltInRegistries.ATTRIBUTE.get(rpgStashTab.getStashTabSizeAttribute().get());
