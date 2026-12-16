@@ -98,6 +98,11 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	private final int hotbarSize;
 	private final int inventorySize;
 	private final boolean isSearchBarEnabled;
+	private final boolean isStashTabActive;
+	private final int stashTabListSize;
+	private final boolean isIsolated;
+	private final boolean showStashTabListScroller;
+	private final boolean showTabListScroller;
 
 	private SlotDisplay resultDisplay = SlotDisplay.Empty.INSTANCE;
 	private final List<SlotDisplay> ingredientDisplayList = new ArrayList<>();
@@ -146,14 +151,9 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	private boolean stashTabListMouseClicked = false;
 	private int stashTabListScrollPosition = 0;
 	private boolean useStashForCrafting;
-	private boolean isStashTabActive;
-	private int stashTabListSize;
-	private boolean isIsolated;
 	private boolean isStandardRecipe;
 	private boolean showUnaffordableRecipes;
 	private boolean reverseRecipeListSorting;
-	private boolean showStashTabListScroller;
-	private boolean showTabListScroller;
 	private int recipeFieldHeight;
 	private int recipeFieldWidth;
 	private int recipeFieldX;
@@ -595,6 +595,14 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 
 		if (this.currentTabIndex >= 0) {
 
+			int currentTabLevel = 0;
+			if (this.currentTabIndex < this.visibleCraftingTabList.size()) {
+				CraftingBenchBlockMenu.ActiveCraftingTabData activeCraftingTabData = this.visibleCraftingTabList.get(this.currentTabIndex).right;
+				if (activeCraftingTabData != null) {
+					currentTabLevel = activeCraftingTabData.activeRPGCraftingBenchTab().level();
+				}
+			}
+
 			if (this.selectedRecipe >= 0 && this.selectedRecipe < this.recipeList.size()) {
 
 				VisibleRPGCraftingRecipe craftingRecipeEntry = this.recipeList.get(this.selectedRecipe);
@@ -608,26 +616,6 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 				for (RPGCraftingRecipe.RPGIngredient rpgIngredient : craftingRecipeEntry.rpgIngredients()) {
 					this.ingredientDisplayList.add(rpgIngredient.ingredient().display());
 				}
-				// TODO slotDisplays
-//				List<RPGCraftingRecipe.RPGIngredient> rpgIngredients = craftingRecipeEntry.value().rpgIngredients;
-//				for (RPGCraftingRecipe.RPGIngredient rpgIngredient : rpgIngredients) {
-////					ItemStack[] ingredientItemStacks = rpgIngredient.ingredient().getMatchingStacks();
-//					// TODO cycle through all itemStacks, eg ingredient is #minecraft:planks -> cycle through all plank types
-//					Optional<Holder<Item>> optionalItem = rpgIngredient.ingredient().getMatchingItems().findFirst();
-//					if (optionalItem.isPresent()) {
-//						this.menu.getCraftingResultIngredientsInventory().addItem(optionalItem.get().value().getDefaultInstance().copy());
-//					}
-//				}
-//				int ingredientAmount = 0;
-//				for (ItemStack itemStack : this.menu.getCraftingResultIngredientsInventory().items) {
-//					if (!itemStack.isEmpty()) {
-//						ingredientAmount++;
-//					}
-//				}
-//				// TODO scrollable list of ingredients?
-//				for (int i = 0; i < 8; i++) {
-//					((SlotCustomization) this.menu.slots.get(98 + i)).slotcustomizationapi$setDisabledOverride(i >= ingredientAmount);
-//				}
 
 				// recipe description
 				Identifier id = craftingRecipeEntry.recipeIdentifier().identifier();
@@ -639,10 +627,28 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 					this.craftingResultDescription = Optional.of(newCraftingResultDescription);
 				}
 
-				craftButtonActive = craftingRecipeEntry.matches(this.menu.getCraftingInputInventory());
+				craftButtonActive = currentTabLevel >= craftingRecipeEntry.level() && craftingRecipeEntry.matches(this.menu.getCraftingInputInventory());
 			}
 		}
 		this.craftButton.active = craftButtonActive;
+	}
+
+	@Override
+	public void resize(final int width, final int height) {
+		int number = this.selectedRecipe;
+		int number1 = this.recipeListScrollPosition;
+		int number2 = this.oldRecipeListHash;
+		float number3 = this.recipeListScrollAmount;
+		String string = this.searchBox.getValue();
+		this.init(width, height);
+		this.searchBox.setValue(string);
+		this.lastSearch = "";
+		this.checkSearchStringUpdate();
+		this.selectedRecipe = number;
+		this.recipeListScrollPosition = number1;
+		this.oldRecipeListHash = number2;
+		this.recipeListScrollAmount = number3;
+		this.updateWidgets();
 	}
 
 	@Override
@@ -878,7 +884,7 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 					}
 				}
 			} else {
-				// prevents a flickering background when switching to the stash tab
+				// prevents a flickering background when switching to the stash tab, could be solved by moving currentTabIndex to menu data slot
 				graphics.blit(RenderPipelines.GUI_TEXTURED, DEFAULT_BACKGROUND_TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 			}
 		} else {
@@ -1033,6 +1039,7 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 			}
 
 			for (int i = 0; i < Math.min(this.ingredientDisplayList.size(), 8); ++i) {
+				// TODO cycle display stacks
 				ItemStack ingredientDisplayStack = this.ingredientDisplayList.get(i).resolveForFirstStack(contextMap);
 				j = x + 135 + (i * 18);
 				k = y + 101;
