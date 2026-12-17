@@ -7,7 +7,6 @@ import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.network.packet.CraftFromHandCraftingPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleReverseRecipeListSortingPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleShowUnaffordableRecipesPacket;
-import com.github.theredbrain.rpgcrafting.network.packet.UpdateCraftingBenchScreenHandlerPropertyPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerPropertyPacket;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
@@ -350,7 +349,7 @@ public class HandCraftingScreen extends AbstractContainerScreen<HandCraftingScre
 				this.reverseRecipeListSorting
 		));
 
-		ClientPlayNetworking.send(new UpdateCraftingBenchScreenHandlerPropertyPacket(
+		ClientPlayNetworking.send(new UpdateHandCraftingScreenHandlerPropertyPacket(
 				1
 		));
 	}
@@ -361,7 +360,7 @@ public class HandCraftingScreen extends AbstractContainerScreen<HandCraftingScre
 				this.showUnaffordableRecipes
 		));
 
-		ClientPlayNetworking.send(new UpdateCraftingBenchScreenHandlerPropertyPacket(
+		ClientPlayNetworking.send(new UpdateHandCraftingScreenHandlerPropertyPacket(
 				1
 		));
 	}

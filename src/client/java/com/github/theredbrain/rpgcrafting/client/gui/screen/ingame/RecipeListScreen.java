@@ -6,7 +6,6 @@ import com.github.theredbrain.rpgcrafting.client.multiplayer.DuckSessionSearchTr
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleReverseRecipeListSortingPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleShowUnaffordableRecipesPacket;
-import com.github.theredbrain.rpgcrafting.network.packet.UpdateCraftingBenchScreenHandlerPropertyPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateRecipeListScreenHandlerPropertyPacket;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
@@ -452,7 +451,7 @@ public class RecipeListScreen extends AbstractContainerScreen<RecipeListScreenHa
 				this.reverseRecipeListSorting
 		));
 
-		ClientPlayNetworking.send(new UpdateCraftingBenchScreenHandlerPropertyPacket(
+		ClientPlayNetworking.send(new UpdateRecipeListScreenHandlerPropertyPacket(
 				1
 		));
 	}
@@ -463,7 +462,7 @@ public class RecipeListScreen extends AbstractContainerScreen<RecipeListScreenHa
 				this.showUnaffordableRecipes
 		));
 
-		ClientPlayNetworking.send(new UpdateCraftingBenchScreenHandlerPropertyPacket(
+		ClientPlayNetworking.send(new UpdateRecipeListScreenHandlerPropertyPacket(
 				1
 		));
 	}

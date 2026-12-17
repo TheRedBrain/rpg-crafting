@@ -125,12 +125,12 @@ public class HandCraftingScreenHandler extends AbstractContainerMenu {
 		return itemStack;
 	}
 
-//	@Override
-//	public void slotsChanged(Container inventory) {
-//		if (inventory == this.upgradedItemInventory && !this.upgradedItemInventory.getItem(0).isEmpty()) {
-//			this.shouldScreenCalculateCraftingStatus.set(1);
-//		}
-//	}
+	@Override
+	public void slotsChanged(Container inventory) {
+		if (inventory == this.upgradedItemInventory && !this.upgradedItemInventory.getItem(0).isEmpty()) {
+			this.shouldScreenCalculateCraftingStatus.set(1);
+		}
+	}
 
 	@Override
 	public boolean stillValid(Player player) {

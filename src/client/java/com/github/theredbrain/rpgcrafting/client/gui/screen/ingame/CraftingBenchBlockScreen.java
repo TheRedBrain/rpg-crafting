@@ -582,7 +582,7 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 	}
 
 	private void craft() {
-		if (this.selectedRecipe < this.recipeList.size()) {
+		if (this.selectedRecipe >= 0 && this.selectedRecipe < this.recipeList.size()) {
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_STONECUTTER_TAKE_RESULT, 1.0F));
 			ClientPlayNetworking.send(new CraftFromCraftingBenchPacket(
 					this.recipeList.get(this.selectedRecipe).recipeIdentifier()
@@ -662,6 +662,10 @@ public class CraftingBenchBlockScreen extends AbstractContainerScreen<CraftingBe
 				return true;
 			}
 			this.searchBox.setFocused(false);
+
+			if (this.toggleReverseRecipeListSortingButton.mouseClicked(event, doubleClick)) {
+				return true;
+			}
 
 			if (this.toggleShowUnaffordableRecipesButton.mouseClicked(event, doubleClick)) {
 				return true;
