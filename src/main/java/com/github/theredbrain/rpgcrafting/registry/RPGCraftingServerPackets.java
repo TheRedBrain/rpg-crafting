@@ -62,7 +62,6 @@ public class RPGCraftingServerPackets {
 
 		PayloadTypeRegistry.serverboundPlay().register(UpdateRecipeListScreenHandlerSelectedRecipePacket.PACKET_ID, UpdateRecipeListScreenHandlerSelectedRecipePacket.PACKET_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(UpdateRecipeListScreenHandlerSelectedRecipePacket.PACKET_ID, new UpdateRecipeListScreenHandlerSelectedRecipePacketReceiver());
-
 		PayloadTypeRegistry.serverboundPlay().register(UpdateRecipeListScreenHandlerPropertyPacket.PACKET_ID, UpdateRecipeListScreenHandlerPropertyPacket.PACKET_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(UpdateRecipeListScreenHandlerPropertyPacket.PACKET_ID, new UpdateRecipeListScreenHandlerPropertyPacketReceiver());
 

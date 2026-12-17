@@ -24,7 +24,8 @@ public record VisibleRPGCraftingRecipe(
 		Optional<RPGCraftingRecipe.RPGUpgradedItemStack> upgradedItemStack,
 		List<RPGCraftingRecipe.RPGItemStackIngredient> rpgItemStackIngredients,
 		List<RPGCraftingRecipe.RPGIngredient> rpgIngredients,
-		int level
+		int level,
+		String categoryTitle
 ) {
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, VisibleRPGCraftingRecipe> STREAM_CODEC = StreamCodec.ofMember(VisibleRPGCraftingRecipe::write, VisibleRPGCraftingRecipe::new);
@@ -36,7 +37,8 @@ public record VisibleRPGCraftingRecipe(
 				RPGCraftingRecipe.RPGUpgradedItemStack.STREAM_CODEC.apply(ByteBufCodecs::optional).decode(registryByteBuf),
 				registryByteBuf.readList(RPGCraftingRecipe.RPGItemStackIngredient.STREAM_CODEC),
 				registryByteBuf.readList(RPGCraftingRecipe.RPGIngredient.STREAM_CODEC),
-				registryByteBuf.readInt()
+				registryByteBuf.readInt(),
+				ByteBufCodecs.STRING_UTF8.decode(registryByteBuf)
 		);
 	}
 
@@ -47,6 +49,7 @@ public record VisibleRPGCraftingRecipe(
 		registryByteBuf.writeCollection(this.rpgItemStackIngredients, RPGCraftingRecipe.RPGItemStackIngredient.STREAM_CODEC);
 		registryByteBuf.writeCollection(this.rpgIngredients, RPGCraftingRecipe.RPGIngredient.STREAM_CODEC);
 		registryByteBuf.writeInt(this.level);
+		ByteBufCodecs.STRING_UTF8.encode(registryByteBuf, this.categoryTitle);
 	}
 
 	public boolean matches(MultipleStackRecipeInput input) {

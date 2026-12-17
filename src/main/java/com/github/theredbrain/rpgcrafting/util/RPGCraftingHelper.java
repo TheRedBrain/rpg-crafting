@@ -200,7 +200,8 @@ public class RPGCraftingHelper {
 							recipeEntry.value().upgradedItemStack,
 							new ArrayList<>(recipeEntry.value().rpgItemStackIngredients),
 							new ArrayList<>(recipeEntry.value().rpgIngredients),
-							recipeEntry.value().level
+							recipeEntry.value().level,
+							rpgCraftingBenchTab.display().title().labelString()
 					));
 					specialVisibleRPGCraftingRecipeLists.put(optionalRPGRecipeCategory.get().identifier(), list);
 				} else {
@@ -211,7 +212,8 @@ public class RPGCraftingHelper {
 							recipeEntry.value().upgradedItemStack,
 							new ArrayList<>(recipeEntry.value().rpgItemStackIngredients),
 							new ArrayList<>(recipeEntry.value().rpgIngredients),
-							recipeEntry.value().level
+							recipeEntry.value().level,
+							rpgCraftingBenchTab.display().title().labelString()
 					));
 					standardVisibleRPGCraftingRecipeLists.put(optionalRPGRecipeCategory.get().identifier(), list);
 				}
@@ -407,30 +409,27 @@ public class RPGCraftingHelper {
 
 	public static MenuProvider supplyRPGCraftingRecipeListMenu(ServerLevel serverLevel, ServerPlayer serverPlayer) {
 
-		List<VisibleRPGCraftingRecipeListEntry> list = new ArrayList<>();
+		List<VisibleRPGCraftingRecipe> list = new ArrayList<>();
 		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = serverLevel.recipeAccess().getAllOfType(RPGCraftingRecipeTypes.RPG_CRAFTING_RECIPE_TYPE).stream().toList();
 
 		for (RecipeHolder<RPGCraftingRecipe> recipeEntry : newRecipeEntryList) {
 			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCrafting.SERVER_CONFIG.show_locked_recipes_in_recipe_list.get()) {
+				String craftButtonMessage = "";
 				Optional<RPGCraftingRecipe.RPGRecipeCategory> optionalRPGRecipeCategory = recipeEntry.value().recipeCategory;
-				String craftButtonMessage = "gui.hand_crafting.title";
 				if (optionalRPGRecipeCategory.isPresent()) {
 					RPGCraftingBenchTab rpgCraftingBenchTab = RPGCraftingBenchTab.getRPGCraftingBenchTab(serverLevel.registryAccess(), optionalRPGRecipeCategory.get().identifier());
 					if (rpgCraftingBenchTab != null) {
 						craftButtonMessage = rpgCraftingBenchTab.display().title().labelString();
-					} else {
-						craftButtonMessage = "";
 					}
 				}
-				Identifier id = recipeEntry.id().identifier();
-				String craftingResultDescriptionString = "recipe." + id.getNamespace() + "." + id.getPath() + ".description";
-				list.add(new VisibleRPGCraftingRecipeListEntry(
+				list.add(new VisibleRPGCraftingRecipe(
+						recipeEntry.id(),
 						recipeEntry.value().result,
+						recipeEntry.value().upgradedItemStack,
 						recipeEntry.value().rpgItemStackIngredients,
 						recipeEntry.value().rpgIngredients,
 						recipeEntry.value().level,
-						craftButtonMessage,
-						craftingResultDescriptionString
+						craftButtonMessage
 				));
 			}
 		}
@@ -439,7 +438,7 @@ public class RPGCraftingHelper {
 	}
 
 	static MenuProvider createCraftingListMenuProvider(
-			List<VisibleRPGCraftingRecipeListEntry> list
+			List<VisibleRPGCraftingRecipe> list
 	) {
 
 		return new ExtendedMenuProvider<>() {
