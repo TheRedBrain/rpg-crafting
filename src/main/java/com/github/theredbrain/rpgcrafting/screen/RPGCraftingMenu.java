@@ -1,8 +1,8 @@
 package com.github.theredbrain.rpgcrafting.screen;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
-import com.github.theredbrain.rpgcrafting.data.ActiveRPGCraftingBenchTab;
-import com.github.theredbrain.rpgcrafting.data.RPGCraftingBenchTab;
+import com.github.theredbrain.rpgcrafting.data.ActiveCraftingCategory;
+import com.github.theredbrain.rpgcrafting.data.RPGCraftingCategory;
 import com.github.theredbrain.rpgcrafting.data.RPGStashTab;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
@@ -34,10 +34,11 @@ import java.util.Optional;
 
 public class RPGCraftingMenu extends AbstractContainerMenu {
 
-	private final Map<Identifier, ActiveCraftingTabData> activeTabsData = new HashMap<>();
+	private final Map<Identifier, ActiveCraftingCategoryData> activeTabsData = new HashMap<>();
 	private final Map<Identifier, ActiveStashTabData> activeStashTabsData = new HashMap<>();
 	private final List<MutablePair<Identifier, ActiveStashTabData>> visibleStashTabList = new ArrayList<>();
 	private final boolean isolated;
+	private final DataSlot categoryTabIndex = DataSlot.standalone();
 	private final DataSlot stashTabIndex = DataSlot.standalone();
 	private final DataSlot shouldScreenCalculateCraftingStatus = DataSlot.standalone();
 	private final Identifier initialTab;
@@ -48,7 +49,7 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 		this(syncId, playerInventory, data.initialTab, data.activeTabsData, data.activeStashTabsData, data.isolated);
 	}
 
-	public RPGCraftingMenu(int syncId, Inventory playerInventory, Identifier initialTab, Map<Identifier, ActiveCraftingTabData> activeTabsData, Map<Identifier, ActiveStashTabData> activeStashTabsData, boolean isolated) {
+	public RPGCraftingMenu(int syncId, Inventory playerInventory, Identifier initialTab, Map<Identifier, ActiveCraftingCategoryData> activeTabsData, Map<Identifier, ActiveStashTabData> activeStashTabsData, boolean isolated) {
 		super(RPGCraftingMenuTypes.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, syncId);
 		this.playerInventory = playerInventory;
 		this.initialTab = initialTab;
@@ -99,14 +100,24 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 			((SlotCustomization) this.slots.get(i)).slotcustomizationapi$setDisabledOverride(i >= 9 + activeInventorySize);
 		}
 
+		this.addDataSlot(this.categoryTabIndex);
 		this.addDataSlot(this.stashTabIndex);
 		this.addDataSlot(this.shouldScreenCalculateCraftingStatus);
 		this.updateSlots(
 				this.playerInventory.player,
-				initialTab.equals(RPGCraftingBenchTab.STASH_TAB_IDENTIFIER) ? 0 : -1,
-				initialTab.equals(RPGCraftingBenchTab.STASH_TAB_IDENTIFIER) ? Optional.empty() : this.activeTabsData.get(initialTab).activeRPGCraftingBenchTab.standardUpgradeItemSlot(),
+				initialTab.equals(RPGCraftingCategory.STASH_TAB_IDENTIFIER) ? 0 : -1,
+				initialTab.equals(RPGCraftingCategory.STASH_TAB_IDENTIFIER) ? Optional.empty() : this.activeTabsData.get(initialTab).activeCraftingCategory.standardUpgradeItemSlot(),
 				true
 		);
+	}
+
+	private int getCurrentTabFromIdentifier(Identifier identifier) {
+		for (int i = 0; i < this.activeCraftingTabList.size(); i++) {
+			if (this.activeCraftingTabList.get(i).left.equals(identifier)) {
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	@Override
@@ -181,7 +192,7 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 		}
 	}
 
-	public void updateSlots(final Player player, final int stashTabIndex, final Optional<RPGCraftingBenchTab.UpgradedItemSlot> upgradedItemSlot, boolean initialize) {
+	public void updateSlots(final Player player, final int stashTabIndex, final Optional<RPGCraftingCategory.UpgradedItemSlot> upgradedItemSlot, boolean initialize) {
 		boolean isClientSide = player.level().isClientSide();
 
 		int slotIndex = 36;
@@ -253,8 +264,8 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 	}
 	//endregion getter/setter
 
-	public List<MutablePair<Identifier, ActiveCraftingTabData>> getActiveCraftingTabList() {
-		List<MutablePair<Identifier, ActiveCraftingTabData>> activeCraftingTabList = new ArrayList<>();
+	public List<MutablePair<Identifier, ActiveCraftingCategoryData>> getActiveCraftingTabList() {
+		List<MutablePair<Identifier, ActiveCraftingCategoryData>> activeCraftingTabList = new ArrayList<>();
 		List<Identifier> sortedKeyList = this.activeTabsData.keySet().stream().sorted(Comparator.naturalOrder()).toList();
 		for (Identifier identifier : sortedKeyList) {
 			if (this.activeTabsData.containsKey(identifier)) {
@@ -348,25 +359,25 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 		return new MultipleStackRecipeInput(craftingInputInventory.getItems(), craftingInputInventory.getContainerSize());
 	}
 
-	public record ActiveCraftingTabData(
+	public record ActiveCraftingCategoryData(
 
-			ActiveRPGCraftingBenchTab activeRPGCraftingBenchTab,
+			ActiveCraftingCategory activeCraftingCategory,
 			List<VisibleRPGCraftingRecipe> standardVisibleRPGCraftingRecipeList,
 			List<VisibleRPGCraftingRecipe> specialVisibleRPGCraftingRecipeList
 	) {
 
-		public static final StreamCodec<RegistryFriendlyByteBuf, ActiveCraftingTabData> STREAM_CODEC = StreamCodec.ofMember(ActiveCraftingTabData::write, ActiveCraftingTabData::new);
+		public static final StreamCodec<RegistryFriendlyByteBuf, ActiveCraftingCategoryData> STREAM_CODEC = StreamCodec.ofMember(ActiveCraftingCategoryData::write, ActiveCraftingCategoryData::new);
 
-		public ActiveCraftingTabData(RegistryFriendlyByteBuf registryByteBuf) {
+		public ActiveCraftingCategoryData(RegistryFriendlyByteBuf registryByteBuf) {
 			this(
-					ActiveRPGCraftingBenchTab.STREAM_CODEC.decode(registryByteBuf),
+					ActiveCraftingCategory.STREAM_CODEC.decode(registryByteBuf),
 					VisibleRPGCraftingRecipe.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(registryByteBuf),
 					VisibleRPGCraftingRecipe.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(registryByteBuf)
 			);
 		}
 
 		private void write(RegistryFriendlyByteBuf registryByteBuf) {
-			ActiveRPGCraftingBenchTab.STREAM_CODEC.encode(registryByteBuf, this.activeRPGCraftingBenchTab);
+			ActiveCraftingCategory.STREAM_CODEC.encode(registryByteBuf, this.activeCraftingCategory);
 			VisibleRPGCraftingRecipe.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(registryByteBuf, this.standardVisibleRPGCraftingRecipeList);
 			VisibleRPGCraftingRecipe.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(registryByteBuf, this.specialVisibleRPGCraftingRecipeList);
 		}
@@ -399,7 +410,7 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 
 	public record CraftingBenchBlockData(
 			Identifier initialTab,
-			Object2ObjectOpenHashMap<Identifier, ActiveCraftingTabData> activeTabsData,
+			Object2ObjectOpenHashMap<Identifier, ActiveCraftingCategoryData> activeTabsData,
 			Object2ObjectOpenHashMap<Identifier, ActiveStashTabData> activeStashTabsData,
 			boolean isolated
 	) {
@@ -409,7 +420,7 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 		public CraftingBenchBlockData(RegistryFriendlyByteBuf registryByteBuf) {
 			this(
 					Identifier.STREAM_CODEC.decode(registryByteBuf),
-					ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveCraftingTabData.STREAM_CODEC).decode(registryByteBuf),
+					ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveCraftingCategoryData.STREAM_CODEC).decode(registryByteBuf),
 					ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveStashTabData.STREAM_CODEC).decode(registryByteBuf),
 					registryByteBuf.readBoolean()
 			);
@@ -417,7 +428,7 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 
 		private void write(RegistryFriendlyByteBuf registryByteBuf) {
 			Identifier.STREAM_CODEC.encode(registryByteBuf, this.initialTab);
-			ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveCraftingTabData.STREAM_CODEC).encode(registryByteBuf, this.activeTabsData);
+			ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveCraftingCategoryData.STREAM_CODEC).encode(registryByteBuf, this.activeTabsData);
 			ByteBufCodecs.map(Object2ObjectOpenHashMap::new, Identifier.STREAM_CODEC, ActiveStashTabData.STREAM_CODEC).encode(registryByteBuf, this.activeStashTabsData);
 			registryByteBuf.writeBoolean(this.isolated);
 		}

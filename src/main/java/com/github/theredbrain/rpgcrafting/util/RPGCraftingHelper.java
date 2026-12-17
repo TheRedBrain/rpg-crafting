@@ -3,8 +3,8 @@ package com.github.theredbrain.rpgcrafting.util;
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.block.TabProvider;
 import com.github.theredbrain.rpgcrafting.config.ServerConfig;
-import com.github.theredbrain.rpgcrafting.data.ActiveRPGCraftingBenchTab;
-import com.github.theredbrain.rpgcrafting.data.RPGCraftingBenchTab;
+import com.github.theredbrain.rpgcrafting.data.ActiveCraftingCategory;
+import com.github.theredbrain.rpgcrafting.data.RPGCraftingCategory;
 import com.github.theredbrain.rpgcrafting.data.RPGStashTab;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
@@ -72,10 +72,10 @@ public class RPGCraftingHelper {
 
 		Identifier initialTab = null;
 
-		Set<Map.Entry<ResourceKey<RPGCraftingBenchTab>, RPGCraftingBenchTab>> rpgCraftingBenchTabEntrySet = RPGCraftingBenchTab.getRPGCraftingBenchTabEntrySet(serverLevel.registryAccess());
+		Set<Map.Entry<ResourceKey<RPGCraftingCategory>, RPGCraftingCategory>> rpgCraftingBenchTabEntrySet = RPGCraftingCategory.getRPGCraftingCategoryEntrySet(serverLevel.registryAccess());
 
-		for (Map.Entry<ResourceKey<RPGCraftingBenchTab>, RPGCraftingBenchTab> entry : rpgCraftingBenchTabEntrySet) {
-			if (state.is(entry.getValue().tabProviderBlocks())) {
+		for (Map.Entry<ResourceKey<RPGCraftingCategory>, RPGCraftingCategory> entry : rpgCraftingBenchTabEntrySet) {
+			if (state.is(entry.getValue().categoryProviderBlocks())) {
 				initialTab = entry.getKey().identifier();
 				break;
 			}
@@ -85,7 +85,7 @@ public class RPGCraftingHelper {
 
 		for (Map.Entry<ResourceKey<RPGStashTab>, RPGStashTab> entry : rpgStashTabEntrySet) {
 			if (state.is(entry.getValue().getTabProviderBlocks())) {
-				initialTab = RPGCraftingBenchTab.STASH_TAB_IDENTIFIER;
+				initialTab = RPGCraftingCategory.STASH_TAB_IDENTIFIER;
 				break;
 			}
 		}
@@ -94,7 +94,7 @@ public class RPGCraftingHelper {
 			return InteractionResult.PASS;
 		}
 
-		Map<Identifier, Integer> craftingTabBaseLevels = new HashMap<>();
+		Map<Identifier, Integer> craftingCategoryBaseLevels = new HashMap<>();
 		Set<Identifier> detectedCraftingTabs = new HashSet<>();
 		Set<Identifier> detectedStashTabs = new HashSet<>();
 		Map<Identifier, Set<String>> detectedCraftingTabLevelProviders = new HashMap<>();
@@ -115,13 +115,13 @@ public class RPGCraftingHelper {
 						continue;
 					}
 
-					for (Map.Entry<ResourceKey<RPGCraftingBenchTab>, RPGCraftingBenchTab> entry : rpgCraftingBenchTabEntrySet) {
+					for (Map.Entry<ResourceKey<RPGCraftingCategory>, RPGCraftingCategory> entry : rpgCraftingBenchTabEntrySet) {
 						Identifier identifier = entry.getKey().identifier();
 						if (isolated && !initialTab.equals(identifier)) {
 							continue;
 						}
 
-						if (blockState.is(entry.getValue().tabProviderBlocks())) {
+						if (blockState.is(entry.getValue().categoryProviderBlocks())) {
 							detectedCraftingTabs.add(identifier);
 						}
 
@@ -134,7 +134,7 @@ public class RPGCraftingHelper {
 
 					for (Map.Entry<ResourceKey<RPGStashTab>, RPGStashTab> entry : rpgStashTabEntrySet) {
 						Identifier identifier = entry.getKey().identifier();
-						if (isolated && !initialTab.equals(RPGCraftingBenchTab.STASH_TAB_IDENTIFIER)) {
+						if (isolated && !initialTab.equals(RPGCraftingCategory.STASH_TAB_IDENTIFIER)) {
 							continue;
 						}
 						if (blockState.is(entry.getValue().getTabProviderBlocks())) {
@@ -146,10 +146,10 @@ public class RPGCraftingHelper {
 		}
 
 		detectedCraftingTabs.forEach((identifier -> {
-			craftingTabBaseLevels.put(identifier, detectedCraftingTabLevelProviders.getOrDefault(identifier, new HashSet<>()).size());
+			craftingCategoryBaseLevels.put(identifier, detectedCraftingTabLevelProviders.getOrDefault(identifier, new HashSet<>()).size());
 		}));
 
-		MenuProvider menuProvider = supplyRPGCraftingMenuProvider(serverLevel, serverPlayer, initialTab, craftingTabBaseLevels, detectedStashTabs, isolated);
+		MenuProvider menuProvider = supplyRPGCraftingMenuProvider(serverLevel, serverPlayer, initialTab, craftingCategoryBaseLevels, detectedStashTabs, isolated);
 		if (menuProvider != null) {
 			serverPlayer.openMenu(menuProvider);
 			return InteractionResult.SUCCESS;
@@ -158,16 +158,16 @@ public class RPGCraftingHelper {
 	}
 
 	@Nullable
-	public static MenuProvider supplyRPGCraftingMenuProvider(ServerLevel serverLevel, ServerPlayer serverPlayer, Identifier craftingTab, Map<Identifier, Integer> craftingTabBaseLevels, Set<Identifier> detectedStashTabs, boolean isolated) {
+	public static MenuProvider supplyRPGCraftingMenuProvider(ServerLevel serverLevel, ServerPlayer serverPlayer, Identifier craftingTab, Map<Identifier, Integer> craftingCategoryBaseLevels, Set<Identifier> detectedStashTabs, boolean isolated) {
 
-		if (!craftingTab.equals(RPGCraftingBenchTab.STASH_TAB_IDENTIFIER)) {
-			RPGCraftingBenchTab currentRPGCraftingBenchTab = RPGCraftingBenchTab.getRPGCraftingBenchTab(serverLevel.registryAccess(), craftingTab);
-			if (currentRPGCraftingBenchTab == null) {
+		if (!craftingTab.equals(RPGCraftingCategory.STASH_TAB_IDENTIFIER)) {
+			RPGCraftingCategory currentRPGCraftingCategory = RPGCraftingCategory.getRPGCraftingCategory(serverLevel.registryAccess(), craftingTab);
+			if (currentRPGCraftingCategory == null) {
 				return null;
 			}
 		}
 
-		Map<Identifier, RPGCraftingMenu.ActiveCraftingTabData> activeCraftingTabDataMap = new HashMap<>();
+		Map<Identifier, RPGCraftingMenu.ActiveCraftingCategoryData> activeCraftingTabDataMap = new HashMap<>();
 		Map<Identifier, RPGCraftingMenu.ActiveStashTabData> activeStashTabDataMap = new HashMap<>();
 		Map<Identifier, ArrayList<VisibleRPGCraftingRecipe>> standardVisibleRPGCraftingRecipeLists = new HashMap<>();
 		Map<Identifier, ArrayList<VisibleRPGCraftingRecipe>> specialVisibleRPGCraftingRecipeLists = new HashMap<>();
@@ -180,12 +180,12 @@ public class RPGCraftingHelper {
 				continue;
 			}
 
-			RPGCraftingBenchTab rpgCraftingBenchTab = RPGCraftingBenchTab.getRPGCraftingBenchTab(serverLevel.registryAccess(), optionalRPGRecipeCategory.get().identifier());
-			if (rpgCraftingBenchTab == null) {
+			RPGCraftingCategory rpgCraftingCategory = RPGCraftingCategory.getRPGCraftingCategory(serverLevel.registryAccess(), optionalRPGRecipeCategory.get().identifier());
+			if (rpgCraftingCategory == null) {
 				continue;
 			}
 
-			if (!craftingTabBaseLevels.containsKey(optionalRPGRecipeCategory.get().identifier())) {
+			if (!craftingCategoryBaseLevels.containsKey(optionalRPGRecipeCategory.get().identifier())) {
 				continue;
 			}
 
@@ -200,7 +200,7 @@ public class RPGCraftingHelper {
 							new ArrayList<>(recipeEntry.value().rpgItemStackIngredients),
 							new ArrayList<>(recipeEntry.value().rpgIngredients),
 							recipeEntry.value().level,
-							rpgCraftingBenchTab.display().title().labelString()
+							rpgCraftingCategory.display().title().labelString()
 					));
 					specialVisibleRPGCraftingRecipeLists.put(optionalRPGRecipeCategory.get().identifier(), list);
 				} else {
@@ -212,21 +212,21 @@ public class RPGCraftingHelper {
 							new ArrayList<>(recipeEntry.value().rpgItemStackIngredients),
 							new ArrayList<>(recipeEntry.value().rpgIngredients),
 							recipeEntry.value().level,
-							rpgCraftingBenchTab.display().title().labelString()
+							rpgCraftingCategory.display().title().labelString()
 					));
 					standardVisibleRPGCraftingRecipeLists.put(optionalRPGRecipeCategory.get().identifier(), list);
 				}
 			}
 		}
 
-		craftingTabBaseLevels.forEach(((identifier, integer) -> {
+		craftingCategoryBaseLevels.forEach(((identifier, integer) -> {
 
-			RPGCraftingBenchTab rpgCraftingBenchTab = RPGCraftingBenchTab.getRPGCraftingBenchTab(serverLevel.registryAccess(), identifier);
-			if (rpgCraftingBenchTab != null) {
+			RPGCraftingCategory rpgCraftingCategory = RPGCraftingCategory.getRPGCraftingCategory(serverLevel.registryAccess(), identifier);
+			if (rpgCraftingCategory != null) {
 
 				double attributeValue = 0.0;
-				if (rpgCraftingBenchTab.tabLevelAttribute().isPresent()) {
-					Optional<Holder.Reference<Attribute>> optionalAttributeHolder = BuiltInRegistries.ATTRIBUTE.get(rpgCraftingBenchTab.tabLevelAttribute().get());
+				if (rpgCraftingCategory.categoryLevelAttribute().isPresent()) {
+					Optional<Holder.Reference<Attribute>> optionalAttributeHolder = BuiltInRegistries.ATTRIBUTE.get(rpgCraftingCategory.categoryLevelAttribute().get());
 					if (optionalAttributeHolder.isPresent()) {
 						attributeValue = serverPlayer.getAttributeValue(optionalAttributeHolder.get());
 					}
@@ -261,11 +261,11 @@ public class RPGCraftingHelper {
 //					tabLevels[3] = 0;
 //				}
 
-				Optional<RPGCraftingBenchTab.SpecialCrafting> optionalSpecialCrafting = rpgCraftingBenchTab.specialCrafting().isPresent() ? Optional.of(rpgCraftingBenchTab.specialCrafting().get().copy()) : Optional.empty();
-				Optional<RPGCraftingBenchTab.UpgradedItemSlot> optionalStandardUpgradeItemSlot = rpgCraftingBenchTab.standardUpgradeItemSlot().isPresent() ? Optional.of(rpgCraftingBenchTab.standardUpgradeItemSlot().get().copy()) : Optional.empty();
-				activeCraftingTabDataMap.put(identifier, new RPGCraftingMenu.ActiveCraftingTabData(
-						new ActiveRPGCraftingBenchTab(
-								rpgCraftingBenchTab.display().copy(),
+				Optional<RPGCraftingCategory.SpecialCrafting> optionalSpecialCrafting = rpgCraftingCategory.specialCrafting().isPresent() ? Optional.of(rpgCraftingCategory.specialCrafting().get().copy()) : Optional.empty();
+				Optional<RPGCraftingCategory.UpgradedItemSlot> optionalStandardUpgradeItemSlot = rpgCraftingCategory.standardUpgradeItemSlot().isPresent() ? Optional.of(rpgCraftingCategory.standardUpgradeItemSlot().get().copy()) : Optional.empty();
+				activeCraftingTabDataMap.put(identifier, new RPGCraftingMenu.ActiveCraftingCategoryData(
+						new ActiveCraftingCategory(
+								rpgCraftingCategory.display().copy(),
 								optionalSpecialCrafting,
 								actualTabLevel,
 								optionalStandardUpgradeItemSlot
@@ -307,7 +307,7 @@ public class RPGCraftingHelper {
 
 	static MenuProvider createCraftingBenchBlockMenuProvider(
 			Identifier initialTab,
-			Map<Identifier, RPGCraftingMenu.ActiveCraftingTabData> activeCraftingTabDataMap,
+			Map<Identifier, RPGCraftingMenu.ActiveCraftingCategoryData> activeCraftingTabDataMap,
 			Map<Identifier, RPGCraftingMenu.ActiveStashTabData> activeStashTabDataMap,
 			boolean isolated
 	) {
@@ -416,9 +416,9 @@ public class RPGCraftingHelper {
 				String craftButtonMessage = "";
 				Optional<RPGCraftingRecipe.RPGRecipeCategory> optionalRPGRecipeCategory = recipeEntry.value().recipeCategory;
 				if (optionalRPGRecipeCategory.isPresent()) {
-					RPGCraftingBenchTab rpgCraftingBenchTab = RPGCraftingBenchTab.getRPGCraftingBenchTab(serverLevel.registryAccess(), optionalRPGRecipeCategory.get().identifier());
-					if (rpgCraftingBenchTab != null) {
-						craftButtonMessage = rpgCraftingBenchTab.display().title().labelString();
+					RPGCraftingCategory rpgCraftingCategory = RPGCraftingCategory.getRPGCraftingCategory(serverLevel.registryAccess(), optionalRPGRecipeCategory.get().identifier());
+					if (rpgCraftingCategory != null) {
+						craftButtonMessage = rpgCraftingCategory.display().title().labelString();
 					}
 				}
 				list.add(new VisibleRPGCraftingRecipe(
@@ -461,9 +461,9 @@ public class RPGCraftingHelper {
 		};
 	}
 
-	public static void triggerAdvancementCriterion(ServerPlayer serverPlayerEntity, Map<Identifier, RPGCraftingMenu.ActiveCraftingTabData> activeCraftingTabDataMap) {
-		activeCraftingTabDataMap.forEach(((identifier, activeCraftingTabData) -> {
-			RPGCrafting.INTERACTED_WITH_RPG_CRAFTING_STATION.trigger(serverPlayerEntity, identifier, activeCraftingTabData.activeRPGCraftingBenchTab().level());
+	public static void triggerAdvancementCriterion(ServerPlayer serverPlayerEntity, Map<Identifier, RPGCraftingMenu.ActiveCraftingCategoryData> activeCraftingTabDataMap) {
+		activeCraftingTabDataMap.forEach(((identifier, activeCraftingCategoryData) -> {
+			RPGCrafting.INTERACTED_WITH_RPG_CRAFTING_STATION.trigger(serverPlayerEntity, identifier, activeCraftingCategoryData.activeCraftingCategory().level());
 		}));
 	}
 

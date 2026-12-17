@@ -27,22 +27,22 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-public record RPGCraftingBenchTab(
+public record RPGCraftingCategory(
 		Display display,
 		Optional<SpecialCrafting> specialCrafting,
-		Optional<Identifier> tabLevelAttribute,
-		HolderSet<Block> tabProviderBlocks,
+		Optional<Identifier> categoryLevelAttribute,
+		HolderSet<Block> categoryProviderBlocks,
 		HolderSet<Block> levelProviderBlocks,
 		Optional<UpgradedItemSlot> standardUpgradeItemSlot
 ) {
-	public static final Codec<RPGCraftingBenchTab> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+	public static final Codec<RPGCraftingCategory> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Display.CODEC.fieldOf("display").forGetter(x -> x.display),
 			SpecialCrafting.CODEC.optionalFieldOf("special_crafting").forGetter(x -> x.specialCrafting),
-			Identifier.CODEC.optionalFieldOf("tab_level_attribute").forGetter(x -> x.tabLevelAttribute),
-			RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("tab_provider_blocks").forGetter(x -> x.tabProviderBlocks),
+			Identifier.CODEC.optionalFieldOf("category_level_attribute").forGetter(x -> x.categoryLevelAttribute),
+			RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("category_provider_blocks").forGetter(x -> x.categoryProviderBlocks),
 			RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("level_provider_blocks").forGetter(x -> x.levelProviderBlocks),
 			UpgradedItemSlot.CODEC.optionalFieldOf("standard_upgraded_item_slot").forGetter(x -> x.standardUpgradeItemSlot)
-	).apply(instance, RPGCraftingBenchTab::new));
+	).apply(instance, RPGCraftingCategory::new));
 
 	public record Display(
 			ItemStackTemplate displayStack,
@@ -134,15 +134,15 @@ public record RPGCraftingBenchTab(
 				Identifier backgroundTextureIdentifier,
 				Identifier recipeListBackgroundSprite
 		) {
-			public static final Codec<RPGCraftingBenchTab.SpecialCrafting.Display> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			public static final Codec<RPGCraftingCategory.SpecialCrafting.Display> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 					CommonDataStructures.Label.CODEC.fieldOf("toggle_standard_crafting_label").forGetter(x -> x.toggleStandardCraftingLabel),
 					CommonDataStructures.Label.CODEC.fieldOf("toggle_special_crafting_label").forGetter(x -> x.toggleSpecialCraftingLabel),
 					CommonDataStructures.Label.CODEC.fieldOf("special_crafting_button_label").forGetter(x -> x.specialCraftingButtonLabel),
 					Identifier.CODEC.fieldOf("background_texture_identifier").forGetter(x -> x.backgroundTextureIdentifier),
 					Identifier.CODEC.fieldOf("recipe_list_background_sprite").forGetter(x -> x.recipeListBackgroundSprite)
-			).apply(instance, RPGCraftingBenchTab.SpecialCrafting.Display::new));
+			).apply(instance, RPGCraftingCategory.SpecialCrafting.Display::new));
 
-			public static final StreamCodec<RegistryFriendlyByteBuf, RPGCraftingBenchTab.SpecialCrafting.Display> STREAM_CODEC = StreamCodec.ofMember(RPGCraftingBenchTab.SpecialCrafting.Display::write, RPGCraftingBenchTab.SpecialCrafting.Display::new);
+			public static final StreamCodec<RegistryFriendlyByteBuf, RPGCraftingCategory.SpecialCrafting.Display> STREAM_CODEC = StreamCodec.ofMember(RPGCraftingCategory.SpecialCrafting.Display::write, RPGCraftingCategory.SpecialCrafting.Display::new);
 
 			public Display(final FriendlyByteBuf friendlyByteBuf) {
 				this(
@@ -162,8 +162,8 @@ public record RPGCraftingBenchTab(
 				Identifier.STREAM_CODEC.encode(friendlyByteBuf, this.recipeListBackgroundSprite);
 			}
 
-			public RPGCraftingBenchTab.SpecialCrafting.Display copy() {
-				return new RPGCraftingBenchTab.SpecialCrafting.Display(
+			public RPGCraftingCategory.SpecialCrafting.Display copy() {
+				return new RPGCraftingCategory.SpecialCrafting.Display(
 						this.toggleStandardCraftingLabel.copy(),
 						this.toggleSpecialCraftingLabel.copy(),
 						this.specialCraftingButtonLabel.copy(),
@@ -212,29 +212,29 @@ public record RPGCraftingBenchTab(
 	public static final Identifier STASH_TAB_IDENTIFIER = RPGCrafting.identifier("stash_tab");
 
 	@Nullable
-	public static RPGCraftingBenchTab getRPGCraftingBenchTab(final RegistryAccess registryAccess, final Identifier identifier) {
-		RPGCraftingBenchTab rpgCraftingBenchTab = null;
+	public static RPGCraftingCategory getRPGCraftingCategory(final RegistryAccess registryAccess, final Identifier identifier) {
+		RPGCraftingCategory rpgCraftingCategory = null;
 		if (identifier.equals(STASH_TAB_IDENTIFIER)) {
-			return rpgCraftingBenchTab;
+			return rpgCraftingCategory;
 		}
-		Optional<Registry<RPGCraftingBenchTab>> optionalRPGCraftingBenchTabRegistry = registryAccess.lookup(RPGCraftingRegistries.RPG_CRAFTING_BENCH_TAB_REGISTRY_KEY);
-		if (optionalRPGCraftingBenchTabRegistry.isPresent()) {
-			Optional<Holder.Reference<RPGCraftingBenchTab>> optionalRPGCraftingBenchTabReference = optionalRPGCraftingBenchTabRegistry.get().get(identifier);
-			if (optionalRPGCraftingBenchTabReference.isPresent()) {
-				rpgCraftingBenchTab = optionalRPGCraftingBenchTabReference.get().value();
+		Optional<Registry<RPGCraftingCategory>> optionalRPGCraftingCategoryRegistry = registryAccess.lookup(RPGCraftingRegistries.RPG_CRAFTING_CATEGORY_REGISTRY_KEY);
+		if (optionalRPGCraftingCategoryRegistry.isPresent()) {
+			Optional<Holder.Reference<RPGCraftingCategory>> optionalRPGCraftingCategoryReference = optionalRPGCraftingCategoryRegistry.get().get(identifier);
+			if (optionalRPGCraftingCategoryReference.isPresent()) {
+				rpgCraftingCategory = optionalRPGCraftingCategoryReference.get().value();
 			}
 		}
-		return rpgCraftingBenchTab;
+		return rpgCraftingCategory;
 	}
 
-	public static Set<Map.Entry<ResourceKey<RPGCraftingBenchTab>, RPGCraftingBenchTab>> getRPGCraftingBenchTabEntrySet(final RegistryAccess registryAccess) {
-		Set<Map.Entry<ResourceKey<RPGCraftingBenchTab>, RPGCraftingBenchTab>> rpgCraftingBenchTabEntrySet = new HashSet<>();
-		Optional<Registry<RPGCraftingBenchTab>> optionalRPGCraftingBenchTabRegistry = registryAccess.lookup(RPGCraftingRegistries.RPG_CRAFTING_BENCH_TAB_REGISTRY_KEY);
-		if (optionalRPGCraftingBenchTabRegistry.isPresent()) {
-			rpgCraftingBenchTabEntrySet.addAll(optionalRPGCraftingBenchTabRegistry.get().entrySet());
+	public static Set<Map.Entry<ResourceKey<RPGCraftingCategory>, RPGCraftingCategory>> getRPGCraftingCategoryEntrySet(final RegistryAccess registryAccess) {
+		Set<Map.Entry<ResourceKey<RPGCraftingCategory>, RPGCraftingCategory>> rpgCraftingCategoryEntrySet = new HashSet<>();
+		Optional<Registry<RPGCraftingCategory>> optionalRPGCraftingCategoryRegistry = registryAccess.lookup(RPGCraftingRegistries.RPG_CRAFTING_CATEGORY_REGISTRY_KEY);
+		if (optionalRPGCraftingCategoryRegistry.isPresent()) {
+			rpgCraftingCategoryEntrySet.addAll(optionalRPGCraftingCategoryRegistry.get().entrySet());
 		}
-		rpgCraftingBenchTabEntrySet.removeIf((resourceKeyRPGCraftingBenchTabEntry -> resourceKeyRPGCraftingBenchTabEntry.getKey().identifier().equals(STASH_TAB_IDENTIFIER)));
-		return rpgCraftingBenchTabEntrySet;
+		rpgCraftingCategoryEntrySet.removeIf((resourceKeyRPGCraftingCategoryEntry -> resourceKeyRPGCraftingCategoryEntry.getKey().identifier().equals(STASH_TAB_IDENTIFIER)));
+		return rpgCraftingCategoryEntrySet;
 	}
 
 }
