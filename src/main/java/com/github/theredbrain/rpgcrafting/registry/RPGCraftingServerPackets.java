@@ -18,8 +18,6 @@ import com.github.theredbrain.rpgcrafting.network.packet.UpdateCraftingBenchScre
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateCraftingBenchScreenHandlerPropertyPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerPropertyPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerPropertyPacketReceiver;
-import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerSelectedRecipePacket;
-import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerSelectedRecipePacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateRPGCraftingBenchSlotsPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateRPGCraftingBenchSlotsPacketReceiver;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateRecipeListScreenHandlerPropertyPacket;
@@ -61,9 +59,6 @@ public class RPGCraftingServerPackets {
 
 		PayloadTypeRegistry.serverboundPlay().register(UpdateHandCraftingScreenHandlerPropertyPacket.PACKET_ID, UpdateHandCraftingScreenHandlerPropertyPacket.PACKET_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(UpdateHandCraftingScreenHandlerPropertyPacket.PACKET_ID, new UpdateHandCraftingScreenHandlerPropertyPacketReceiver());
-
-		PayloadTypeRegistry.serverboundPlay().register(UpdateHandCraftingScreenHandlerSelectedRecipePacket.PACKET_ID, UpdateHandCraftingScreenHandlerSelectedRecipePacket.PACKET_CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(UpdateHandCraftingScreenHandlerSelectedRecipePacket.PACKET_ID, new UpdateHandCraftingScreenHandlerSelectedRecipePacketReceiver());
 
 		PayloadTypeRegistry.serverboundPlay().register(UpdateRecipeListScreenHandlerSelectedRecipePacket.PACKET_ID, UpdateRecipeListScreenHandlerSelectedRecipePacket.PACKET_CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(UpdateRecipeListScreenHandlerSelectedRecipePacket.PACKET_ID, new UpdateRecipeListScreenHandlerSelectedRecipePacketReceiver());

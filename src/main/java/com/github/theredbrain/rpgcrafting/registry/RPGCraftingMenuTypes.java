@@ -14,7 +14,7 @@ import net.minecraft.world.inventory.MenuType;
 public class RPGCraftingMenuTypes {
 	public static final ExtendedMenuType<CraftingBenchBlockMenu, CraftingBenchBlockMenu.CraftingBenchBlockData> CRAFTING_BENCH_BLOCK_SCREEN_HANDLER = new ExtendedMenuType<>(CraftingBenchBlockMenu::new, CraftingBenchBlockMenu.CraftingBenchBlockData.STREAM_CODEC);
 	public static final ExtendedMenuType<RecipeListScreenHandler, RecipeListScreenHandler.RecipeListData> CRAFTING_LIST_SCREEN_HANDLER = new ExtendedMenuType<>(RecipeListScreenHandler::new, RecipeListScreenHandler.RecipeListData.STREAM_CODEC);
-	public static final MenuType<HandCraftingScreenHandler> HAND_CRAFTING_SCREEN_HANDLER = new MenuType<>(HandCraftingScreenHandler::new, FeatureFlagSet.of(FeatureFlags.VANILLA));
+	public static final ExtendedMenuType<HandCraftingScreenHandler, HandCraftingScreenHandler.HandCraftingMenuData> HAND_CRAFTING_SCREEN_HANDLER = new ExtendedMenuType<>(HandCraftingScreenHandler::new, HandCraftingScreenHandler.HandCraftingMenuData.STREAM_CODEC);
 
 	public static void registerAll() {
 		Registry.register(BuiltInRegistries.MENU, RPGCrafting.identifier("crafting_bench"), CRAFTING_BENCH_BLOCK_SCREEN_HANDLER);

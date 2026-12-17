@@ -11,6 +11,7 @@ import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipeListEntry
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
 import com.github.theredbrain.rpgcrafting.screen.CraftingBenchBlockMenu;
+import com.github.theredbrain.rpgcrafting.screen.HandCraftingScreenHandler;
 import com.github.theredbrain.rpgcrafting.screen.RecipeListScreenHandler;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
@@ -327,6 +328,79 @@ public class RPGCraftingHelper {
 			@Override
 			public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
 				return new CraftingBenchBlockMenu(syncId, playerInventory, initialTab, new HashMap<>(activeCraftingTabDataMap), new HashMap<>(activeStashTabDataMap), isolated);
+			}
+		};
+	}
+
+	public static InteractionResult tryOpenHandCraftingMenu(ServerLevel serverLevel, ServerPlayer serverPlayer) {
+		MenuProvider menuProvider = supplyHandCraftingMenuProvider(serverLevel, serverPlayer);
+		if (menuProvider != null) {
+			serverPlayer.openMenu(menuProvider);
+			return InteractionResult.SUCCESS;
+		}
+		return InteractionResult.FAIL;
+	}
+
+	@Nullable
+	public static MenuProvider supplyHandCraftingMenuProvider(ServerLevel serverLevel, ServerPlayer serverPlayer) {
+
+		int handCraftingLevel = (int) serverPlayer.getAttributeValue(RPGCrafting.HAND_CRAFTING_LEVEL);
+
+		if (handCraftingLevel <= 0 && RPGCrafting.SERVER_CONFIG.hand_crafting_screen_requires_level_greater_zero.get()) {
+			return null;
+		}
+
+		ArrayList<VisibleRPGCraftingRecipe> activeHandCraftingRecipeList = new ArrayList<>();
+
+		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = serverLevel.recipeAccess().getAllOfType(RPGCraftingRecipeTypes.RPG_CRAFTING_RECIPE_TYPE).stream().toList();
+
+		for (RecipeHolder<RPGCraftingRecipe> recipeEntry : newRecipeEntryList) {
+
+			// only recipes without a category are hand crafting recipes
+			if (recipeEntry.value().recipeCategory.isPresent()) {
+				continue;
+			}
+
+			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCrafting.SERVER_CONFIG.show_locked_recipes_in_hand_crafting_screen.get()) {
+
+				activeHandCraftingRecipeList.add(new VisibleRPGCraftingRecipe(
+						recipeEntry.id(),
+						recipeEntry.value().result,
+						recipeEntry.value().upgradedItemStack,
+						new ArrayList<>(recipeEntry.value().rpgItemStackIngredients),
+						new ArrayList<>(recipeEntry.value().rpgIngredients),
+						recipeEntry.value().level,
+						""
+				));
+			}
+		}
+
+		return createHandCraftingMenuProvider(activeHandCraftingRecipeList, handCraftingLevel);
+	}
+
+	static MenuProvider createHandCraftingMenuProvider(
+			List<VisibleRPGCraftingRecipe> activeHandCraftingRecipeList,
+			int handCraftingLevel
+	) {
+
+		return new ExtendedMenuProvider<>() {
+			@Override
+			public HandCraftingScreenHandler.HandCraftingMenuData getScreenOpeningData(ServerPlayer player) {
+				return new HandCraftingScreenHandler.HandCraftingMenuData(
+						new ArrayList<>(activeHandCraftingRecipeList),
+						handCraftingLevel
+				);
+			}
+
+			@Override
+			public Component getDisplayName() {
+				return Component.translatable("gui.hand_crafting.title");
+			}
+
+			@Nullable
+			@Override
+			public AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Player player) {
+				return new HandCraftingScreenHandler(syncId, playerInventory, new ArrayList<>(activeHandCraftingRecipeList), handCraftingLevel);
 			}
 		};
 	}

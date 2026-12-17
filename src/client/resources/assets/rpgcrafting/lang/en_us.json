@@ -74,6 +74,7 @@
 	"gui.rpg_crafting.recipe_result.requirements_button.tooltip": "Required level of crafting station / hand crafting",
 
 	"hud.message.not_all_crafting_ingredients_were_found": "Not all crafting ingredients were found",
+	"hud.message.hand_crafting_level_too_low": "Your hand crafting level is too low",
 
 	"itemGroup.rpgcrafting.rpg_crafting_blocks": "RPG Crafting Blocks",
 

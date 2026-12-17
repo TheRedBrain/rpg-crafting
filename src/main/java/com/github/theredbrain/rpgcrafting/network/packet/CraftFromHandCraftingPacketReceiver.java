@@ -29,6 +29,9 @@ public class CraftFromHandCraftingPacketReceiver implements ServerPlayNetworking
 
 		if (rpgCraftingRecipeEntryOptional.isPresent() && screenHandler instanceof HandCraftingScreenHandler handCraftingScreenHandler) {
 			if (rpgCraftingRecipeEntryOptional.get().value() instanceof RPGCraftingRecipe rpgCraftingRecipe) {
+				if (handCraftingScreenHandler.getHandCraftingLevel() < rpgCraftingRecipe.level) {
+					player.sendSystemMessage(Component.translatable("hud.message.hand_crafting_level_too_low"));
+				}
 				if (rpgCraftingRecipe.matches(handCraftingScreenHandler.getCraftingInputInventory(), context.player().level())) {
 
 					int playerHotbarSize = RPGCrafting.getActiveHotbarSize(player);
@@ -121,7 +124,7 @@ public class CraftFromHandCraftingPacketReceiver implements ServerPlayNetworking
 				} else {
 					player.sendSystemMessage(Component.translatable("hud.message.not_all_crafting_ingredients_were_found"));
 				}
-				handCraftingScreenHandler.populateRecipeLists();
+//				handCraftingScreenHandler.populateRecipeLists();
 				handCraftingScreenHandler.setShouldScreenCalculateCraftingStatus(1);
 			}
 		}

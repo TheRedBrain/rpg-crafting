@@ -27,6 +27,8 @@ public class ServerConfig extends Config {
 	public ValidatedBoolean show_all_unlocked_special_recipes = new ValidatedBoolean(false);
 	public ValidatedBoolean is_crafting_list_screen_hotkey_enabled = new ValidatedBoolean(true);
 	public ValidatedBoolean is_hand_crafting_screen_hotkey_enabled = new ValidatedBoolean(true);
+	public ValidatedBoolean hand_crafting_screen_requires_level_greater_zero = new ValidatedBoolean(false);
+	public ValidatedBoolean enable_upgraded_item_slot_for_hand_crafting = new ValidatedBoolean(false);
 	public ValidatedBoolean keep_stash_inventory_on_death = new ValidatedBoolean(false);
 	public ValidatedBoolean clear_stash_inventory_on_death = new ValidatedBoolean(false);
 	public ValidatedBoolean isolate_crafting_tabs_from_blocks = new ValidatedBoolean(false);
