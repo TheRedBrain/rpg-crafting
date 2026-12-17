@@ -15,7 +15,7 @@
     "background_texture_identifier": "rpgcrafting:textures/gui/container/rpg_crafting/default_background.png",
     "recipe_list_background_sprite": "rpgcrafting:default_recipe_list_background"
   },
-  "tab_provider_blocks": "minecraft:fletching_table",
+  "category_provider_blocks": "minecraft:fletching_table",
   "level_provider_blocks": "minecraft:fletching_table",
   "standard_upgraded_item_slot": {}
 }

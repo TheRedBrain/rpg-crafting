@@ -15,8 +15,8 @@
     "background_texture_identifier": "rpgcrafting:textures/gui/container/rpg_crafting/default_background.png",
     "recipe_list_background_sprite": "rpgcrafting:default_recipe_list_background"
   },
-  "tab_level_attribute": "rpgcrafting:generic.crafting_tab_2_level",
-  "tab_provider_blocks": "rpgcrafting:crafting_tab_2_provider_block",
+  "category_level_attribute": "rpgcrafting:generic.crafting_tab_2_level",
+  "category_provider_blocks": "rpgcrafting:crafting_tab_2_provider_block",
   "level_provider_blocks": "#rpgcrafting_test:provides_crafting_tab_2_level",
   "special_crafting": {
     "display": {
