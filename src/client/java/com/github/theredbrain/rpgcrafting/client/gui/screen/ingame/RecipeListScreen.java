@@ -9,7 +9,7 @@ import com.github.theredbrain.rpgcrafting.network.packet.UpdateRecipeListScreenH
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
-import com.github.theredbrain.rpgcrafting.screen.RecipeListScreenHandler;
+import com.github.theredbrain.rpgcrafting.screen.RecipeListMenu;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
@@ -57,7 +57,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 @Environment(EnvType.CLIENT)
-public class RecipeListScreen extends AbstractContainerScreen<RecipeListScreenHandler> {
+public class RecipeListScreen extends AbstractContainerScreen<RecipeListMenu> {
 	private static final Component SEARCH_HINT = Component.translatable("gui.recipebook.search_hint").withStyle(EditBox.SEARCH_HINT_STYLE);
 	private static final Identifier RECIPE_SELECTED_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe_selected");
 	private static final Identifier RECIPE_HIGHLIGHTED_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe_highlighted");
@@ -112,7 +112,7 @@ public class RecipeListScreen extends AbstractContainerScreen<RecipeListScreenHa
 	private int recipeFieldX;
 	private int recipeFieldY;
 
-	public RecipeListScreen(RecipeListScreenHandler handler, Inventory inventory, Component title) {
+	public RecipeListScreen(RecipeListMenu handler, Inventory inventory, Component title) {
 		super(handler, inventory, title, 284, 242);
 		this.hotbarSize = RPGCrafting.getActiveHotbarSize(inventory.player);
 		this.inventorySize = RPGCrafting.getActiveInventorySize(inventory.player);

@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class CraftingBenchBlockMenu extends AbstractContainerMenu {
+public class RPGCraftingMenu extends AbstractContainerMenu {
 
 	private final Map<Identifier, ActiveCraftingTabData> activeTabsData = new HashMap<>();
 	private final Map<Identifier, ActiveStashTabData> activeStashTabsData = new HashMap<>();
@@ -44,16 +44,13 @@ public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 	private final Inventory playerInventory;
 	private final SimpleContainer upgradedItemInventory;
 
-	public CraftingBenchBlockMenu(int syncId, Inventory playerInventory, CraftingBenchBlockData data) {
-
+	public RPGCraftingMenu(int syncId, Inventory playerInventory, CraftingBenchBlockData data) {
 		this(syncId, playerInventory, data.initialTab, data.activeTabsData, data.activeStashTabsData, data.isolated);
 	}
 
-	public CraftingBenchBlockMenu(int syncId, Inventory playerInventory, Identifier initialTab, Map<Identifier, ActiveCraftingTabData> activeTabsData, Map<Identifier, ActiveStashTabData> activeStashTabsData, boolean isolated) {
+	public RPGCraftingMenu(int syncId, Inventory playerInventory, Identifier initialTab, Map<Identifier, ActiveCraftingTabData> activeTabsData, Map<Identifier, ActiveStashTabData> activeStashTabsData, boolean isolated) {
 		super(RPGCraftingMenuTypes.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, syncId);
 		this.playerInventory = playerInventory;
-//		this.world = playerInventory.player.level();
-//		this.blockPos = blockPos;
 		this.initialTab = initialTab;
 		this.activeTabsData.putAll(activeTabsData);
 		this.activeStashTabsData.putAll(activeStashTabsData);
@@ -62,11 +59,9 @@ public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 		this.upgradedItemInventory = new SimpleContainer(1) {
 			@Override
 			public void setChanged() {
-				CraftingBenchBlockMenu.this.slotsChanged(this);
+				RPGCraftingMenu.this.slotsChanged(this);
 			}
 		};
-//		this.craftingResultInventory = new SimpleContainer(1);
-//		this.craftingResultIngredientsInventory = new SimpleContainer(8);
 
 		int i;
 		// hotbar 0 - 8
@@ -81,14 +76,6 @@ public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 		}
 		// upgraded item slot 36
 		this.addSlot(new Slot(this.upgradedItemInventory, 0, 132, 127));
-
-//		// crafting result slots 37
-//		this.addSlot(new RPGCraftingResultSlot(this.craftingResultInventory, 0, 135, 22));
-//
-//		// crafting ingredient slots 38 - 45
-//		for (i = 0; i < this.craftingResultIngredientsInventory.getContainerSize(); ++i) {
-//			this.addSlot(new RPGCraftingResultSlot(this.craftingResultIngredientsInventory, i, 135 + (i * 18), 92));
-//		}
 
 		for (i = 0; i < this.visibleStashTabList.size(); i++) {
 			MutablePair<Identifier, ActiveStashTabData> pair = this.visibleStashTabList.get(i);
@@ -196,7 +183,7 @@ public class CraftingBenchBlockMenu extends AbstractContainerMenu {
 
 	public void updateSlots(final Player player, final int stashTabIndex, final Optional<RPGCraftingBenchTab.UpgradedItemSlot> upgradedItemSlot, boolean initialize) {
 		boolean isClientSide = player.level().isClientSide();
-		RPGCrafting.info("updateSlots upgradedItemSlot.isPresent: " + upgradedItemSlot.isPresent());
+
 		int slotIndex = 36;
 		for (int i = slotIndex; i < this.slots.size(); i++) {
 			((SlotCustomization) this.slots.get(i)).slotcustomizationapi$setDisabledOverride(true);

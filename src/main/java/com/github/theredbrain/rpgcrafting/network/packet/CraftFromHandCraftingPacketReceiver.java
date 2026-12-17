@@ -2,7 +2,7 @@ package com.github.theredbrain.rpgcrafting.network.packet;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
-import com.github.theredbrain.rpgcrafting.screen.HandCraftingScreenHandler;
+import com.github.theredbrain.rpgcrafting.screen.HandCraftingMenu;
 import com.github.theredbrain.rpgcrafting.util.RPGCraftingHelper;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
@@ -27,12 +27,12 @@ public class CraftFromHandCraftingPacketReceiver implements ServerPlayNetworking
 
 		Optional<RecipeHolder<?>> rpgCraftingRecipeEntryOptional = player.level().recipeAccess().byKey(recipeResourceKey);
 
-		if (rpgCraftingRecipeEntryOptional.isPresent() && screenHandler instanceof HandCraftingScreenHandler handCraftingScreenHandler) {
+		if (rpgCraftingRecipeEntryOptional.isPresent() && screenHandler instanceof HandCraftingMenu handCraftingMenu) {
 			if (rpgCraftingRecipeEntryOptional.get().value() instanceof RPGCraftingRecipe rpgCraftingRecipe) {
-				if (handCraftingScreenHandler.getHandCraftingLevel() < rpgCraftingRecipe.level) {
+				if (handCraftingMenu.getHandCraftingLevel() < rpgCraftingRecipe.level) {
 					player.sendSystemMessage(Component.translatable("hud.message.hand_crafting_level_too_low"));
 				}
-				if (rpgCraftingRecipe.matches(handCraftingScreenHandler.getCraftingInputInventory(), context.player().level())) {
+				if (rpgCraftingRecipe.matches(handCraftingMenu.getCraftingInputInventory(), context.player().level())) {
 
 					int playerHotbarSize = RPGCrafting.getActiveHotbarSize(player);
 
@@ -43,7 +43,7 @@ public class CraftFromHandCraftingPacketReceiver implements ServerPlayNetworking
 					ItemStack craftingResult = rpgCraftingRecipe.result.create().copy();
 
 					Optional<RPGCraftingRecipe.RPGUpgradedItemStack> optionalRPGUpgradedItemStack = rpgCraftingRecipe.upgradedItemStack;
-					if (optionalRPGUpgradedItemStack.isPresent() && RPGCraftingRecipe.checkItemStackIngredient(optionalRPGUpgradedItemStack.get().rpgItemStackIngredient(), handCraftingScreenHandler.getUpgradedItemInventory().getItem(0))) {
+					if (optionalRPGUpgradedItemStack.isPresent() && RPGCraftingRecipe.checkItemStackIngredient(optionalRPGUpgradedItemStack.get().rpgItemStackIngredient(), handCraftingMenu.getUpgradedItemInventory().getItem(0))) {
 						if (optionalRPGUpgradedItemStack.get().upgradeType().isPresent() && optionalRPGUpgradedItemStack.get().upgradeType().get() == RPGCraftingRecipe.UpgradeType.COPY_COMPONENTS) {
 							ItemStack itemStack = optionalRPGUpgradedItemStack.get().rpgItemStackIngredient().itemStack().create().transmuteCopy(craftingResult.getItem(), craftingResult.getCount());
 							itemStack.applyComponents(rpgCraftingRecipe.result.create().getComponentsPatch());
@@ -60,8 +60,8 @@ public class CraftFromHandCraftingPacketReceiver implements ServerPlayNetworking
 						int itemStackIngredientCount = itemStackIngredient.itemStack().create().getCount();
 
 						itemStackIngredientCount = RPGCraftingHelper.removeItemStackIngredientFromInventory(
-								handCraftingScreenHandler.getPlayerInventory(),
-								handCraftingScreenHandler.getPlayerInventory(),
+								handCraftingMenu.getPlayerInventory(),
+								handCraftingMenu.getPlayerInventory(),
 								playerHotbarSize,
 								0,
 								itemStackIngredient,
@@ -72,8 +72,8 @@ public class CraftFromHandCraftingPacketReceiver implements ServerPlayNetworking
 						}
 
 						itemStackIngredientCount = RPGCraftingHelper.removeItemStackIngredientFromInventory(
-								handCraftingScreenHandler.getPlayerInventory(),
-								handCraftingScreenHandler.getPlayerInventory(),
+								handCraftingMenu.getPlayerInventory(),
+								handCraftingMenu.getPlayerInventory(),
 								playerInventorySize,
 								9,
 								itemStackIngredient,
@@ -95,8 +95,8 @@ public class CraftFromHandCraftingPacketReceiver implements ServerPlayNetworking
 							boolean bl1;
 
 							bl1 = RPGCraftingHelper.removeRPGIngredientFromInventory(
-									handCraftingScreenHandler.getPlayerInventory(),
-									handCraftingScreenHandler.getPlayerInventory(),
+									handCraftingMenu.getPlayerInventory(),
+									handCraftingMenu.getPlayerInventory(),
 									playerHotbarSize,
 									0,
 									rpgIngredient
@@ -106,8 +106,8 @@ public class CraftFromHandCraftingPacketReceiver implements ServerPlayNetworking
 							}
 
 							bl1 = RPGCraftingHelper.removeRPGIngredientFromInventory(
-									handCraftingScreenHandler.getPlayerInventory(),
-									handCraftingScreenHandler.getPlayerInventory(),
+									handCraftingMenu.getPlayerInventory(),
+									handCraftingMenu.getPlayerInventory(),
 									playerInventorySize,
 									9,
 									rpgIngredient
@@ -125,7 +125,7 @@ public class CraftFromHandCraftingPacketReceiver implements ServerPlayNetworking
 					player.sendSystemMessage(Component.translatable("hud.message.not_all_crafting_ingredients_were_found"));
 				}
 //				handCraftingScreenHandler.populateRecipeLists();
-				handCraftingScreenHandler.setShouldScreenCalculateCraftingStatus(1);
+				handCraftingMenu.setShouldScreenCalculateCraftingStatus(1);
 			}
 		}
 	}

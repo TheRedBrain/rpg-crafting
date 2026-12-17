@@ -2,7 +2,7 @@ package com.github.theredbrain.rpgcrafting;
 
 import com.github.theredbrain.rpgcrafting.client.compat.InventorySizeAttributesClientCompat;
 import com.github.theredbrain.rpgcrafting.config.ClientConfig;
-import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.CraftingBenchBlockScreen;
+import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.RPGCraftingScreen;
 import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.HandCraftingScreen;
 import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.RecipeListScreen;
 import com.github.theredbrain.rpgcrafting.network.packet.OpenCraftingListScreenPacket;
@@ -23,7 +23,7 @@ public class RPGCraftingClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		CLIENT_CONFIG = ConfigApiJava.registerAndLoadConfig(ClientConfig::new, RegisterType.CLIENT);
 		KeyBindingsRegistry.registerKeyBindings();
-		MenuScreens.register(RPGCraftingMenuTypes.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, CraftingBenchBlockScreen::new);
+		MenuScreens.register(RPGCraftingMenuTypes.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, RPGCraftingScreen::new);
 		MenuScreens.register(RPGCraftingMenuTypes.CRAFTING_LIST_SCREEN_HANDLER, RecipeListScreen::new);
 		MenuScreens.register(RPGCraftingMenuTypes.HAND_CRAFTING_SCREEN_HANDLER, HandCraftingScreen::new);
 	}

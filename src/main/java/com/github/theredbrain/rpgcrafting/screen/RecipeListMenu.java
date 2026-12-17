@@ -21,18 +21,18 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RecipeListScreenHandler extends AbstractContainerMenu {
+public class RecipeListMenu extends AbstractContainerMenu {
 
 	private final DataSlot shouldScreenCalculateRecipeList = DataSlot.standalone();
 	private final List<VisibleRPGCraftingRecipe> activeRPGCraftingRecipeList = new ArrayList<>(List.of());
 	private final RecipeListInputInventory input;
 
-	public RecipeListScreenHandler(int syncId, Inventory playerInventory, RecipeListData data) {
+	public RecipeListMenu(int syncId, Inventory playerInventory, RecipeListData data) {
 
 		this(syncId, playerInventory, data.activeRPGCraftingRecipeList);
 	}
 
-	public RecipeListScreenHandler(int syncId, Inventory playerInventory, List<VisibleRPGCraftingRecipe> activeRPGCraftingRecipeList) {
+	public RecipeListMenu(int syncId, Inventory playerInventory, List<VisibleRPGCraftingRecipe> activeRPGCraftingRecipeList) {
 		super(RPGCraftingMenuTypes.CRAFTING_LIST_SCREEN_HANDLER, syncId);
 		this.input = new RecipeListInputInventory(1, this);
 		this.activeRPGCraftingRecipeList.addAll(activeRPGCraftingRecipeList);

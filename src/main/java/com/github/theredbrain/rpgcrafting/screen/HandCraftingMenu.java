@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HandCraftingScreenHandler extends AbstractContainerMenu {
+public class HandCraftingMenu extends AbstractContainerMenu {
 
 	private final DataSlot shouldScreenCalculateCraftingStatus = DataSlot.standalone();
 	private final Inventory playerInventory;
@@ -28,11 +28,11 @@ public class HandCraftingScreenHandler extends AbstractContainerMenu {
 	private final List<VisibleRPGCraftingRecipe> activeRPGCraftingRecipeList = new ArrayList<>();
 	private final int handCraftingLevel;
 
-	public HandCraftingScreenHandler(int syncId, Inventory playerInventory, HandCraftingScreenHandler.HandCraftingMenuData data) {
+	public HandCraftingMenu(int syncId, Inventory playerInventory, HandCraftingMenu.HandCraftingMenuData data) {
 		this(syncId, playerInventory, data.activeHandCraftingRecipeList, data.level);
 	}
 
-	public HandCraftingScreenHandler(int syncId, Inventory playerInventory, List<VisibleRPGCraftingRecipe> list, int handCraftingLevel) {
+	public HandCraftingMenu(int syncId, Inventory playerInventory, List<VisibleRPGCraftingRecipe> list, int handCraftingLevel) {
 		super(RPGCraftingMenuTypes.HAND_CRAFTING_SCREEN_HANDLER, syncId);
 		this.playerInventory = playerInventory;
 		this.upgradedItemInventory = new SimpleContainer(1);
