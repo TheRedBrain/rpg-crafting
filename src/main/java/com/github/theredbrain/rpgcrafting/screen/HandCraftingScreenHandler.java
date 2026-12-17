@@ -2,12 +2,8 @@ package com.github.theredbrain.rpgcrafting.screen;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
-import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerMixin;
-import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
-import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
-import com.github.theredbrain.rpgcrafting.screen.slot.RPGCraftingResultSlot;
 import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -20,23 +16,15 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class HandCraftingScreenHandler extends AbstractContainerMenu {
 
-	//	private final DataSlot selectedRecipe = DataSlot.standalone();
 	private final DataSlot shouldScreenCalculateCraftingStatus = DataSlot.standalone();
-	private final Level world;
-	//	private List<RecipeHolder<RPGCraftingRecipe>> handCraftingRecipesIdentifierList = new ArrayList<>(List.of());
 	private final Inventory playerInventory;
 	private final SimpleContainer upgradedItemInventory;
-	//	private final SimpleContainer upgradedItemInventory;
-//	private final SimpleContainer craftingResultInventory;
-//	private final SimpleContainer craftingResultIngredientsInventory;
 	private final List<VisibleRPGCraftingRecipe> activeRPGCraftingRecipeList = new ArrayList<>();
 	private final int handCraftingLevel;
 
@@ -47,12 +35,9 @@ public class HandCraftingScreenHandler extends AbstractContainerMenu {
 	public HandCraftingScreenHandler(int syncId, Inventory playerInventory, List<VisibleRPGCraftingRecipe> list, int handCraftingLevel) {
 		super(RPGCraftingMenuTypes.HAND_CRAFTING_SCREEN_HANDLER, syncId);
 		this.playerInventory = playerInventory;
-		this.world = playerInventory.player.level();
 		this.upgradedItemInventory = new SimpleContainer(1);
 		this.activeRPGCraftingRecipeList.addAll(list);
 		this.handCraftingLevel = handCraftingLevel;
-
-//		this.updateRPGCraftingRecipesList();
 
 		int i;
 		// hotbar 0 - 8
@@ -66,14 +51,6 @@ public class HandCraftingScreenHandler extends AbstractContainerMenu {
 			}
 		}
 
-//		// crafting result slots 36
-//		this.addSlot(new RPGCraftingResultSlot(this.craftingResultInventory, 0, 135, 22));
-//
-//		// crafting ingredient slots 37 - 44
-//		for (i = 0; i < this.craftingResultIngredientsInventory.getContainerSize(); ++i) {
-//			this.addSlot(new RPGCraftingResultSlot(this.craftingResultIngredientsInventory, i, 135 + (i * 18), 92));
-//		}
-//
 		// upgraded item slot 36
 		this.addSlot(new Slot(this.upgradedItemInventory, 0, 132, 127));
 
@@ -88,12 +65,8 @@ public class HandCraftingScreenHandler extends AbstractContainerMenu {
 		}
 		((SlotCustomization) this.slots.get(36)).slotcustomizationapi$setDisabledOverride(!RPGCrafting.SERVER_CONFIG.enable_upgraded_item_slot_for_hand_crafting.get());
 
-		RPGCrafting.info("upgraded item slot is active: " + this.slots.get(36).isActive());
-//		this.addDataSlot(this.selectedRecipe);
-//		this.selectedRecipe.set(-1);
 		this.addDataSlot(this.shouldScreenCalculateCraftingStatus);
 		this.shouldScreenCalculateCraftingStatus.set(0);
-//		this.populateRecipeLists();
 	}
 
 	@Override
@@ -137,28 +110,6 @@ public class HandCraftingScreenHandler extends AbstractContainerMenu {
 		return true;
 	}
 
-//	@Override
-//	public boolean clickMenuButton(Player player, int id) {
-//		this.selectedRecipe.set(id);
-//		return true;
-//	}
-
-//	@Override
-//	public void removed(Player player) {
-//		super.removed(player);
-//		if (!player.level().isClientSide()) {
-//			this.clearContainer(player, this.getUpgradedItemInventory());
-//		}
-//	}
-
-//	public int getSelectedRecipe() {
-//		return this.selectedRecipe.get();
-//	}
-//
-//	public void setSelectedRecipe(int newSelectedRecipe) {
-//		this.selectedRecipe.set(newSelectedRecipe);
-//	}
-
 	public Inventory getPlayerInventory() {
 		return this.playerInventory;
 	}
@@ -170,20 +121,6 @@ public class HandCraftingScreenHandler extends AbstractContainerMenu {
 	public int getHandCraftingLevel() {
 		return this.handCraftingLevel;
 	}
-
-	//
-//	public SimpleContainer getCraftingResultInventory() {
-//		return this.craftingResultInventory;
-//	}
-//
-//	public SimpleContainer getCraftingResultIngredientsInventory() {
-//		return this.craftingResultIngredientsInventory;
-//	}
-//
-//	public List<RecipeHolder<RPGCraftingRecipe>> getCurrentCraftingRecipesList() {
-//		return this.handCraftingRecipesIdentifierList;
-//	}
-
 
 	public List<VisibleRPGCraftingRecipe> getActiveRPGCraftingRecipeList() {
 		return this.activeRPGCraftingRecipeList;
@@ -224,27 +161,6 @@ public class HandCraftingScreenHandler extends AbstractContainerMenu {
 		return new MultipleStackRecipeInput(craftingInputInventory.getItems(), craftingInputInventory.getContainerSize());
 	}
 
-//	public void updateRPGCraftingRecipesList() {
-//		this.rpgCraftingRecipesList.clear();
-//		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = this.world.recipeAccess().getSynchronizedRecipes().getAllOfType(RPGCraftingRecipeTypes.RPG_CRAFTING_RECIPE_TYPE).stream().toList();
-//		for (RecipeEntry<RPGCraftingRecipe> entry : newRecipeEntryList) {
-//			this.playerInventory. entry
-//		}
-//		this.rpgCraftingRecipesList.addAll(newRecipeEntryList);
-//	}
-
-//	public void populateRecipeLists() {
-//
-//		this.handCraftingRecipesIdentifierList.clear();
-//		int handCraftingLevel = ((DuckPlayerMixin) this.playerInventory.player).rpgcrafting$getHandCraftingLevel();
-//
-//		for (RecipeHolder<RPGCraftingRecipe> rpgCraftingRecipeEntry : this.rpgCraftingRecipesList) {
-//			if (rpgCraftingRecipeEntry.value().recipeCategory.isEmpty() && handCraftingLevel >= rpgCraftingRecipeEntry.value().level) {
-//				this.handCraftingRecipesIdentifierList.add(rpgCraftingRecipeEntry);
-//			}
-//		}
-//	}
-
 	public record HandCraftingMenuData(
 			List<VisibleRPGCraftingRecipe> activeHandCraftingRecipeList,
 			int level
@@ -265,26 +181,4 @@ public class HandCraftingScreenHandler extends AbstractContainerMenu {
 		}
 
 	}
-//	public record CraftingBenchBlockData(
-//			BlockPos blockPos,
-//			int initialTab,
-//			byte tabProvidersInReach,
-//			byte storageProvidersInReach,
-//			int[] tabLevels
-//	) {
-//
-//		public static final PacketCodec<RegistryByteBuf, CraftingBenchBlockScreenHandler.CraftingBenchBlockData> PACKET_CODEC = PacketCodec.of(CraftingBenchBlockScreenHandler.CraftingBenchBlockData::write, CraftingBenchBlockScreenHandler.CraftingBenchBlockData::new);
-//
-//		public CraftingBenchBlockData(RegistryByteBuf registryByteBuf) {
-//			this(registryByteBuf.readBlockPos(), registryByteBuf.readInt(), registryByteBuf.readByte(), registryByteBuf.readByte(), registryByteBuf.readIntArray());
-//		}
-//
-//		private void write(RegistryByteBuf registryByteBuf) {
-//			registryByteBuf.writeBlockPos(blockPos);
-//			registryByteBuf.writeInt(initialTab);
-//			registryByteBuf.writeByte(tabProvidersInReach);
-//			registryByteBuf.writeByte(storageProvidersInReach);
-//			registryByteBuf.writeIntArray(tabLevels);
-//		}
-//	}
 }
