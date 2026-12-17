@@ -38,7 +38,7 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 	private final Map<Identifier, ActiveStashTabData> activeStashTabsData = new HashMap<>();
 	private final List<MutablePair<Identifier, ActiveStashTabData>> visibleStashTabList = new ArrayList<>();
 	private final boolean isolated;
-	private final DataSlot categoryTabIndex = DataSlot.standalone();
+//	private final DataSlot categoryTabIndex = DataSlot.standalone();
 	private final DataSlot stashTabIndex = DataSlot.standalone();
 	private final DataSlot shouldScreenCalculateCraftingStatus = DataSlot.standalone();
 	private final Identifier initialTab;
@@ -100,7 +100,7 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 			((SlotCustomization) this.slots.get(i)).slotcustomizationapi$setDisabledOverride(i >= 9 + activeInventorySize);
 		}
 
-		this.addDataSlot(this.categoryTabIndex);
+//		this.addDataSlot(this.categoryTabIndex);
 		this.addDataSlot(this.stashTabIndex);
 		this.addDataSlot(this.shouldScreenCalculateCraftingStatus);
 		this.updateSlots(
@@ -111,14 +111,14 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 		);
 	}
 
-	private int getCurrentTabFromIdentifier(Identifier identifier) {
-		for (int i = 0; i < this.activeCraftingTabList.size(); i++) {
-			if (this.activeCraftingTabList.get(i).left.equals(identifier)) {
-				return i;
-			}
-		}
-		return -1;
-	}
+//	private int getCurrentTabFromIdentifier(Identifier identifier) {
+//		for (int i = 0; i < this.activeCraftingTabList.size(); i++) {
+//			if (this.activeCraftingTabList.get(i).left.equals(identifier)) {
+//				return i;
+//			}
+//		}
+//		return -1;
+//	}
 
 	@Override
 	public ItemStack quickMoveStack(Player player, int slot) {

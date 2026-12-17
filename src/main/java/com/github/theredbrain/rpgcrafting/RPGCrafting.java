@@ -14,6 +14,7 @@ import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRegistries;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingServerEvents;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingServerPackets;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingStashTabs;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingTags;
 import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
 import me.fzzyhmstrs.fzzy_config.api.RegisterType;
 import net.fabricmc.api.ModInitializer;
@@ -77,6 +78,8 @@ public class RPGCrafting implements ModInitializer {
 		RPGCraftingMenuTypes.registerAll();
 		RPGCraftingServerEvents.initializeServerEvents();
 		RPGCraftingServerPackets.init();
+
+		RPGCraftingTags.bootstrap();
 	}
 
 	public static Identifier identifier(String path) {
