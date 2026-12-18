@@ -1,4 +1,4 @@
 @NullMarked
-package com.github.theredbrain.rpgcrafting;
+package com.github.theredbrain.rpgcrafting.client;
 
 import org.jspecify.annotations.NullMarked;

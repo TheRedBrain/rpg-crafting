@@ -1,7 +1,7 @@
 package com.github.theredbrain.rpgcrafting.client.gui.screen.ingame;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
-import com.github.theredbrain.rpgcrafting.RPGCraftingClient;
+import com.github.theredbrain.rpgcrafting.client.RPGCraftingClient;
 import com.github.theredbrain.rpgcrafting.client.gui.components.ItemButton;
 import com.github.theredbrain.rpgcrafting.client.multiplayer.DuckSessionSearchTreesMixin;
 import com.github.theredbrain.rpgcrafting.data.ActiveCraftingCategory;

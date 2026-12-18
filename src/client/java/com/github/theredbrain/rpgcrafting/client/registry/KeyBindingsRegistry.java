@@ -1,7 +1,7 @@
 package com.github.theredbrain.rpgcrafting.client.registry;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
-import com.github.theredbrain.rpgcrafting.RPGCraftingClient;
+import com.github.theredbrain.rpgcrafting.client.RPGCraftingClient;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingConfigs;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;

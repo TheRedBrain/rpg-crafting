@@ -1,5 +1,6 @@
-package com.github.theredbrain.rpgcrafting;
+package com.github.theredbrain.rpgcrafting.client;
 
+import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.client.compat.InventorySizeAttributesClientCompat;
 import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.HandCraftingScreen;
 import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.RPGCraftingScreen;

@@ -19,7 +19,7 @@
       "com.github.theredbrain.rpgcrafting.RPGCrafting"
     ],
     "client": [
-      "com.github.theredbrain.rpgcrafting.RPGCraftingClient"
+      "com.github.theredbrain.rpgcrafting.client.RPGCraftingClient"
     ],
     "fabric-datagen": [
       "com.github.theredbrain.rpgcrafting.datagen.RPGCraftingDataGenerator"
