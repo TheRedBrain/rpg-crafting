@@ -11,5 +11,6 @@ public class RPGCraftingTags {
 	public static final TagKey<Block> STASH_TAB_PROVIDER_BLOCKS_ENDER_CHEST = TagKey.create(Registries.BLOCK, RPGCrafting.identifier("stash_tab_provider_blocks/ender_chest"));
 	public static final TagKey<Block> STASH_TAB_PROVIDER_BLOCKS_REGULAR = TagKey.create(Registries.BLOCK, RPGCrafting.identifier("stash_tab_provider_blocks/regular"));
 
-	public static void bootstrap() {}
+	public static void bootstrap() {
+	}
 }

@@ -3,13 +3,14 @@ package com.github.theredbrain.rpgcrafting.advancement.criterion;
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.criterion.ContextAwarePredicate;
 import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.advancements.criterion.SimpleCriterionTrigger;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+
+import java.util.Optional;
 
 public class InteractWithRPGCraftingStationCriterion extends SimpleCriterionTrigger<InteractWithRPGCraftingStationCriterion.Conditions> {
 

@@ -1,8 +1,8 @@
 package com.github.theredbrain.rpgcrafting.registry;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
-import com.github.theredbrain.rpgcrafting.screen.RPGCraftingMenu;
 import com.github.theredbrain.rpgcrafting.screen.HandCraftingMenu;
+import com.github.theredbrain.rpgcrafting.screen.RPGCraftingMenu;
 import com.github.theredbrain.rpgcrafting.screen.RecipeListMenu;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.core.Registry;

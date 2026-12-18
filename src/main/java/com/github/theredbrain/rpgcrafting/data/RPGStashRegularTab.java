@@ -32,6 +32,6 @@ public class RPGStashRegularTab extends RPGStashTab {
 
 	@Override
 	public Container getContainer(Player player) {
-		return ((DuckPlayerMixin)player).rpgcrafting$getStashContainer();
+		return ((DuckPlayerMixin) player).rpgcrafting$getStashContainer();
 	}
 }
