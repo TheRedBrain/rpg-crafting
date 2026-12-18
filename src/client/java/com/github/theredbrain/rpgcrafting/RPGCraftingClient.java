@@ -6,7 +6,7 @@ import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.RPGCraftingSc
 import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.RecipeListScreen;
 import com.github.theredbrain.rpgcrafting.network.packet.OpenCraftingListScreenPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.OpenHandCraftingScreenPacket;
-import com.github.theredbrain.rpgcrafting.registry.KeyBindingsRegistry;
+import com.github.theredbrain.rpgcrafting.client.registry.KeyBindingsRegistry;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
