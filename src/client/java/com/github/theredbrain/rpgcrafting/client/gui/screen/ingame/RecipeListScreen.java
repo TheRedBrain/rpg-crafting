@@ -8,6 +8,7 @@ import com.github.theredbrain.rpgcrafting.network.packet.ToggleReverseRecipeList
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateRecipeListScreenHandlerPropertyPacket;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingConfigs;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.screen.RecipeListMenu;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
@@ -117,7 +118,7 @@ public class RecipeListScreen extends AbstractContainerScreen<RecipeListMenu> {
 		this.hotbarSize = RPGCrafting.getActiveHotbarSize(inventory.player);
 		this.inventorySize = RPGCrafting.getActiveInventorySize(inventory.player);
 		this.activeRPGCraftingRecipeList.addAll(this.menu.getActiveRPGCraftingRecipeList());
-		this.isSearchBarEnabled = RPGCraftingClient.CLIENT_CONFIG.enable_recipe_search_bar.get();
+		this.isSearchBarEnabled = RPGCraftingConfigs.CLIENT_CONFIG.enable_recipe_search_bar.get();
 		this.reverseRecipeListSorting = this.minecraft.player != null && RPGCraftingDataAttachments.getReverseRecipeListSortingDataAttachment(this.minecraft.player);
 	}
 
@@ -530,7 +531,7 @@ public class RecipeListScreen extends AbstractContainerScreen<RecipeListMenu> {
 
 			Component resultName;
 			int count = resultDisplayStack.getCount();
-			if (count > 1 && RPGCraftingClient.CLIENT_CONFIG.show_item_count_in_recipe_description.get()) {
+			if (count > 1 && RPGCraftingConfigs.CLIENT_CONFIG.show_item_count_in_recipe_description.get()) {
 				resultName = Component.translatable("gui.rpg_crafting.recipe_result.results_title", resultDisplayStack.getHoverName(), resultDisplayStack.getCount());
 			} else {
 				resultName = resultDisplayStack.getHoverName();
@@ -553,7 +554,7 @@ public class RecipeListScreen extends AbstractContainerScreen<RecipeListMenu> {
 					graphics.textRenderer().accept(j, k + i * 10, list.get(i));
 				}
 
-				if ((RPGCraftingClient.CLIENT_CONFIG.always_show_recipe_description_tooltip.get() || list.size() > 4) && mouseX >= j && mouseY >= k && mouseX < j + 132 && mouseY < k + 39) {
+				if ((RPGCraftingConfigs.CLIENT_CONFIG.always_show_recipe_description_tooltip.get() || list.size() > 4) && mouseX >= j && mouseY >= k && mouseX < j + 132 && mouseY < k + 39) {
 					graphics.setTooltipForNextFrame(this.font, list, mouseX, mouseY);
 				}
 			}

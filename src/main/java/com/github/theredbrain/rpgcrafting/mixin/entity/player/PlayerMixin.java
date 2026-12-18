@@ -4,6 +4,7 @@ import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.config.ServerConfig;
 import com.github.theredbrain.rpgcrafting.entity.player.DuckPlayerMixin;
 import com.github.theredbrain.rpgcrafting.entity.player.PlayerHelper;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingConfigs;
 import com.github.theredbrain.rpgcrafting.world.inventory.StashContainer;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.entity.EntityType;
@@ -30,7 +31,7 @@ public abstract class PlayerMixin extends LivingEntity implements DuckPlayerMixi
 
 	@Inject(method = "dropEquipment", at = @At("TAIL"))
 	protected void rpgcrafting$dropEquipment(CallbackInfo ci) {
-		ServerConfig serverConfig = RPGCrafting.SERVER_CONFIG;
+		ServerConfig serverConfig = RPGCraftingConfigs.SERVER_CONFIG;
 		if (!serverConfig.keep_stash_inventory_on_death.get()) {
 			if (serverConfig.clear_stash_inventory_on_death.get()) {
 				this.stashContainer.clearContent();

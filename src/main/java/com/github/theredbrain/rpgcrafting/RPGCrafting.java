@@ -2,21 +2,19 @@ package com.github.theredbrain.rpgcrafting;
 
 import com.github.theredbrain.rpgcrafting.advancement.criterion.InteractWithRPGCraftingStationCriterion;
 import com.github.theredbrain.rpgcrafting.compatibility.InventorySizeAttributesCompat;
-import com.github.theredbrain.rpgcrafting.config.ServerConfig;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingAdvancementCriteria;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingBlocks;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingConfigs;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataComponents;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingItemGroups;
-import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRegistries;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingServerEvents;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingServerPackets;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingStashTabs;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingTags;
-import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
-import me.fzzyhmstrs.fzzy_config.api.RegisterType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Holder;
@@ -31,7 +29,6 @@ import org.slf4j.LoggerFactory;
 public class RPGCrafting implements ModInitializer {
 	public static final String MOD_ID = "rpgcrafting";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-	public static ServerConfig SERVER_CONFIG;
 
 	public static ResourceKey<Attribute> HAND_CRAFTING_LEVEL_KEY = ResourceKey.create(Registries.ATTRIBUTE, identifier("hand_crafting_level"));
 	public static Holder<Attribute> HAND_CRAFTING_LEVEL;
@@ -64,7 +61,6 @@ public class RPGCrafting implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		LOGGER.info("Crafting was RPG-ified!");
-		SERVER_CONFIG = ConfigApiJava.registerAndLoadConfig(ServerConfig::new, RegisterType.BOTH);
 
 		// Registry
 		RPGCraftingRegistries.init();
@@ -79,6 +75,7 @@ public class RPGCrafting implements ModInitializer {
 		RPGCraftingServerEvents.initializeServerEvents();
 		RPGCraftingServerPackets.init();
 
+		RPGCraftingConfigs.bootstrap();
 		RPGCraftingTags.bootstrap();
 	}
 

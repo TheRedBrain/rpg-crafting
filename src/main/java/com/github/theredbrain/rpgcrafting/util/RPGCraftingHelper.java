@@ -8,9 +8,10 @@ import com.github.theredbrain.rpgcrafting.data.RPGCraftingCategory;
 import com.github.theredbrain.rpgcrafting.data.RPGStashTab;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingConfigs;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
-import com.github.theredbrain.rpgcrafting.screen.RPGCraftingMenu;
 import com.github.theredbrain.rpgcrafting.screen.HandCraftingMenu;
+import com.github.theredbrain.rpgcrafting.screen.RPGCraftingMenu;
 import com.github.theredbrain.rpgcrafting.screen.RecipeListMenu;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
@@ -66,7 +67,7 @@ public class RPGCraftingHelper {
 
 	public static InteractionResult tryOpenRPGCraftingScreenMenuFromBlockPos(BlockState state, ServerLevel serverLevel, BlockPos pos, ServerPlayer serverPlayer) {
 
-		ServerConfig serverConfig = RPGCrafting.SERVER_CONFIG;
+		ServerConfig serverConfig = RPGCraftingConfigs.SERVER_CONFIG;
 		boolean isolated = serverConfig.isolate_crafting_tabs_from_blocks.get();
 		int crafting_root_block_reach_radius = serverConfig.crafting_bench_block_reach_radius.get();
 
@@ -189,7 +190,7 @@ public class RPGCraftingHelper {
 				continue;
 			}
 
-			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCrafting.SERVER_CONFIG.show_locked_recipes_in_crafting_screens.get()) {
+			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCraftingConfigs.SERVER_CONFIG.show_locked_recipes_in_crafting_screens.get()) {
 
 				if (optionalRPGRecipeCategory.get().isSpecial()) {
 					ArrayList<VisibleRPGCraftingRecipe> list = new ArrayList<>(specialVisibleRPGCraftingRecipeLists.getOrDefault(optionalRPGRecipeCategory.get().identifier(), new ArrayList<>()));
@@ -347,7 +348,7 @@ public class RPGCraftingHelper {
 
 		int handCraftingLevel = (int) serverPlayer.getAttributeValue(RPGCrafting.HAND_CRAFTING_LEVEL);
 
-		if (handCraftingLevel <= 0 && RPGCrafting.SERVER_CONFIG.hand_crafting_screen_requires_level_greater_zero.get()) {
+		if (handCraftingLevel <= 0 && RPGCraftingConfigs.SERVER_CONFIG.hand_crafting_screen_requires_level_greater_zero.get()) {
 			return null;
 		}
 
@@ -362,7 +363,7 @@ public class RPGCraftingHelper {
 				continue;
 			}
 
-			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCrafting.SERVER_CONFIG.show_locked_recipes_in_hand_crafting_screen.get()) {
+			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCraftingConfigs.SERVER_CONFIG.show_locked_recipes_in_hand_crafting_screen.get()) {
 
 				activeHandCraftingRecipeList.add(new VisibleRPGCraftingRecipe(
 						recipeEntry.id(),
@@ -412,7 +413,7 @@ public class RPGCraftingHelper {
 		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = serverLevel.recipeAccess().getAllOfType(RPGCraftingRecipeTypes.RPG_CRAFTING_RECIPE_TYPE).stream().toList();
 
 		for (RecipeHolder<RPGCraftingRecipe> recipeEntry : newRecipeEntryList) {
-			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCrafting.SERVER_CONFIG.show_locked_recipes_in_recipe_list.get()) {
+			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCraftingConfigs.SERVER_CONFIG.show_locked_recipes_in_recipe_list.get()) {
 				String craftButtonMessage = "";
 				Optional<RPGCraftingRecipe.RPGRecipeCategory> optionalRPGRecipeCategory = recipeEntry.value().recipeCategory;
 				if (optionalRPGRecipeCategory.isPresent()) {

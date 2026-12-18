@@ -3,6 +3,7 @@ package com.github.theredbrain.rpgcrafting.screen;
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingConfigs;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
 import com.github.theredbrain.slotcustomizationapi.api.SlotCustomization;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -63,7 +64,7 @@ public class HandCraftingMenu extends AbstractContainerMenu {
 		for (i = 9; i < 36; i++) {
 			((SlotCustomization) this.slots.get(i)).slotcustomizationapi$setDisabledOverride(i >= 9 + activeInventorySize);
 		}
-		((SlotCustomization) this.slots.get(36)).slotcustomizationapi$setDisabledOverride(!RPGCrafting.SERVER_CONFIG.enable_upgraded_item_slot_for_hand_crafting.get());
+		((SlotCustomization) this.slots.get(36)).slotcustomizationapi$setDisabledOverride(!RPGCraftingConfigs.SERVER_CONFIG.enable_upgraded_item_slot_for_hand_crafting.get());
 
 		this.addDataSlot(this.shouldScreenCalculateCraftingStatus);
 		this.shouldScreenCalculateCraftingStatus.set(0);

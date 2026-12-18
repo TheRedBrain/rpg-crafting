@@ -10,6 +10,7 @@ import com.github.theredbrain.rpgcrafting.network.packet.ToggleShowUnaffordableR
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerPropertyPacket;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingConfigs;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.screen.HandCraftingMenu;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
@@ -124,8 +125,8 @@ public class HandCraftingScreen extends AbstractContainerScreen<HandCraftingMenu
 		super(handler, inventory, title, 284, 242);
 		this.hotbarSize = RPGCrafting.getActiveHotbarSize(inventory.player);
 		this.inventorySize = RPGCrafting.getActiveInventorySize(inventory.player);
-		this.isSearchBarEnabled = RPGCraftingClient.CLIENT_CONFIG.enable_recipe_search_bar.get();
-		this.renderUpgradedItemSlot = RPGCrafting.SERVER_CONFIG.enable_upgraded_item_slot_for_hand_crafting.get();
+		this.isSearchBarEnabled = RPGCraftingConfigs.CLIENT_CONFIG.enable_recipe_search_bar.get();
+		this.renderUpgradedItemSlot = RPGCraftingConfigs.SERVER_CONFIG.enable_upgraded_item_slot_for_hand_crafting.get();
 		this.activeRPGCraftingRecipeList.addAll(this.menu.getActiveRPGCraftingRecipeList());
 		this.showUnaffordableRecipes = this.minecraft.player != null && RPGCraftingDataAttachments.getShowUnaffordableRecipesDataAttachment(this.minecraft.player);
 		this.reverseRecipeListSorting = this.minecraft.player != null && RPGCraftingDataAttachments.getReverseRecipeListSortingDataAttachment(this.minecraft.player);
@@ -202,7 +203,7 @@ public class HandCraftingScreen extends AbstractContainerScreen<HandCraftingMenu
 
 		for (VisibleRPGCraftingRecipe visibleRPGCraftingRecipe : this.activeRPGCraftingRecipeList) {
 
-			if (this.handCraftingLevel >= visibleRPGCraftingRecipe.level() && visibleRPGCraftingRecipe.matches(craftingInputInventory) || (RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get() && this.showUnaffordableRecipes)) {
+			if (this.handCraftingLevel >= visibleRPGCraftingRecipe.level() && visibleRPGCraftingRecipe.matches(craftingInputInventory) || (RPGCraftingConfigs.SERVER_CONFIG.show_all_unlocked_special_recipes.get() && this.showUnaffordableRecipes)) {
 				if (this.reverseRecipeListSorting) {
 					this.visibleRPGCraftingRecipeList.addFirst(visibleRPGCraftingRecipe);
 				} else {
@@ -577,7 +578,7 @@ public class HandCraftingScreen extends AbstractContainerScreen<HandCraftingMenu
 
 			Component resultName;
 			int count = resultDisplayStack.getCount();
-			if (count > 1 && RPGCraftingClient.CLIENT_CONFIG.show_item_count_in_recipe_description.get()) {
+			if (count > 1 && RPGCraftingConfigs.CLIENT_CONFIG.show_item_count_in_recipe_description.get()) {
 				resultName = Component.translatable("gui.rpg_crafting.recipe_result.results_title", resultDisplayStack.getHoverName(), resultDisplayStack.getCount());
 			} else {
 				resultName = resultDisplayStack.getHoverName();
@@ -600,7 +601,7 @@ public class HandCraftingScreen extends AbstractContainerScreen<HandCraftingMenu
 					graphics.textRenderer().accept(j, k + i * 10, list.get(i));
 				}
 
-				if ((RPGCraftingClient.CLIENT_CONFIG.always_show_recipe_description_tooltip.get() || list.size() > 4) && mouseX >= j && mouseY >= k && mouseX < j + 132 && mouseY < k + 39) {
+				if ((RPGCraftingConfigs.CLIENT_CONFIG.always_show_recipe_description_tooltip.get() || list.size() > 4) && mouseX >= j && mouseY >= k && mouseX < j + 132 && mouseY < k + 39) {
 					graphics.setTooltipForNextFrame(this.font, list, mouseX, mouseY);
 				}
 			}

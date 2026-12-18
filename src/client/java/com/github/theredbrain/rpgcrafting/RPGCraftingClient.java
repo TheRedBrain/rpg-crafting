@@ -1,27 +1,22 @@
 package com.github.theredbrain.rpgcrafting;
 
 import com.github.theredbrain.rpgcrafting.client.compat.InventorySizeAttributesClientCompat;
-import com.github.theredbrain.rpgcrafting.config.ClientConfig;
-import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.RPGCraftingScreen;
 import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.HandCraftingScreen;
+import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.RPGCraftingScreen;
 import com.github.theredbrain.rpgcrafting.client.gui.screen.ingame.RecipeListScreen;
 import com.github.theredbrain.rpgcrafting.network.packet.OpenCraftingListScreenPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.OpenHandCraftingScreenPacket;
 import com.github.theredbrain.rpgcrafting.registry.KeyBindingsRegistry;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
-import me.fzzyhmstrs.fzzy_config.api.ConfigApiJava;
-import me.fzzyhmstrs.fzzy_config.api.RegisterType;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 
 public class RPGCraftingClient implements ClientModInitializer {
-	public static ClientConfig CLIENT_CONFIG;
 
 	@Override
 	public void onInitializeClient() {
-		CLIENT_CONFIG = ConfigApiJava.registerAndLoadConfig(ClientConfig::new, RegisterType.CLIENT);
 		KeyBindingsRegistry.registerKeyBindings();
 		MenuScreens.register(RPGCraftingMenuTypes.CRAFTING_BENCH_BLOCK_SCREEN_HANDLER, RPGCraftingScreen::new);
 		MenuScreens.register(RPGCraftingMenuTypes.CRAFTING_LIST_SCREEN_HANDLER, RecipeListScreen::new);

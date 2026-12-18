@@ -16,6 +16,7 @@ import com.github.theredbrain.rpgcrafting.network.packet.UpdateCraftingBenchScre
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateRPGCraftingBenchSlotsPacket;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingConfigs;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.screen.RPGCraftingMenu;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
@@ -164,7 +165,7 @@ public class RPGCraftingScreen extends AbstractContainerScreen<RPGCraftingMenu> 
 		this.hotbarSize = RPGCrafting.getActiveHotbarSize(inventory.player);
 		this.inventorySize = RPGCrafting.getActiveInventorySize(inventory.player);
 		this.modifiedTitle = title.copy();
-		this.isSearchBarEnabled = RPGCraftingClient.CLIENT_CONFIG.enable_recipe_search_bar.get();
+		this.isSearchBarEnabled = RPGCraftingConfigs.CLIENT_CONFIG.enable_recipe_search_bar.get();
 		this.activeCraftingTabList.addAll(this.menu.getActiveCraftingTabList());
 		this.currentTabIndex = this.getCurrentTabFromIdentifier(this.menu.getInitialTab());
 		this.isStashTabActive = !this.menu.getVisibleStashTabList().isEmpty();
@@ -205,7 +206,7 @@ public class RPGCraftingScreen extends AbstractContainerScreen<RPGCraftingMenu> 
 
 		this.toggleTab5Button = this.addRenderableWidget(ItemButton.builder(Optional.empty(), button -> this.toggleTab(4)).dimensions(this.leftPos + 7, this.topPos + 125, this.showTabListScroller ? 41 : 50, 20).build());
 
-		this.toggleStorageTabButton = this.addRenderableWidget(ItemButton.builder(Optional.of(ItemStackTemplate.fromNonEmptyStack(BuiltInRegistries.ITEM.getValue(RPGCrafting.SERVER_CONFIG.storage_tab_display_item.get()).getDefaultInstance())), button -> this.toggleTab(-1)).dimensions(this.leftPos + 7, this.topPos + 125, 50, 20).build());
+		this.toggleStorageTabButton = this.addRenderableWidget(ItemButton.builder(Optional.of(ItemStackTemplate.fromNonEmptyStack(BuiltInRegistries.ITEM.getValue(RPGCraftingConfigs.SERVER_CONFIG.storage_tab_display_item.get()).getDefaultInstance())), button -> this.toggleTab(-1)).dimensions(this.leftPos + 7, this.topPos + 125, 50, 20).build());
 		this.toggleStorageTabButton.setTooltip(Tooltip.create(TOGGLE_STORAGE_TAB_BUTTON_LABEL_TEXT));
 
 		this.toggleStandardCraftingButton = this.addRenderableWidget(Button.builder(Component.empty(), button -> this.toggleRecipeType(true)).bounds(this.isIsolated ? this.leftPos + 7 : this.leftPos + 61, this.topPos + 17, this.isIsolated ? 119 : 65, 20).build());
@@ -270,13 +271,13 @@ public class RPGCraftingScreen extends AbstractContainerScreen<RPGCraftingMenu> 
 			List<VisibleRPGCraftingRecipe> newStandardRecipeList = new ArrayList<>();
 			List<VisibleRPGCraftingRecipe> newSpecialRecipeList = new ArrayList<>();
 			mutablePair.right.standardVisibleRPGCraftingRecipeList().forEach((visibleRPGCraftingRecipe -> {
-				if (mutablePair.right.activeCraftingCategory().level() >= visibleRPGCraftingRecipe.level() && visibleRPGCraftingRecipe.matches(craftingInputInventory) || (RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get() && this.showUnaffordableRecipes)) { // TODO convert server config settings to tab settings
+				if (mutablePair.right.activeCraftingCategory().level() >= visibleRPGCraftingRecipe.level() && visibleRPGCraftingRecipe.matches(craftingInputInventory) || (RPGCraftingConfigs.SERVER_CONFIG.show_all_unlocked_special_recipes.get() && this.showUnaffordableRecipes)) { // TODO convert server config settings to tab settings
 					newStandardRecipeList.add(visibleRPGCraftingRecipe);
 					visibleRPGCraftingRecipeList.add(visibleRPGCraftingRecipe);
 				}
 			}));
 			mutablePair.right.specialVisibleRPGCraftingRecipeList().forEach((visibleRPGCraftingRecipe -> {
-				if (mutablePair.right.activeCraftingCategory().level() >= visibleRPGCraftingRecipe.level() && visibleRPGCraftingRecipe.matches(craftingInputInventory) || (RPGCrafting.SERVER_CONFIG.show_all_unlocked_special_recipes.get() && this.showUnaffordableRecipes)) {
+				if (mutablePair.right.activeCraftingCategory().level() >= visibleRPGCraftingRecipe.level() && visibleRPGCraftingRecipe.matches(craftingInputInventory) || (RPGCraftingConfigs.SERVER_CONFIG.show_all_unlocked_special_recipes.get() && this.showUnaffordableRecipes)) {
 					newSpecialRecipeList.add(visibleRPGCraftingRecipe);
 					visibleRPGCraftingRecipeList.add(visibleRPGCraftingRecipe);
 				}
@@ -1010,7 +1011,7 @@ public class RPGCraftingScreen extends AbstractContainerScreen<RPGCraftingMenu> 
 
 			Component resultName;
 			int count = resultDisplayStack.getCount();
-			if (count > 1 && RPGCraftingClient.CLIENT_CONFIG.show_item_count_in_recipe_description.get()) {
+			if (count > 1 && RPGCraftingConfigs.CLIENT_CONFIG.show_item_count_in_recipe_description.get()) {
 				resultName = Component.translatable("gui.rpg_crafting.recipe_result.results_title", resultDisplayStack.getHoverName(), resultDisplayStack.getCount());
 			} else {
 				resultName = resultDisplayStack.getHoverName();
@@ -1033,7 +1034,7 @@ public class RPGCraftingScreen extends AbstractContainerScreen<RPGCraftingMenu> 
 					graphics.textRenderer().accept(j, k + i * 10, list.get(i));
 				}
 
-				if ((RPGCraftingClient.CLIENT_CONFIG.always_show_recipe_description_tooltip.get() || list.size() > 4) && mouseX >= j && mouseY >= k && mouseX < j + 132 && mouseY < k + 39) {
+				if ((RPGCraftingConfigs.CLIENT_CONFIG.always_show_recipe_description_tooltip.get() || list.size() > 4) && mouseX >= j && mouseY >= k && mouseX < j + 132 && mouseY < k + 39) {
 					graphics.setTooltipForNextFrame(this.font, list, mouseX, mouseY);
 				}
 			}
