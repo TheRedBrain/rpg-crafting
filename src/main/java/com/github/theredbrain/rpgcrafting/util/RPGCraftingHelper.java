@@ -162,6 +162,8 @@ public class RPGCraftingHelper {
 	@Nullable
 	public static MenuProvider supplyRPGCraftingMenuProvider(ServerLevel serverLevel, ServerPlayer serverPlayer, Identifier craftingTab, Map<Identifier, Integer> craftingCategoryBaseLevels, Set<Identifier> detectedStashTabs, boolean isolated) {
 
+		ServerConfig serverConfig = RPGCraftingConfigs.SERVER_CONFIG;
+
 		if (!craftingTab.equals(RPGCraftingCategory.STASH_TAB_IDENTIFIER)) {
 			RPGCraftingCategory currentRPGCraftingCategory = RPGCraftingCategory.getRPGCraftingCategory(serverLevel.registryAccess(), craftingTab);
 			if (currentRPGCraftingCategory == null) {
@@ -221,7 +223,7 @@ public class RPGCraftingHelper {
 			}
 		}
 
-		craftingCategoryBaseLevels.forEach(((identifier, integer) -> {
+		craftingCategoryBaseLevels.forEach(((identifier, craftingCategoryBaseLevel) -> {
 
 			RPGCraftingCategory rpgCraftingCategory = RPGCraftingCategory.getRPGCraftingCategory(serverLevel.registryAccess(), identifier);
 			if (rpgCraftingCategory != null) {
@@ -233,35 +235,18 @@ public class RPGCraftingHelper {
 						attributeValue = serverPlayer.getAttributeValue(optionalAttributeHolder.get());
 					}
 				}
-				// TODO Crafting Level Calculation Types
-				int actualTabLevel = (int) (integer + Math.floor(attributeValue));
+				int attributeValueInteger = (int) Math.floor(attributeValue);
+				int actualCraftingCategoryLevel;
 
-//				int craftingTab1AttributeLevel = ((DuckPlayerEntityMixin) player).rpgcrafting$getCraftingTab1Level();
-//				int craftingTab2AttributeLevel = ((DuckPlayerEntityMixin) player).rpgcrafting$getCraftingTab2Level();
-//				int craftingTab3AttributeLevel = ((DuckPlayerEntityMixin) player).rpgcrafting$getCraftingTab3Level();
-//				int craftingTab4AttributeLevel = ((DuckPlayerEntityMixin) player).rpgcrafting$getCraftingTab4Level();
-//
-//				if (serverConfig.crafting_bench_level_calculation.get() == RPGCrafting.CraftingLevelCalculation.ADDITION) {
-//					tabLevels[0] = !isolated || initialTab == 1 ? craftingTab1LevelProviders.size() + craftingTab1AttributeLevel : 0;
-//					tabLevels[1] = !isolated || initialTab == 2 ? craftingTab2LevelProviders.size() + craftingTab2AttributeLevel : 0;
-//					tabLevels[2] = !isolated || initialTab == 3 ? craftingTab3LevelProviders.size() + craftingTab3AttributeLevel : 0;
-//					tabLevels[3] = !isolated || initialTab == 4 ? craftingTab4LevelProviders.size() + craftingTab4AttributeLevel : 0;
-//				} else if (serverConfig.crafting_bench_level_calculation.get() == RPGCrafting.CraftingLevelCalculation.BLOCKS_REQUIRED) {
-//					tabLevels[0] = !isolated || initialTab == 1 ? (int) Math.clamp(craftingTab1AttributeLevel, 0.0, craftingTab1LevelProviders.size()) : 0;
-//					tabLevels[1] = !isolated || initialTab == 2 ? (int) Math.clamp(craftingTab2AttributeLevel, 0.0, craftingTab2LevelProviders.size()) : 0;
-//					tabLevels[2] = !isolated || initialTab == 3 ? (int) Math.clamp(craftingTab3AttributeLevel, 0.0, craftingTab3LevelProviders.size()) : 0;
-//					tabLevels[3] = !isolated || initialTab == 4 ? (int) Math.clamp(craftingTab4AttributeLevel, 0.0, craftingTab4LevelProviders.size()) : 0;
-//				} else if (serverConfig.crafting_bench_level_calculation.get() == RPGCrafting.CraftingLevelCalculation.HIGHER_VALUE) {
-//					tabLevels[0] = !isolated || initialTab == 1 ? Math.max(craftingTab1LevelProviders.size(), craftingTab1AttributeLevel) : 0;
-//					tabLevels[1] = !isolated || initialTab == 2 ? Math.max(craftingTab2LevelProviders.size(), craftingTab2AttributeLevel) : 0;
-//					tabLevels[2] = !isolated || initialTab == 3 ? Math.max(craftingTab3LevelProviders.size(), craftingTab3AttributeLevel) : 0;
-//					tabLevels[3] = !isolated || initialTab == 4 ? Math.max(craftingTab4LevelProviders.size(), craftingTab4AttributeLevel) : 0;
-//				} else {
-//					tabLevels[0] = 0;
-//					tabLevels[1] = 0;
-//					tabLevels[2] = 0;
-//					tabLevels[3] = 0;
-//				}
+				if (serverConfig.crafting_bench_level_calculation.get() == ServerConfig.CraftingLevelCalculation.ADDITION) {
+					actualCraftingCategoryLevel = craftingCategoryBaseLevel + attributeValueInteger;
+				} else if (serverConfig.crafting_bench_level_calculation.get() == ServerConfig.CraftingLevelCalculation.BLOCKS_REQUIRED) {
+					actualCraftingCategoryLevel = Math.clamp(attributeValueInteger, 0, craftingCategoryBaseLevel);
+				} else if (serverConfig.crafting_bench_level_calculation.get() == ServerConfig.CraftingLevelCalculation.HIGHER_VALUE) {
+					actualCraftingCategoryLevel = Math.max(craftingCategoryBaseLevel, attributeValueInteger);
+				} else {
+					actualCraftingCategoryLevel = 0;
+				}
 
 				Optional<RPGCraftingCategory.SpecialCrafting> optionalSpecialCrafting = rpgCraftingCategory.specialCrafting().isPresent() ? Optional.of(rpgCraftingCategory.specialCrafting().get().copy()) : Optional.empty();
 				Optional<RPGCraftingCategory.UpgradedItemSlot> optionalStandardUpgradeItemSlot = rpgCraftingCategory.standardUpgradeItemSlot().isPresent() ? Optional.of(rpgCraftingCategory.standardUpgradeItemSlot().get().copy()) : Optional.empty();
@@ -269,7 +254,7 @@ public class RPGCraftingHelper {
 						new ActiveCraftingCategory(
 								rpgCraftingCategory.display().copy(),
 								optionalSpecialCrafting,
-								actualTabLevel,
+								actualCraftingCategoryLevel,
 								optionalStandardUpgradeItemSlot
 						),
 						new ArrayList<>(standardVisibleRPGCraftingRecipeLists.getOrDefault(identifier, new ArrayList<>())),
