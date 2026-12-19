@@ -73,9 +73,4 @@ public abstract class PlayerMixin extends LivingEntity implements DuckPlayerMixi
 		this.stashContainer = stashContainer;
 	}
 
-	@Override
-	public int rpgcrafting$getHandCraftingLevel() {
-		return (int) this.getAttributeValue(RPGCrafting.HAND_CRAFTING_LEVEL);
-	}
-
 }

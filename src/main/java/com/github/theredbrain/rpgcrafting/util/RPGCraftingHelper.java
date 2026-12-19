@@ -280,7 +280,7 @@ public class RPGCraftingHelper {
 				}
 
 				activeStashTabDataMap.put(identifier, new RPGCraftingMenu.ActiveStashTabData(
-						rpgStashTab.getDisplay(),// TODO .copy(),
+						rpgStashTab.getDisplay().copy(),
 						containerSize,
 						attributeValue
 				));

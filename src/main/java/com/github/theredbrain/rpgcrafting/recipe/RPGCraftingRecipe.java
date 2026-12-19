@@ -29,7 +29,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-@SuppressWarnings("OptionalUsedAsFieldOrParameterType")
 public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 	public final Optional<RPGUpgradedItemStack> upgradedItemStack;
 	public final List<RPGItemStackIngredient> rpgItemStackIngredients;

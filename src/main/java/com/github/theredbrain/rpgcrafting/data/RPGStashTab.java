@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
@@ -66,6 +67,15 @@ public abstract class RPGStashTab {
 			CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.title);
 			CommonDataStructures.Label.STREAM_CODEC.encode((RegistryFriendlyByteBuf) registryByteBuf, this.tabButtonTooltipLabel);
 			Identifier.STREAM_CODEC.encode(registryByteBuf, this.backgroundTextureIdentifier);
+		}
+
+		public Display copy() {
+			return new Display(
+					ItemStackTemplate.fromNonEmptyStack(this.displayStack.create()),
+					this.title.copy(),
+					this.tabButtonTooltipLabel.copy(),
+					this.backgroundTextureIdentifier
+			);
 		}
 
 	}
