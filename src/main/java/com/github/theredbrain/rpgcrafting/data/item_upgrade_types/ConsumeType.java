@@ -1,0 +1,20 @@
+package com.github.theredbrain.rpgcrafting.data.item_upgrade_types;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+
+public record ConsumeType() implements ItemUpgradeType {
+	public static final MapCodec<ConsumeType> MAP_CODEC = MapCodec.unit(new ConsumeType());
+
+	@Override
+	public MapCodec<? extends ItemUpgradeType> codec() {
+		return null;
+	}
+
+	@Override
+	public ItemStack apply(final ServerLevel serverLevel, final ServerPlayer serverPlayer, final ItemStack upgradedItemStack) {
+		return ItemStack.EMPTY;
+	}
+}

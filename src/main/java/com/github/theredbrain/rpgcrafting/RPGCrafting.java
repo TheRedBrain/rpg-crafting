@@ -8,6 +8,7 @@ import com.github.theredbrain.rpgcrafting.registry.RPGCraftingConfigs;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataComponents;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingItemGroups;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingItemUpgradeTypes;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingMenuTypes;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRegistries;
@@ -70,6 +71,7 @@ public class RPGCrafting implements ModInitializer {
 		RPGCraftingDataAttachments.bootstrap();
 		RPGCraftingDataComponents.init();
 		RPGCraftingItemGroups.init();
+		RPGCraftingItemUpgradeTypes.init();
 		RPGCraftingRecipeTypes.init();
 		RPGCraftingMenuTypes.registerAll();
 		RPGCraftingServerEvents.initializeServerEvents();

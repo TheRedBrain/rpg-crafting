@@ -46,11 +46,13 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 					ItemStack craftingResult = rpgCraftingRecipe.result.create().copy();
 
 					Optional<RPGCraftingRecipe.RPGUpgradedItemStack> optionalRPGUpgradedItemStack = rpgCraftingRecipe.upgradedItemStack;
-					if (optionalRPGUpgradedItemStack.isPresent() && RPGCraftingRecipe.checkItemStackIngredient(optionalRPGUpgradedItemStack.get().rpgItemStackIngredient(), rpgCraftingMenu.getUpgradedItemInventory().getItem(0))) {
-						if (optionalRPGUpgradedItemStack.get().upgradeType().isPresent() && optionalRPGUpgradedItemStack.get().upgradeType().get() == RPGCraftingRecipe.UpgradeType.COPY_COMPONENTS) {
-							ItemStack itemStack = optionalRPGUpgradedItemStack.get().rpgItemStackIngredient().itemStack().create().transmuteCopy(craftingResult.getItem(), craftingResult.getCount());
-							itemStack.applyComponents(rpgCraftingRecipe.result.create().getComponentsPatch());
-							craftingResult = itemStack;
+					if (optionalRPGUpgradedItemStack.isPresent()) {
+						ItemStack upgradedItemStack = rpgCraftingMenu.getUpgradedItemInventory().getItem(0);
+						if (RPGCraftingRecipe.checkItemStackIngredient(optionalRPGUpgradedItemStack.get().rpgItemStackIngredient(), upgradedItemStack)) {
+							if (optionalRPGUpgradedItemStack.get().upgradeType().isPresent()) {
+								upgradedItemStack = optionalRPGUpgradedItemStack.get().upgradeType().get().apply(player.level(), player, upgradedItemStack).copy();
+							}
+							rpgCraftingMenu.getUpgradedItemInventory().setItem(0, upgradedItemStack);
 						}
 					}
 

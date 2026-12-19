@@ -1,5 +1,6 @@
 package com.github.theredbrain.rpgcrafting.recipe;
 
+import com.github.theredbrain.rpgcrafting.data.item_upgrade_types.ItemUpgradeType;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
 import com.mojang.serialization.Codec;
@@ -245,25 +246,25 @@ public class RPGCraftingRecipe implements Recipe<MultipleStackRecipeInput> {
 
 	public record RPGUpgradedItemStack(
 			RPGItemStackIngredient rpgItemStackIngredient,
-			Optional<UpgradeType> upgradeType
+			Optional<ItemUpgradeType> upgradeType
 	) {
 
 		public static final Codec<RPGUpgradedItemStack> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				RPGItemStackIngredient.CODEC.fieldOf("rpg_item_stack_ingredient").forGetter(x -> x.rpgItemStackIngredient),
-				UpgradeType.CODEC.optionalFieldOf("upgrade_type").forGetter(x -> x.upgradeType)
+				ItemUpgradeType.CODEC.optionalFieldOf("upgrade_type").forGetter(x -> x.upgradeType)
 		).apply(instance, RPGUpgradedItemStack::new));
 
 		public static final StreamCodec<FriendlyByteBuf, RPGUpgradedItemStack> STREAM_CODEC = new StreamCodec<>() {
 			public RPGUpgradedItemStack decode(FriendlyByteBuf registryByteBuf) {
 				return new RPGUpgradedItemStack(
 						RPGItemStackIngredient.STREAM_CODEC.decode(registryByteBuf),
-						ByteBufCodecs.fromCodec(UpgradeType.CODEC).apply(ByteBufCodecs::optional).decode(registryByteBuf)
+						ByteBufCodecs.fromCodec(ItemUpgradeType.CODEC).apply(ByteBufCodecs::optional).decode(registryByteBuf)
 				);
 			}
 
 			public void encode(FriendlyByteBuf registryByteBuf, RPGUpgradedItemStack rpgUpgradedItemStack) {
 				RPGItemStackIngredient.STREAM_CODEC.encode(registryByteBuf, rpgUpgradedItemStack.rpgItemStackIngredient);
-				ByteBufCodecs.fromCodec(UpgradeType.CODEC).apply(ByteBufCodecs::optional).encode(registryByteBuf, rpgUpgradedItemStack.upgradeType);
+				ByteBufCodecs.fromCodec(ItemUpgradeType.CODEC).apply(ByteBufCodecs::optional).encode(registryByteBuf, rpgUpgradedItemStack.upgradeType);
 			}
 		};
 
