@@ -14,5 +14,5 @@ public interface ItemUpgradeType {
 
 	MapCodec<? extends ItemUpgradeType> codec();
 
-	ItemStack apply(final ServerLevel serverLevel, final ServerPlayer serverPlayer, final ItemStack upgradedItemStack);
+	ItemStack apply(final ServerLevel serverLevel, final ServerPlayer serverPlayer, ItemStack upgradedItemStack);
 }

@@ -10,11 +10,11 @@ public record NoChangesType() implements ItemUpgradeType {
 
 	@Override
 	public MapCodec<? extends ItemUpgradeType> codec() {
-		return null;
+		return MAP_CODEC;
 	}
 
 	@Override
-	public ItemStack apply(final ServerLevel serverLevel, final ServerPlayer serverPlayer, final ItemStack upgradedItemStack) {
+	public ItemStack apply(final ServerLevel serverLevel, final ServerPlayer serverPlayer, ItemStack upgradedItemStack) {
 		return upgradedItemStack;
 	}
 }
