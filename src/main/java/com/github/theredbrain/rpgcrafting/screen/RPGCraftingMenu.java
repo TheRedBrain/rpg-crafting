@@ -1,6 +1,6 @@
 package com.github.theredbrain.rpgcrafting.screen;
 
-import com.github.theredbrain.rpgcrafting.RPGCrafting;
+import com.github.theredbrain.rpgcrafting.compatibility.ModCompatibilityHelper;
 import com.github.theredbrain.rpgcrafting.data.ActiveCraftingCategory;
 import com.github.theredbrain.rpgcrafting.data.RPGCraftingCategory;
 import com.github.theredbrain.rpgcrafting.data.RPGStashTab;
@@ -91,8 +91,8 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 		}
 
 		// Inventory Size Attributes compatibility
-		int activeHotbarSize = RPGCrafting.getActiveHotbarSize(playerInventory.player);
-		int activeInventorySize = RPGCrafting.getActiveInventorySize(playerInventory.player);
+		int activeHotbarSize = ModCompatibilityHelper.getActiveHotbarSize(playerInventory.player);
+		int activeInventorySize = ModCompatibilityHelper.getActiveInventorySize(playerInventory.player);
 		for (i = 0; i < 9; i++) {
 			((SlotCustomization) this.slots.get(i)).slotcustomizationapi$setDisabledOverride(i >= activeHotbarSize);
 		}
@@ -304,9 +304,9 @@ public class RPGCraftingMenu extends AbstractContainerMenu {
 
 	public MultipleStackRecipeInput getCraftingInputInventory() {
 
-		int playerHotbarSize = RPGCrafting.getActiveHotbarSize(this.playerInventory.player);
+		int playerHotbarSize = ModCompatibilityHelper.getActiveHotbarSize(this.playerInventory.player);
 
-		int playerInventorySize = RPGCrafting.getActiveInventorySize(this.playerInventory.player);
+		int playerInventorySize = ModCompatibilityHelper.getActiveInventorySize(this.playerInventory.player);
 
 		boolean useStashForCrafting = RPGCraftingDataAttachments.getUseStashForCraftingDataAttachment(this.playerInventory.player);
 

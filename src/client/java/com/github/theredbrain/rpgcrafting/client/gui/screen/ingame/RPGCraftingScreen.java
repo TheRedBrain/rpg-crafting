@@ -1,9 +1,10 @@
 package com.github.theredbrain.rpgcrafting.client.gui.screen.ingame;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
-import com.github.theredbrain.rpgcrafting.client.RPGCraftingClient;
+import com.github.theredbrain.rpgcrafting.client.compat.ModCompatibilityClientHelper;
 import com.github.theredbrain.rpgcrafting.client.gui.components.ItemButton;
 import com.github.theredbrain.rpgcrafting.client.multiplayer.DuckSessionSearchTreesMixin;
+import com.github.theredbrain.rpgcrafting.compatibility.ModCompatibilityHelper;
 import com.github.theredbrain.rpgcrafting.data.ActiveCraftingCategory;
 import com.github.theredbrain.rpgcrafting.data.CommonDataStructures;
 import com.github.theredbrain.rpgcrafting.data.RPGCraftingCategory;
@@ -162,8 +163,8 @@ public class RPGCraftingScreen extends AbstractContainerScreen<RPGCraftingMenu> 
 
 	public RPGCraftingScreen(RPGCraftingMenu handler, Inventory inventory, Component title) {
 		super(handler, inventory, title, 284, 242);
-		this.hotbarSize = RPGCrafting.getActiveHotbarSize(inventory.player);
-		this.inventorySize = RPGCrafting.getActiveInventorySize(inventory.player);
+		this.hotbarSize = ModCompatibilityHelper.getActiveHotbarSize(inventory.player);
+		this.inventorySize = ModCompatibilityHelper.getActiveInventorySize(inventory.player);
 		this.modifiedTitle = title.copy();
 		this.isSearchBarEnabled = RPGCraftingConfigs.CLIENT_CONFIG.enable_recipe_search_bar.get();
 		this.activeCraftingTabList.addAll(this.menu.getActiveCraftingTabList());
@@ -867,7 +868,7 @@ public class RPGCraftingScreen extends AbstractContainerScreen<RPGCraftingMenu> 
 		int y = this.topPos;
 		int k;
 		int m;
-		boolean showInactiveSlots = RPGCraftingClient.showInactiveInventorySlots();
+		boolean showInactiveSlots = ModCompatibilityClientHelper.showInactiveInventorySlots();
 
 		if (this.currentTabIndex < 0) {
 

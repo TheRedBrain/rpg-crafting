@@ -32,7 +32,7 @@ public class ServerConfig extends Config {
 	public ValidatedBoolean keep_stash_inventory_on_death = new ValidatedBoolean(false);
 	public ValidatedBoolean clear_stash_inventory_on_death = new ValidatedBoolean(false);
 	public ValidatedBoolean isolate_crafting_tabs_from_blocks = new ValidatedBoolean(false);
-	public ValidatedEnum<RPGCrafting.CraftingLevelCalculation> crafting_bench_level_calculation = new ValidatedEnum<RPGCrafting.CraftingLevelCalculation>(RPGCrafting.CraftingLevelCalculation.ADDITION);
+	public ValidatedEnum<CraftingLevelCalculation> crafting_bench_level_calculation = new ValidatedEnum<>(CraftingLevelCalculation.ADDITION);
 
 	public NaturalPlayerAttributeValuesSection naturalPlayerAttributeValues = new NaturalPlayerAttributeValuesSection();
 
@@ -43,4 +43,14 @@ public class ServerConfig extends Config {
 		public float natural_crafting_tab_3_level = 0.0F;
 		public float natural_crafting_tab_4_level = 0.0F;
 	}
+
+	public enum CraftingLevelCalculation {
+		ADDITION,
+		BLOCKS_REQUIRED,
+		HIGHER_VALUE;
+
+		CraftingLevelCalculation() {
+		}
+	}
+
 }

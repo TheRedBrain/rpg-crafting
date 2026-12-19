@@ -1,6 +1,6 @@
 package com.github.theredbrain.rpgcrafting.screen;
 
-import com.github.theredbrain.rpgcrafting.RPGCrafting;
+import com.github.theredbrain.rpgcrafting.compatibility.ModCompatibilityHelper;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.inventory.RecipeListInputInventory;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
@@ -52,8 +52,8 @@ public class RecipeListMenu extends AbstractContainerMenu {
 		this.addSlot(new Slot(this.input, 0, 132, 127));
 
 		// Inventory Size Attributes compatibility
-		int activeHotbarSize = RPGCrafting.getActiveHotbarSize(playerInventory.player);
-		int activeInventorySize = RPGCrafting.getActiveInventorySize(playerInventory.player);
+		int activeHotbarSize = ModCompatibilityHelper.getActiveHotbarSize(playerInventory.player);
+		int activeInventorySize = ModCompatibilityHelper.getActiveInventorySize(playerInventory.player);
 		for (i = 0; i < 9; i++) {
 			((SlotCustomization) this.slots.get(i)).slotcustomizationapi$setDisabledOverride(i >= activeHotbarSize);
 		}

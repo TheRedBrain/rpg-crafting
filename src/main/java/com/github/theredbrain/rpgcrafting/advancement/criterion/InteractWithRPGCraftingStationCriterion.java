@@ -1,6 +1,6 @@
 package com.github.theredbrain.rpgcrafting.advancement.criterion;
 
-import com.github.theredbrain.rpgcrafting.RPGCrafting;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingAdvancementCriteria;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.advancements.Criterion;
@@ -25,7 +25,7 @@ public class InteractWithRPGCraftingStationCriterion extends SimpleCriterionTrig
 
 	// needed for data gen
 	public static Criterion<Conditions> create(Identifier tab, int level) {
-		return RPGCrafting.INTERACTED_WITH_RPG_CRAFTING_STATION.createCriterion(new Conditions(Optional.empty(), Optional.of(tab), Optional.of(level)));
+		return RPGCraftingAdvancementCriteria.INTERACTED_WITH_RPG_CRAFTING_STATION.createCriterion(new Conditions(Optional.empty(), Optional.of(tab), Optional.of(level)));
 	}
 
 	public record Conditions(Optional<ContextAwarePredicate> player, Optional<Identifier> tab,

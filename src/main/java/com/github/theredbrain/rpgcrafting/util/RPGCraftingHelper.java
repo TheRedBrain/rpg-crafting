@@ -1,6 +1,5 @@
 package com.github.theredbrain.rpgcrafting.util;
 
-import com.github.theredbrain.rpgcrafting.RPGCrafting;
 import com.github.theredbrain.rpgcrafting.block.TabProvider;
 import com.github.theredbrain.rpgcrafting.config.ServerConfig;
 import com.github.theredbrain.rpgcrafting.data.ActiveCraftingCategory;
@@ -8,6 +7,8 @@ import com.github.theredbrain.rpgcrafting.data.RPGCraftingCategory;
 import com.github.theredbrain.rpgcrafting.data.RPGStashTab;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingAdvancementCriteria;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingAttributes;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingConfigs;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingRecipeTypes;
 import com.github.theredbrain.rpgcrafting.screen.HandCraftingMenu;
@@ -346,7 +347,7 @@ public class RPGCraftingHelper {
 	@Nullable
 	public static MenuProvider supplyHandCraftingMenuProvider(ServerLevel serverLevel, ServerPlayer serverPlayer) {
 
-		int handCraftingLevel = (int) serverPlayer.getAttributeValue(RPGCrafting.HAND_CRAFTING_LEVEL);
+		int handCraftingLevel = (int) serverPlayer.getAttributeValue(RPGCraftingAttributes.HAND_CRAFTING_LEVEL);
 
 		if (handCraftingLevel <= 0 && RPGCraftingConfigs.SERVER_CONFIG.hand_crafting_screen_requires_level_greater_zero.get()) {
 			return null;
@@ -464,7 +465,7 @@ public class RPGCraftingHelper {
 
 	public static void triggerAdvancementCriterion(ServerPlayer serverPlayerEntity, Map<Identifier, RPGCraftingMenu.ActiveCraftingCategoryData> activeCraftingTabDataMap) {
 		activeCraftingTabDataMap.forEach(((identifier, activeCraftingCategoryData) -> {
-			RPGCrafting.INTERACTED_WITH_RPG_CRAFTING_STATION.trigger(serverPlayerEntity, identifier, activeCraftingCategoryData.activeCraftingCategory().level());
+			RPGCraftingAdvancementCriteria.INTERACTED_WITH_RPG_CRAFTING_STATION.trigger(serverPlayerEntity, identifier, activeCraftingCategoryData.activeCraftingCategory().level());
 		}));
 	}
 

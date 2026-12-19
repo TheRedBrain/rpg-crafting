@@ -1,6 +1,7 @@
 package com.github.theredbrain.rpgcrafting.screen;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
+import com.github.theredbrain.rpgcrafting.compatibility.ModCompatibilityHelper;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingConfigs;
@@ -56,8 +57,8 @@ public class HandCraftingMenu extends AbstractContainerMenu {
 		this.addSlot(new Slot(this.upgradedItemInventory, 0, 132, 127));
 
 		// Inventory Size Attributes compatibility
-		int activeHotbarSize = RPGCrafting.getActiveHotbarSize(playerInventory.player);
-		int activeInventorySize = RPGCrafting.getActiveInventorySize(playerInventory.player);
+		int activeHotbarSize = ModCompatibilityHelper.getActiveHotbarSize(playerInventory.player);
+		int activeInventorySize = ModCompatibilityHelper.getActiveInventorySize(playerInventory.player);
 		for (i = 0; i < 9; i++) {
 			((SlotCustomization) this.slots.get(i)).slotcustomizationapi$setDisabledOverride(i >= activeHotbarSize);
 		}
@@ -137,9 +138,9 @@ public class HandCraftingMenu extends AbstractContainerMenu {
 
 	public MultipleStackRecipeInput getCraftingInputInventory() {
 
-		int playerHotbarSize = RPGCrafting.getActiveHotbarSize(playerInventory.player);
+		int playerHotbarSize = ModCompatibilityHelper.getActiveHotbarSize(playerInventory.player);
 
-		int playerInventorySize = RPGCrafting.getActiveInventorySize(playerInventory.player);
+		int playerInventorySize = ModCompatibilityHelper.getActiveInventorySize(playerInventory.player);
 
 		SimpleContainer craftingInputInventory = new SimpleContainer(
 				1

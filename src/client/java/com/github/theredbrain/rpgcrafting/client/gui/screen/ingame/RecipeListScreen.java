@@ -1,8 +1,9 @@
 package com.github.theredbrain.rpgcrafting.client.gui.screen.ingame;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
-import com.github.theredbrain.rpgcrafting.client.RPGCraftingClient;
+import com.github.theredbrain.rpgcrafting.client.compat.ModCompatibilityClientHelper;
 import com.github.theredbrain.rpgcrafting.client.multiplayer.DuckSessionSearchTreesMixin;
+import com.github.theredbrain.rpgcrafting.compatibility.ModCompatibilityHelper;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleReverseRecipeListSortingPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateRecipeListScreenHandlerPropertyPacket;
@@ -115,8 +116,8 @@ public class RecipeListScreen extends AbstractContainerScreen<RecipeListMenu> {
 
 	public RecipeListScreen(RecipeListMenu handler, Inventory inventory, Component title) {
 		super(handler, inventory, title, 284, 242);
-		this.hotbarSize = RPGCrafting.getActiveHotbarSize(inventory.player);
-		this.inventorySize = RPGCrafting.getActiveInventorySize(inventory.player);
+		this.hotbarSize = ModCompatibilityHelper.getActiveHotbarSize(inventory.player);
+		this.inventorySize = ModCompatibilityHelper.getActiveInventorySize(inventory.player);
 		this.activeRPGCraftingRecipeList.addAll(this.menu.getActiveRPGCraftingRecipeList());
 		this.isSearchBarEnabled = RPGCraftingConfigs.CLIENT_CONFIG.enable_recipe_search_bar.get();
 		this.reverseRecipeListSorting = this.minecraft.player != null && RPGCraftingDataAttachments.getReverseRecipeListSortingDataAttachment(this.minecraft.player);
@@ -444,7 +445,7 @@ public class RecipeListScreen extends AbstractContainerScreen<RecipeListMenu> {
 		int y = this.topPos;
 		int k;
 		int m;
-		boolean showInactiveSlots = RPGCraftingClient.showInactiveInventorySlots();
+		boolean showInactiveSlots = ModCompatibilityClientHelper.showInactiveInventorySlots();
 
 		graphics.blit(RenderPipelines.GUI_TEXTURED, CRAFTING_LIST_BACKGROUND_TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DEFAULT_RECIPE_LIST_BACKGROUND_SPRITE, x + this.recipeFieldX, y + this.recipeFieldY, 2 + this.recipeFieldWidth * 18, 2 + this.recipeFieldHeight * 18);

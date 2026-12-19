@@ -1,6 +1,6 @@
 package com.github.theredbrain.rpgcrafting.network.packet;
 
-import com.github.theredbrain.rpgcrafting.RPGCrafting;
+import com.github.theredbrain.rpgcrafting.compatibility.ModCompatibilityHelper;
 import com.github.theredbrain.rpgcrafting.data.RPGStashTab;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
@@ -37,9 +37,9 @@ public class CraftFromCraftingBenchPacketReceiver implements ServerPlayNetworkin
 			if (rpgCraftingRecipeEntryOptional.get().value() instanceof RPGCraftingRecipe rpgCraftingRecipe) {
 				if (rpgCraftingRecipe.matches(rpgCraftingMenu.getCraftingInputInventory(), context.player().level())) {
 
-					int playerHotbarSize = RPGCrafting.getActiveHotbarSize(player);
+					int playerHotbarSize = ModCompatibilityHelper.getActiveHotbarSize(player);
 
-					int playerInventorySize = RPGCrafting.getActiveInventorySize(player);
+					int playerInventorySize = ModCompatibilityHelper.getActiveInventorySize(player);
 
 					boolean bl = true;
 

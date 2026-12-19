@@ -1,8 +1,9 @@
 package com.github.theredbrain.rpgcrafting.client.gui.screen.ingame;
 
 import com.github.theredbrain.rpgcrafting.RPGCrafting;
-import com.github.theredbrain.rpgcrafting.client.RPGCraftingClient;
+import com.github.theredbrain.rpgcrafting.client.compat.ModCompatibilityClientHelper;
 import com.github.theredbrain.rpgcrafting.client.multiplayer.DuckSessionSearchTreesMixin;
+import com.github.theredbrain.rpgcrafting.compatibility.ModCompatibilityHelper;
 import com.github.theredbrain.rpgcrafting.data.VisibleRPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.network.packet.CraftFromHandCraftingPacket;
 import com.github.theredbrain.rpgcrafting.network.packet.ToggleReverseRecipeListSortingPacket;
@@ -10,6 +11,7 @@ import com.github.theredbrain.rpgcrafting.network.packet.ToggleShowUnaffordableR
 import com.github.theredbrain.rpgcrafting.network.packet.UpdateHandCraftingScreenHandlerPropertyPacket;
 import com.github.theredbrain.rpgcrafting.recipe.RPGCraftingRecipe;
 import com.github.theredbrain.rpgcrafting.recipe.input.MultipleStackRecipeInput;
+import com.github.theredbrain.rpgcrafting.registry.RPGCraftingAttributes;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingConfigs;
 import com.github.theredbrain.rpgcrafting.registry.RPGCraftingDataAttachments;
 import com.github.theredbrain.rpgcrafting.screen.HandCraftingMenu;
@@ -123,8 +125,8 @@ public class HandCraftingScreen extends AbstractContainerScreen<HandCraftingMenu
 
 	public HandCraftingScreen(HandCraftingMenu handler, Inventory inventory, Component title) {
 		super(handler, inventory, title, 284, 242);
-		this.hotbarSize = RPGCrafting.getActiveHotbarSize(inventory.player);
-		this.inventorySize = RPGCrafting.getActiveInventorySize(inventory.player);
+		this.hotbarSize = ModCompatibilityHelper.getActiveHotbarSize(inventory.player);
+		this.inventorySize = ModCompatibilityHelper.getActiveInventorySize(inventory.player);
 		this.isSearchBarEnabled = RPGCraftingConfigs.CLIENT_CONFIG.enable_recipe_search_bar.get();
 		this.renderUpgradedItemSlot = RPGCraftingConfigs.SERVER_CONFIG.enable_upgraded_item_slot_for_hand_crafting.get();
 		this.activeRPGCraftingRecipeList.addAll(this.menu.getActiveRPGCraftingRecipeList());
@@ -197,7 +199,7 @@ public class HandCraftingScreen extends AbstractContainerScreen<HandCraftingMenu
 
 		MultipleStackRecipeInput craftingInputInventory = this.menu.getCraftingInputInventory();
 
-		this.handCraftingLevel = this.minecraft.player != null ? (int) this.minecraft.player.getAttributeValue(RPGCrafting.HAND_CRAFTING_LEVEL) : 0;
+		this.handCraftingLevel = this.minecraft.player != null ? (int) this.minecraft.player.getAttributeValue(RPGCraftingAttributes.HAND_CRAFTING_LEVEL) : 0;
 
 		this.visibleRPGCraftingRecipeList.clear();
 
@@ -490,7 +492,7 @@ public class HandCraftingScreen extends AbstractContainerScreen<HandCraftingMenu
 		int y = this.topPos;
 		int k;
 		int m;
-		boolean showInactiveSlots = RPGCraftingClient.showInactiveInventorySlots();
+		boolean showInactiveSlots = ModCompatibilityClientHelper.showInactiveInventorySlots();
 
 		graphics.blit(RenderPipelines.GUI_TEXTURED, HAND_CRAFTING_BACKGROUND_TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, this.imageWidth, this.imageHeight);
 		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DEFAULT_RECIPE_LIST_BACKGROUND_SPRITE, x + this.recipeFieldX, y + this.recipeFieldY, 2 + this.recipeFieldWidth * 18, 2 + this.recipeFieldHeight * 18);
