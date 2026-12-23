@@ -1,0 +1,20 @@
+{
+  "display": {
+    "display_stack": {
+      "id": "rpgcrafting:fake_furnace"
+    },
+    "title": {
+      "label": "gui.rpg_crafting_category.rpgcrafting_test.smelter.title"
+    },
+    "tab_button_tooltip_label": {
+      "label": "gui.rpg_crafting_category.rpgcrafting_test.smelter.tooltip"
+    },
+    "standard_crafting_button_label": {
+      "label": "gui.rpg_crafting_category.standard_craft_button_label.default"
+    },
+    "background_texture_identifier": "rpgcrafting:textures/gui/container/rpg_crafting/default_background.png",
+    "recipe_list_background_sprite": "rpgcrafting:default_recipe_list_background"
+  },
+  "category_provider_blocks": "#rpgcrafting_test:provides_crafting_category/furnace",
+  "level_provider_blocks": "#rpgcrafting_test:provides_crafting_category_level/furnace"
+}

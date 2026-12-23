@@ -1,10 +1,11 @@
 {
   "values": [
-    "minecraft:enchanting_table",
-    "minecraft:fletching_table",
-    "rpgcrafting:crafting_tab_1_provider_block",
-    "rpgcrafting:crafting_tab_2_provider_block",
-    "rpgcrafting:crafting_tab_3_provider_block",
-    "rpgcrafting:crafting_tab_4_provider_block"
+    "#rpgcrafting_test:provides_crafting_category/anvil",
+    "#rpgcrafting_test:provides_crafting_category/cauldron",
+    "#rpgcrafting_test:provides_crafting_category/crafting_table",
+    "#rpgcrafting_test:provides_crafting_category/fletching_table",
+    "#rpgcrafting_test:provides_crafting_category/furnace",
+    "#rpgcrafting_test:provides_crafting_category/loom",
+    "#rpgcrafting_test:provides_crafting_category/stonecutter"
   ]
 }

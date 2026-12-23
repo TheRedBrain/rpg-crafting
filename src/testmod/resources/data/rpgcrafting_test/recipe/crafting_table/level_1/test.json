@@ -1,0 +1,54 @@
+{
+  "type": "rpgcrafting:rpg_crafting_recipe",
+  "rpg_item_stack_ingredients": [
+    {
+      "item_stack": {
+        "id": "minecraft:iron_ingot",
+        "count": 10
+      },
+      "complete_component_match": true
+    },
+    {
+      "item_stack": {
+        "id": "minecraft:iron_nugget",
+        "count": 12
+      },
+      "complete_component_match": true
+    },
+    {
+      "item_stack": {
+        "id": "minecraft:copper_nugget",
+        "count": 4
+      },
+      "complete_component_match": true
+    }
+  ],
+  "rpg_ingredients": [
+    {
+      "ingredient": "#minecraft:planks"
+    },
+    {
+      "ingredient": "#minecraft:planks"
+    },
+    {
+      "ingredient": "#minecraft:planks"
+    },
+    {
+      "ingredient": "#minecraft:planks"
+    },
+    {
+      "ingredient": "#minecraft:planks"
+    },
+    {
+      "ingredient": "#minecraft:planks"
+    }
+  ],
+  "result": {
+    "id": "minecraft:smithing_table",
+    "count": 1
+  },
+  "level": 1,
+  "category": {
+    "identifier": "rpgcrafting_test:crafting_table"
+  }
+}

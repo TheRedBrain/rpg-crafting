@@ -3,15 +3,15 @@
   "rpg_item_stack_ingredients": [],
   "rpg_ingredients": [
     {
-      "ingredient": "#minecraft:warped_stems"
+      "ingredient": "#minecraft:dark_oak_logs"
     }
   ],
   "result": {
     "count": 4,
-    "id": "minecraft:warped_planks"
+    "id": "minecraft:dark_oak_planks"
   },
-  "level": 2,
+  "level": 1,
   "category": {
-    "identifier": "rpgcrafting_test:crafting_bench"
+    "identifier": "rpgcrafting_test:crafting_table"
   }
 }

@@ -1,18 +1,16 @@
 {
-	"gui.narration.search_recipe": "Search Recipe",
+	"gui.rpg_crafting_category.rpgcrafting_test.cauldron.title": "Cauldron",
+	"gui.rpg_crafting_category.rpgcrafting_test.crafting_bench.title": "Crafting Bench",
+	"gui.rpg_crafting_category.rpgcrafting_test.enchanting_table.title": "Enchanting Table",
+	"gui.rpg_crafting_category.rpgcrafting_test.fletching_table.title": "Fletching Table",
+	"gui.rpg_crafting_category.rpgcrafting_test.furnace.title": "Furnace",
+	"gui.rpg_crafting_category.rpgcrafting_test.anvil.title": "Anvil",
+	"gui.rpg_crafting_category.rpgcrafting_test.cauldron.tooltip": "Cauldron",
+	"gui.rpg_crafting_category.rpgcrafting_test.crafting_bench.tooltip": "Crafting Bench",
+	"gui.rpg_crafting_category.rpgcrafting_test.enchanting_table.tooltip": "Enchanting Table",
+	"gui.rpg_crafting_category.rpgcrafting_test.fletching_table.tooltip": "Fletching Table",
+	"gui.rpg_crafting_category.rpgcrafting_test.furnace.tooltip": "Furnace",
+	"gui.rpg_crafting_category.rpgcrafting_test.anvil.tooltip": "Anvil",
 
-	"gui.rpg_crafting_bench_tab.rpgcrafting_test.cauldron.title": "Cauldron",
-	"gui.rpg_crafting_bench_tab.rpgcrafting_test.crafting_bench.title": "Crafting Bench",
-	"gui.rpg_crafting_bench_tab.rpgcrafting_test.enchanting_table.title": "Enchanting Table",
-	"gui.rpg_crafting_bench_tab.rpgcrafting_test.fletching_table.title": "Fletching Table",
-	"gui.rpg_crafting_bench_tab.rpgcrafting_test.smelter.title": "Smelter",
-	"gui.rpg_crafting_bench_tab.rpgcrafting_test.smithy.title": "Smithy",
-	"gui.rpg_crafting_bench_tab.rpgcrafting_test.cauldron.tooltip": "Cauldron",
-	"gui.rpg_crafting_bench_tab.rpgcrafting_test.crafting_bench.tooltip": "Crafting Bench",
-	"gui.rpg_crafting_bench_tab.rpgcrafting_test.enchanting_table.tooltip": "Enchanting Table",
-	"gui.rpg_crafting_bench_tab.rpgcrafting_test.fletching_table.tooltip": "Fletching Table",
-	"gui.rpg_crafting_bench_tab.rpgcrafting_test.smelter.tooltip": "Smelter",
-	"gui.rpg_crafting_bench_tab.rpgcrafting_test.smithy.tooltip": "Smithy",
-
-	"recipe.rpgcrafting_test.crafting_bench.level_1.oak_planks.description": "A very long and somewhat pointless description for a crafting recipe turning an oak log into planks. This is an appendix to this description."
+	"recipe.rpgcrafting_test.crafting_table.level_1.oak_planks.description": "A very long and somewhat pointless description for a crafting recipe turning an oak log into planks. This is an appendix to this description."
 }

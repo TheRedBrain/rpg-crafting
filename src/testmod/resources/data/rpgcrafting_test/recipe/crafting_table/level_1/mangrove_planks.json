@@ -3,15 +3,15 @@
   "rpg_item_stack_ingredients": [],
   "rpg_ingredients": [
     {
-      "ingredient": "#minecraft:pale_oak_logs"
+      "ingredient": "#minecraft:mangrove_logs"
     }
   ],
   "result": {
     "count": 4,
-    "id": "minecraft:pale_oak_planks"
+    "id": "minecraft:mangrove_planks"
   },
   "level": 1,
   "category": {
-    "identifier": "rpgcrafting_test:crafting_bench"
+    "identifier": "rpgcrafting_test:crafting_table"
   }
 }

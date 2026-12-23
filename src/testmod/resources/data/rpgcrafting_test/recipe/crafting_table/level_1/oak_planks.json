@@ -3,15 +3,15 @@
   "rpg_item_stack_ingredients": [],
   "rpg_ingredients": [
     {
-      "ingredient": "#minecraft:spruce_logs"
+      "ingredient": "#minecraft:oak_logs"
     }
   ],
   "result": {
     "count": 4,
-    "id": "minecraft:spruce_planks"
+    "id": "minecraft:oak_planks"
   },
   "level": 1,
   "category": {
-    "identifier": "rpgcrafting_test:crafting_bench"
+    "identifier": "rpgcrafting_test:crafting_table"
   }
 }

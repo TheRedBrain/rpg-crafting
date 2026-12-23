@@ -3,15 +3,15 @@
   "rpg_item_stack_ingredients": [],
   "rpg_ingredients": [
     {
-      "ingredient": "#minecraft:jungle_logs"
+      "ingredient": "#minecraft:crimson_stems"
     }
   ],
   "result": {
     "count": 4,
-    "id": "minecraft:jungle_planks"
+    "id": "minecraft:crimson_planks"
   },
-  "level": 1,
+  "level": 2,
   "category": {
-    "identifier": "rpgcrafting_test:crafting_bench"
+    "identifier": "rpgcrafting_test:crafting_table"
   }
 }

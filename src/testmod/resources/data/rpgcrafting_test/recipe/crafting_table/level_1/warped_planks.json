@@ -3,15 +3,15 @@
   "rpg_item_stack_ingredients": [],
   "rpg_ingredients": [
     {
-      "ingredient": "#minecraft:birch_logs"
+      "ingredient": "#minecraft:warped_stems"
     }
   ],
   "result": {
     "count": 4,
-    "id": "minecraft:birch_planks"
+    "id": "minecraft:warped_planks"
   },
-  "level": 1,
+  "level": 2,
   "category": {
-    "identifier": "rpgcrafting_test:crafting_bench"
+    "identifier": "rpgcrafting_test:crafting_table"
   }
 }

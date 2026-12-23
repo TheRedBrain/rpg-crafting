@@ -1,21 +1,21 @@
 {
   "display": {
     "display_stack": {
-      "id": "minecraft:fletching_table"
+      "id": "rpgcrafting:fake_fletching_table"
     },
     "title": {
-      "label": "gui.rpg_crafting_bench_tab.rpgcrafting_test.fletching_table.title"
+      "label": "gui.rpg_crafting_category.rpgcrafting_test.fletching_table.title"
     },
     "tab_button_tooltip_label": {
-      "label": "gui.rpg_crafting_bench_tab.rpgcrafting_test.fletching_table.tooltip"
+      "label": "gui.rpg_crafting_category.rpgcrafting_test.fletching_table.tooltip"
     },
     "standard_crafting_button_label": {
-      "label": "gui.rpg_crafting_bench.standard_craft_button_label.default"
+      "label": "gui.rpg_crafting_category.standard_craft_button_label.default"
     },
     "background_texture_identifier": "rpgcrafting:textures/gui/container/rpg_crafting/default_background.png",
     "recipe_list_background_sprite": "rpgcrafting:default_recipe_list_background"
   },
-  "category_provider_blocks": "minecraft:fletching_table",
-  "level_provider_blocks": "minecraft:fletching_table",
+  "category_provider_blocks": "#rpgcrafting_test:provides_crafting_category/fletching_table",
+  "level_provider_blocks": "#rpgcrafting_test:provides_crafting_category_level/fletching_table",
   "standard_upgraded_item_slot": {}
 }
