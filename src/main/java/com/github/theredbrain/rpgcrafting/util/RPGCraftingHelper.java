@@ -1,6 +1,6 @@
 package com.github.theredbrain.rpgcrafting.util;
 
-import com.github.theredbrain.rpgcrafting.block.TabProvider;
+import com.github.theredbrain.rpgcrafting.block.RPGCraftingCategoryProvider;
 import com.github.theredbrain.rpgcrafting.config.ServerConfig;
 import com.github.theredbrain.rpgcrafting.data.ActiveCraftingCategory;
 import com.github.theredbrain.rpgcrafting.data.RPGCraftingCategory;
@@ -199,7 +199,7 @@ public class RPGCraftingHelper {
 				continue;
 			}
 
-			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCraftingConfigs.SERVER_CONFIG.show_locked_recipes_in_crafting_screens.get()) {
+			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCraftingConfigs.SERVER_CONFIG.show_locked_recipes_in_rpg_crafting_screen.get()) {
 
 				if (optionalRPGRecipeCategory.get().isSpecial()) {
 					ArrayList<VisibleRPGCraftingRecipe> list = new ArrayList<>(specialVisibleRPGCraftingRecipeLists.getOrDefault(optionalRPGRecipeCategory.get().identifier(), new ArrayList<>()));
@@ -244,11 +244,11 @@ public class RPGCraftingHelper {
 				int attributeValueInteger = (int) Math.floor(attributeValue);
 				int actualCraftingCategoryLevel;
 
-				if (serverConfig.crafting_bench_level_calculation.get() == ServerConfig.CraftingLevelCalculation.ADDITION) {
+				if (serverConfig.crafting_category_level_calculation.get() == ServerConfig.CraftingCategoryLevelCalculation.ADDITION) {
 					actualCraftingCategoryLevel = craftingCategoryBaseLevel + attributeValueInteger;
-				} else if (serverConfig.crafting_bench_level_calculation.get() == ServerConfig.CraftingLevelCalculation.BLOCKS_REQUIRED) {
+				} else if (serverConfig.crafting_category_level_calculation.get() == ServerConfig.CraftingCategoryLevelCalculation.BLOCKS_REQUIRED) {
 					actualCraftingCategoryLevel = Math.clamp(attributeValueInteger, 0, craftingCategoryBaseLevel);
-				} else if (serverConfig.crafting_bench_level_calculation.get() == ServerConfig.CraftingLevelCalculation.HIGHER_VALUE) {
+				} else if (serverConfig.crafting_category_level_calculation.get() == ServerConfig.CraftingCategoryLevelCalculation.HIGHER_VALUE) {
 					actualCraftingCategoryLevel = Math.max(craftingCategoryBaseLevel, attributeValueInteger);
 				} else {
 					actualCraftingCategoryLevel = 0;
@@ -315,7 +315,7 @@ public class RPGCraftingHelper {
 
 			@Override
 			public Component getDisplayName() {
-				return Component.translatable("gui.crafting_bench.default_title");
+				return Component.translatable("gui.rpg_crafting.default_title");
 			}
 
 			@Nullable
@@ -405,7 +405,7 @@ public class RPGCraftingHelper {
 		List<RecipeHolder<RPGCraftingRecipe>> newRecipeEntryList = serverLevel.recipeAccess().getAllOfType(RPGCraftingRecipeTypes.RPG_CRAFTING_RECIPE_TYPE).stream().toList();
 
 		for (RecipeHolder<RPGCraftingRecipe> recipeEntry : newRecipeEntryList) {
-			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCraftingConfigs.SERVER_CONFIG.show_locked_recipes_in_recipe_list.get()) {
+			if (serverPlayer.getRecipeBook().contains(recipeEntry.id()) || !recipeEntry.value().requiresUnlockAdvancement || RPGCraftingConfigs.SERVER_CONFIG.show_locked_recipes_in_rpg_recipe_list.get()) {
 				String craftButtonMessage = "";
 				Optional<RPGCraftingRecipe.RPGRecipeCategory> optionalRPGRecipeCategory = recipeEntry.value().recipeCategory;
 				if (optionalRPGRecipeCategory.isPresent()) {
@@ -443,7 +443,7 @@ public class RPGCraftingHelper {
 
 			@Override
 			public Component getDisplayName() {
-				return Component.translatable("gui.crafting_list.title");
+				return Component.translatable("gui.rpg_recipe_list.title");
 			}
 
 			@Nullable

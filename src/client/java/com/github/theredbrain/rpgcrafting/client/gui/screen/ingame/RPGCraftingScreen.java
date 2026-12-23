@@ -72,9 +72,9 @@ import java.util.Optional;
 @Environment(EnvType.CLIENT)
 public class RPGCraftingScreen extends AbstractContainerScreen<RPGCraftingMenu> {
 	private static final int VISIBLE_STASH_TAB_BUTTONS = 5;
-	private static final Component TOGGLE_USE_STASH_FOR_CRAFTING_ON_BUTTON_LABEL_TEXT = Component.translatable("gui.rpg_crafting_bench.toggle_use_stash_for_crafting_button_label.on");
-	private static final Component TOGGLE_USE_STASH_FOR_CRAFTING_OFF_BUTTON_LABEL_TEXT = Component.translatable("gui.rpg_crafting_bench.toggle_use_stash_for_crafting_button_label.off");
-	private static final Component TOGGLE_STORAGE_TAB_BUTTON_LABEL_TEXT = Component.translatable("gui.crafting_bench.stash_tooltip");
+	private static final Component TOGGLE_USE_STASH_FOR_CRAFTING_ON_BUTTON_LABEL_TEXT = Component.translatable("gui.rpg_crafting.toggle_use_stash_for_crafting_button_label.on");
+	private static final Component TOGGLE_USE_STASH_FOR_CRAFTING_OFF_BUTTON_LABEL_TEXT = Component.translatable("gui.rpg_crafting.toggle_use_stash_for_crafting_button_label.off");
+	private static final Component TOGGLE_STORAGE_TAB_BUTTON_LABEL_TEXT = Component.translatable("gui.rpg_crafting.stash_tooltip");
 	private static final Component SEARCH_HINT = Component.translatable("gui.recipebook.search_hint").withStyle(EditBox.SEARCH_HINT_STYLE);
 	private static final Identifier RECIPE_SELECTED_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe_selected");
 	private static final Identifier RECIPE_HIGHLIGHTED_TEXTURE = Identifier.withDefaultNamespace("container/stonecutter/recipe_highlighted");
@@ -841,7 +841,7 @@ public class RPGCraftingScreen extends AbstractContainerScreen<RPGCraftingMenu> 
 
 	private Component getModifiedTitle() {
 		if (this.currentTabIndex < 0) {
-			return Component.translatable("gui.crafting_bench.stash_title");
+			return Component.translatable("gui.rpg_crafting.stash_title");
 		} else {
 			if (this.currentTabIndex < this.visibleCraftingTabList.size()) {
 				RPGCraftingMenu.ActiveCraftingCategoryData activeCraftingCategoryData = this.visibleCraftingTabList.get(this.currentTabIndex).right;
@@ -851,7 +851,7 @@ public class RPGCraftingScreen extends AbstractContainerScreen<RPGCraftingMenu> 
 					for (int i = 0; i < label.formatting().size(); i++) {
 						chatFormattings[i] = label.formatting().get(i);
 					}
-					MutableComponent component = Component.translatable("gui.crafting_bench.modified_title", Component.translatable(label.labelString()), activeCraftingCategoryData.activeCraftingCategory().level()).withStyle(chatFormattings);
+					MutableComponent component = Component.translatable("gui.rpg_crafting.modified_title", Component.translatable(label.labelString()), activeCraftingCategoryData.activeCraftingCategory().level()).withStyle(chatFormattings);
 					if (!label.hasShadow()) {
 						component.withoutShadow();
 					}

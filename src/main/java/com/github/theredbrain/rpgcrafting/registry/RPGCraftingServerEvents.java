@@ -24,13 +24,18 @@ public class RPGCraftingServerEvents {
 			return InteractionResult.PASS;
 		});
 		UseBlockCallback.EVENT.register(((player, level, hand, hitResult) -> {
-			if (!player.isSpectator()) {
+			if (!player.isSpectator() && !player.isSecondaryUseActive()) {
 				BlockState blockState = level.getBlockState(hitResult.getBlockPos());
-				if (blockState.is(RPGCraftingTags.OPENS_RPG_CRAFTING_SCREEN_ON_INTERACTION) && RPGCraftingHelper.isTabProviderBlockActive(level, blockState)) {
-					if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
-						return RPGCraftingHelper.tryOpenRPGCraftingScreenMenuFromBlockPos(blockState, serverLevel, hitResult.getBlockPos(), serverPlayer);
+				if (blockState.is(RPGCraftingTags.OPENS_RPG_CRAFTING_SCREEN_ON_INTERACTION)) {
+					if (RPGCraftingHelper.isRPGCraftingCategoryProviderBlockActive(level, blockState)) {
+						if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
+							return RPGCraftingHelper.tryOpenRPGCraftingScreenMenuFromBlockPos(blockState, serverLevel, hitResult.getBlockPos(), serverPlayer);
+						}
+						return InteractionResult.SUCCESS;
+					} else {
+						RPGCraftingHelper.onInteractionWithInactiveRPGCraftingCategoryProviderBlock(player, level, blockState);
+						return InteractionResult.SUCCESS;
 					}
-					return InteractionResult.SUCCESS;
 				}
 			}
 			return InteractionResult.PASS;

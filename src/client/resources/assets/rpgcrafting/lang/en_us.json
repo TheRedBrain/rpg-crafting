@@ -25,19 +25,21 @@
 
 	"category.rpgcrafting.category": "RPG Crafting",
 
-	"gui.crafting_bench.default_title": "Crafting Bench",
-	"gui.crafting_bench.modified_title": "%s: Level %s",
-	"gui.crafting_bench.stash_title": "Stash",
-	"gui.crafting_bench.stash_tooltip": "Stash",
-	"gui.rpg_crafting_bench.toggle_use_stash_for_crafting_button_label.on": "Stash Crafting: On",
-	"gui.rpg_crafting_bench.toggle_use_stash_for_crafting_button_label.off": "Stash Crafting: Off",
-	"gui.rpg_crafting_bench.toggle_standard_crafting_button_label.default": "Crafting",
-	"gui.rpg_crafting_bench.toggle_special_crafting_button_label.default": "Upgrading",
-	"gui.rpg_crafting_bench.standard_craft_button_label.default": "Craft",
-	"gui.rpg_crafting_bench.special_craft_button_label.default": "Upgrade",
+	"gui.narration.search_recipe": "Search Recipe",
 
-	"gui.crafting_list.title": "Crafting List",
-	"gui.crafting_list.hotkey_disabled_by_server": "This hotkey was disabled by a server setting",
+	"gui.rpg_crafting.default_title": "RPG Crafting",
+	"gui.rpg_crafting.modified_title": "%s: Level %s",
+	"gui.rpg_crafting.stash_title": "Stash",
+	"gui.rpg_crafting.stash_tooltip": "Stash",
+	"gui.rpg_crafting.toggle_use_stash_for_crafting_button_label.on": "Stash Crafting: On",
+	"gui.rpg_crafting.toggle_use_stash_for_crafting_button_label.off": "Stash Crafting: Off",
+	"gui.rpg_crafting_category.toggle_standard_crafting_button_label.default": "Crafting",
+	"gui.rpg_crafting_category.toggle_special_crafting_button_label.default": "Upgrading",
+	"gui.rpg_crafting_category.standard_craft_button_label.default": "Craft",
+	"gui.rpg_crafting_category.special_craft_button_label.default": "Upgrade",
+
+	"gui.rpg_recipe_list.title": "Recipe List",
+	"gui.rpg_recipe_list.hotkey_disabled_by_server": "This hotkey was disabled by a server setting",
 
 	"gui.hand_crafting.hand_craft_button_label": "Craft",
 	"gui.hand_crafting.title": "Hand Crafting",

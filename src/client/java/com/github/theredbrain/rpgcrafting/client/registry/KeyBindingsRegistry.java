@@ -36,10 +36,10 @@ public class KeyBindingsRegistry {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (KeyBindingsRegistry.openCraftingListScreen.consumeClick()) {
 				if (!openCraftingListScreenBoolean) {
-					if (RPGCraftingConfigs.SERVER_CONFIG.is_crafting_list_screen_hotkey_enabled.get()) {
+					if (RPGCraftingConfigs.SERVER_CONFIG.is_rpg_recipe_list_screen_hotkey_enabled.get()) {
 						RPGCraftingClient.openCraftingListScreen(client);
 					} else if (client.player != null) {
-						client.player.sendSystemMessage(Component.translatable("gui.crafting_list.hotkey_disabled_by_server"));
+						client.player.sendSystemMessage(Component.translatable("gui.rpg_recipe_list.hotkey_disabled_by_server"));
 					}
 				}
 				openCraftingListScreenBoolean = true;

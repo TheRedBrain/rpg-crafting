@@ -216,7 +216,7 @@ public class HandCraftingScreen extends AbstractContainerScreen<HandCraftingMenu
 
 		if (!this.visibleRPGCraftingRecipeList.isEmpty()) {
 			ClientPacketListener connection = this.minecraft.getConnection();
-			if (connection != null) {
+			if (connection != null && this.minecraft.level != null) {
 				((DuckSessionSearchTreesMixin) connection.searchTrees()).rpgcrafting$updateVisibleRPGCraftingRecipes(this.visibleRPGCraftingRecipeList, this.minecraft.level);
 			}
 		}
