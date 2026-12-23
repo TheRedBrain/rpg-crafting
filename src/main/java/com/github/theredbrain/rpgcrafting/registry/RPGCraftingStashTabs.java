@@ -39,7 +39,7 @@ public class RPGCraftingStashTabs {
 		));
 		Registry.register(RPGCraftingRegistries.RPG_STASH_TAB_REGISTRY, STASH_TAB_RESOURCE_KEY, new RPGStashRegularTab(
 				new RPGStashTab.Display(
-						new ItemStackTemplate(RPGCraftingBlocks.STORAGE_AREA_0_PROVIDER_BLOCK.asItem()),
+						new ItemStackTemplate(RPGCraftingBlocks.FAKE_BARREL.asItem()),
 						new CommonDataStructures.Label(
 								"Stash",
 								List.of(),

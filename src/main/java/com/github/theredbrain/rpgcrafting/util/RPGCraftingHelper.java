@@ -48,11 +48,17 @@ import java.util.Set;
 
 public class RPGCraftingHelper {
 
-	public static boolean isTabProviderBlockActive(Level world, BlockState blockState) {
-		if (blockState.getBlock() instanceof TabProvider tabProvider) {
-			return tabProvider.isActive(world, blockState);
+	public static boolean isRPGCraftingCategoryProviderBlockActive(Level world, BlockState blockState) {
+		if (blockState.getBlock() instanceof RPGCraftingCategoryProvider rpgCraftingCategoryProvider) {
+			return rpgCraftingCategoryProvider.isActive(world, blockState);
 		}
 		return true;
+	}
+
+	public static void onInteractionWithInactiveRPGCraftingCategoryProviderBlock(Player player, Level level, BlockState blockState) {
+		if (blockState.getBlock() instanceof RPGCraftingCategoryProvider rpgCraftingCategoryProvider) {
+			rpgCraftingCategoryProvider.onInteractionWhenInactive(player, level, blockState);
+		}
 	}
 
 	public static InteractionResult tryOpenRPGCraftingScreenMenuFromItem(ServerLevel serverLevel, ServerPlayer serverPlayer, Identifier craftingTab, int baseLevel) {
@@ -113,7 +119,7 @@ public class RPGCraftingHelper {
 					if (blockState.isAir()) {
 						continue;
 					}
-					if (!isTabProviderBlockActive(serverLevel, blockState)) {
+					if (!isRPGCraftingCategoryProviderBlockActive(serverLevel, blockState)) {
 						continue;
 					}
 

@@ -5,15 +5,23 @@
 	"attribute.name.crafting_tab_3_level": "Smelter Level",
 	"attribute.name.crafting_tab_4_level": "Cauldron Level",
 
-	"item.rpgcrafting.storage_area_0_provider_block": "Storage Area 0 Provider",
-	"item.rpgcrafting.storage_area_1_provider_block": "Storage Area 1 Provider",
-	"item.rpgcrafting.storage_area_2_provider_block": "Storage Area 2 Provider",
-	"item.rpgcrafting.storage_area_3_provider_block": "Storage Area 3 Provider",
-	"item.rpgcrafting.storage_area_4_provider_block": "Storage Area 4 Provider",
-	"item.rpgcrafting.crafting_tab_1_provider_block": "Crafting Bench",
-	"item.rpgcrafting.crafting_tab_2_provider_block": "Smithy",
-	"item.rpgcrafting.crafting_tab_3_provider_block": "Smelter",
-	"item.rpgcrafting.crafting_tab_4_provider_block": "Cauldron",
+	"item.rpgcrafting.fake_anvil": "Anvil",
+	"item.rpgcrafting.fake_barrel": "Barrel",
+	"item.rpgcrafting.fake_blast_furnace": "Blast Furnace",
+	"item.rpgcrafting.fake_campfire": "Campfire",
+	"item.rpgcrafting.fake_cartography_table": "Cartography Table",
+	"item.rpgcrafting.fake_cauldron": "Cauldron",
+	"item.rpgcrafting.fake_chipped_anvil": "Chipped Anvil",
+	"item.rpgcrafting.fake_crafting_table": "Crafting Table",
+	"item.rpgcrafting.fake_damaged_anvil": "Damaged Anvil",
+	"item.rpgcrafting.fake_fletching_table": "Fletching Table",
+	"item.rpgcrafting.fake_furnace": "Furnace",
+	"item.rpgcrafting.fake_loom": "Loom",
+	"item.rpgcrafting.fake_smithing_table": "Smithing Table",
+	"item.rpgcrafting.fake_grindstone": "Grindstone",
+	"item.rpgcrafting.fake_smoker": "Smoker",
+	"item.rpgcrafting.fake_soul_campfire": "Soul Campfire",
+	"item.rpgcrafting.fake_stonecutter": "Stonecutter",
 
 	"category.rpgcrafting.category": "RPG Crafting",
 
@@ -49,6 +57,8 @@
 
 	"hud.message.not_all_crafting_ingredients_were_found": "Not all crafting ingredients were found",
 	"hud.message.hand_crafting_level_too_low": "Your hand crafting level is too low",
+
+	"hud.message.facing_full_closable_block.inactive": "Please open this block by shift-interacting with an empty hand.",
 
 	"itemGroup.rpgcrafting.rpg_crafting_blocks": "RPG Crafting Blocks",
 
